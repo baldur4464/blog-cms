@@ -4,7 +4,11 @@ import org.springframework.core.io.Resource;
 import org.springframework.web.multipart.MultipartFile;
 
 public interface StorageService {
-    String store(MultipartFile file);
+    /**
+     * Speichert eine bereits validierte Datei und gibt den relativen Pfad zurück.
+     * Die Endung wird vom Aufrufer aus dem erkannten Dateityp bestimmt (ADR-008 Kapitel 7).
+     */
+    String store(MultipartFile file, String extension);
     Resource load(String relativePath);
     void delete(String relativePath);
 }

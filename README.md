@@ -86,11 +86,13 @@ app:
       password: changeme
 ```
 
-4. Start the backend
+4. Start the backend with the `local` profile
 
 ```bash
-./mvnw spring-boot:run
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local
 ```
+
+Without a profile providing `app.security.jwt.secret` (or the `JWT_SECRET` environment variable), the application refuses to start.
 
 The API is available at `http://localhost:8080`.
 An initial admin user will be created automatically on first start.

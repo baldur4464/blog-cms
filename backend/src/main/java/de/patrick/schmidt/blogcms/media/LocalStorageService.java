@@ -33,9 +33,7 @@ public class LocalStorageService implements StorageService {
     }
 
     @Override
-    public String store(MultipartFile file) {
-        validateFile(file);
-        String extension = getExtension(file.getOriginalFilename());
+    public String store(MultipartFile file, String extension) {
         LocalDate now = LocalDate.now();
         String relativePath = "media/%d/%02d/%s.%s"
                 .formatted(now.getYear(), now.getMonthValue(), UUID.randomUUID(), extension);
@@ -52,7 +50,7 @@ public class LocalStorageService implements StorageService {
     @Override
     public Resource load(String relativePath) {
         try {
-            Path file = rootLocation.resolve(relativePath).normalize();
+            Path file = resolveInsideRoot(relativePath);
             Resource resource = new UrlResource(file.toUri());
             if (resource.exists() && resource.isReadable()) {
                 return resource;
@@ -66,27 +64,18 @@ public class LocalStorageService implements StorageService {
     @Override
     public void delete(String relativePath) {
         try {
-            Files.deleteIfExists(rootLocation.resolve(relativePath).normalize());
+            Files.deleteIfExists(resolveInsideRoot(relativePath));
         } catch (IOException e) {
             log.warn("Could not delete file: {}", relativePath, e);
         }
     }
 
-    private void validateFile(MultipartFile file) {
-        if (file.isEmpty()) {
-            throw BusinessException.of("error.media.emptyFile");
+    /** Verhindert Path-Traversal aus dem Storage-Verzeichnis heraus (ADR-008 Kapitel 7). */
+    private Path resolveInsideRoot(String relativePath) {
+        Path path = rootLocation.resolve(relativePath).normalize();
+        if (!path.startsWith(rootLocation)) {
+            throw BusinessException.of("error.media.invalidPath", relativePath);
         }
-        String contentType = file.getContentType();
-        if (contentType == null || !properties.getAllowedTypes().contains(contentType)) {
-            throw BusinessException.of("error.media.typeNotAllowed", contentType);
-        }
-        if (file.getSize() > properties.getMaxFileSize().toBytes()) {
-            throw BusinessException.of("error.media.tooLarge", properties.getMaxFileSize().toMegabytes());
-        }
-    }
-
-    private String getExtension(String filename) {
-        if (filename == null || !filename.contains(".")) return "bin";
-        return filename.substring(filename.lastIndexOf('.') + 1).toLowerCase();
+        return path;
     }
 }

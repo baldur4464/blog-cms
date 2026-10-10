@@ -1,5 +1,6 @@
 package de.patrick.schmidt.blogcms.user;
 
+import de.patrick.schmidt.blogcms.auth.RefreshTokenService;
 import de.patrick.schmidt.blogcms.common.PageResponse;
 import de.patrick.schmidt.blogcms.common.exception.BusinessException;
 import de.patrick.schmidt.blogcms.common.exception.ConflictException;
@@ -25,6 +26,7 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final LocaleService localeService;
     private final ApplicationEventPublisher eventPublisher;
+    private final RefreshTokenService refreshTokenService;
 
     @Transactional(readOnly = true)
     public PageResponse<UserResponse> findAll(Pageable pageable) {
@@ -75,6 +77,7 @@ public class UserService {
         User user = getOrThrow(id);
         user.setStatus(UserStatus.INACTIVE);
         userRepository.save(user);
+        refreshTokenService.revokeAllForUser(id);
     }
 
     /** Setzt die persönliche UI-Sprache des Benutzers (ADR-018 Kapitel 3 / ADR-005 Patch). */
