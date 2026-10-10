@@ -90,6 +90,13 @@ public class TagService {
         translationRepository.delete(tr);
     }
 
+    /** Admin-Ansicht über die Default-Locale-Übersetzung (ADR-018 Kapitel 6). */
+    @Transactional(readOnly = true)
+    public TagResponse findById(UUID id) {
+        String def = localeService.getDefaultLocale().toLanguageTag();
+        return toLocalized(getOrThrow(id), def, def);
+    }
+
     @Transactional
     public void delete(UUID id) {
         getOrThrow(id);

@@ -270,7 +270,16 @@ public class PostService {
 
     private List<Tag> resolveTags(List<UUID> tagIds) {
         if (tagIds == null || tagIds.isEmpty()) return new ArrayList<>();
-        return tagRepository.findAllById(tagIds);
+        List<Tag> tags = tagRepository.findAllById(tagIds);
+        // Jede ID muss existieren (ADR-015 Kapitel 6) – unbekannte IDs nicht still verwerfen
+        List<UUID> missing = tagIds.stream()
+                .filter(id -> tags.stream().noneMatch(t -> t.getId().equals(id)))
+                .distinct()
+                .toList();
+        if (!missing.isEmpty()) {
+            throw ResourceNotFoundException.of("error.tag.notFound", missing);
+        }
+        return tags;
     }
 
     private Media resolveCoverMedia(UUID coverMediaId) {

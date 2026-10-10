@@ -1,5 +1,6 @@
 package de.patrick.schmidt.blogcms.post;
 
+import de.patrick.schmidt.blogcms.common.CreatedResponse;
 import de.patrick.schmidt.blogcms.common.PageResponse;
 import de.patrick.schmidt.blogcms.post.dto.*;
 import de.patrick.schmidt.blogcms.user.User;
@@ -7,7 +8,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -40,7 +40,8 @@ public class PostAdminController {
     public ResponseEntity<PostDetailResponse> create(
             @Valid @RequestBody CreatePostRequest request,
             @AuthenticationPrincipal User currentUser) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(postService.create(request, currentUser));
+        PostDetailResponse created = postService.create(request, currentUser);
+        return CreatedResponse.of(created.id(), created);
     }
 
     @PutMapping("/{id}")
