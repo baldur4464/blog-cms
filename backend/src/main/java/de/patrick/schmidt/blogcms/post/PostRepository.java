@@ -27,10 +27,10 @@ public interface PostRepository extends JpaRepository<Post, UUID> {
               AND (:categoryId IS NULL OR p.category.id = :categoryId)
               AND (:tagId IS NULL OR EXISTS (
                       SELECT t FROM Tag t WHERE t MEMBER OF p.tags AND t.id = :tagId))
-              AND (:q IS NULL OR (
-                      LOWER(p.title) LIKE LOWER(CONCAT('%', :q, '%'))
-                   OR LOWER(p.excerpt) LIKE LOWER(CONCAT('%', :q, '%'))
-                   OR LOWER(p.content) LIKE LOWER(CONCAT('%', :q, '%'))))
+              AND (CAST(:q AS String) IS NULL OR (
+                      LOWER(p.title) LIKE LOWER(CONCAT('%', CAST(:q AS String), '%'))
+                   OR LOWER(p.excerpt) LIKE LOWER(CONCAT('%', CAST(:q AS String), '%'))
+                   OR LOWER(p.content) LIKE LOWER(CONCAT('%', CAST(:q AS String), '%'))))
             """)
     Page<Post> search(
             @Param("status") PostStatus status,
