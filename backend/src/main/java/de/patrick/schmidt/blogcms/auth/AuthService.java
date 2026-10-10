@@ -56,12 +56,11 @@ public class AuthService {
             throw AuthenticationFailedException.of("error.auth.accountInactive");
         }
 
-        String accessToken = jwtTokenProvider.generateAccessToken(
-                user.getId(), user.getUsername(), user.getRole().name(), user.getPreferredLocale());
+        String accessToken = jwtTokenProvider.generateAccessToken(user);
         String refreshToken = refreshTokenService.createToken(user);
 
         addRefreshCookie(response, refreshToken);
-        return new LoginResponse(accessToken);
+        return new LoginResponse(accessToken, user.isMustChangePassword());
     }
 
     public LoginResponse refresh(HttpServletRequest request, HttpServletResponse response) {
@@ -73,11 +72,10 @@ public class AuthService {
         String newPlaintext = generateNewPlaintext();
         User user = refreshTokenService.validateAndRotate(oldToken, newPlaintext);
 
-        String accessToken = jwtTokenProvider.generateAccessToken(
-                user.getId(), user.getUsername(), user.getRole().name(), user.getPreferredLocale());
+        String accessToken = jwtTokenProvider.generateAccessToken(user);
 
         addRefreshCookie(response, newPlaintext);
-        return new LoginResponse(accessToken);
+        return new LoginResponse(accessToken, user.isMustChangePassword());
     }
 
     public void logout(HttpServletRequest request, HttpServletResponse response) {

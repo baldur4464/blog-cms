@@ -1,4 +1,4 @@
-import { Outlet, Navigate } from 'react-router-dom';
+import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthContext';
 import Sidebar from './Sidebar';
@@ -7,6 +7,7 @@ import Footer from './Footer';
 export default function AppLayout() {
   const { user, isLoading } = useAuth();
   const { t } = useTranslation();
+  const location = useLocation();
 
   if (isLoading) {
     return (
@@ -18,6 +19,11 @@ export default function AppLayout() {
 
   if (!user) {
     return <Navigate to="/login" replace />;
+  }
+
+  // ADR-009 Patch: bei erzwungenem Passwortwechsel ist nur die Passwort-Seite erreichbar
+  if (user.passwordChangeRequired && location.pathname !== '/change-password') {
+    return <Navigate to="/change-password" replace />;
   }
 
   return (

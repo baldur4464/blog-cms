@@ -1,6 +1,7 @@
 package de.patrick.schmidt.blogcms.security;
 
 import de.patrick.schmidt.blogcms.config.SecurityProperties;
+import de.patrick.schmidt.blogcms.user.User;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import lombok.RequiredArgsConstructor;
@@ -23,14 +24,16 @@ public class JwtTokenProvider {
                 securityProperties.getJwt().getSecret().getBytes(StandardCharsets.UTF_8));
     }
 
-    public String generateAccessToken(UUID userId, String username, String role, String preferredLocale) {
+    public String generateAccessToken(User user) {
         long ttlMs = securityProperties.getJwt().getAccessTokenTtl().toMillis();
         return Jwts.builder()
-                .subject(userId.toString())
-                .claim("username", username)
-                .claim("roles", List.of(role))
+                .subject(user.getId().toString())
+                .claim("username", user.getUsername())
+                .claim("roles", List.of(user.getRole().name()))
                 .claim("type", "access")
-                .claim("preferredLocale", preferredLocale) // null ⇒ Claim wird weggelassen
+                .claim("preferredLocale", user.getPreferredLocale()) // null ⇒ Claim wird weggelassen
+                // Nur gesetzt, wenn ein Passwortwechsel erzwungen ist (ADR-009 Patch); Info fürs Frontend
+                .claim("pwdChange", user.isMustChangePassword() ? Boolean.TRUE : null)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + ttlMs))
                 .signWith(key())

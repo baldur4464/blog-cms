@@ -4,6 +4,7 @@ import { AuthProvider } from './auth/AuthContext';
 import { ToastProvider } from './components/Toast';
 import AppLayout from './layout/AppLayout';
 import LoginPage from './auth/LoginPage';
+import ChangePasswordPage from './auth/ChangePasswordPage';
 import PostListPage from './posts/PostListPage';
 import PostFormPage from './posts/PostFormPage';
 import CategoriesPage from './categories/CategoriesPage';
@@ -34,6 +35,7 @@ export default function App() {
               <Route path="/tags" element={<TagsPage />} />
               <Route path="/media" element={<MediaPage />} />
               <Route path="/users" element={<UsersPage />} />
+              <Route path="/change-password" element={<ChangePasswordPage />} />
             </Route>
           </Routes>
         </BrowserRouter>

@@ -9,6 +9,8 @@ interface AuthUser {
   username: string;
   role: string;
   preferredLocale: string | null;
+  /** ADR-009 Patch: Passwortwechsel erzwungen (Claim "pwdChange"). */
+  passwordChangeRequired: boolean;
 }
 
 interface AuthContextValue {
@@ -16,6 +18,8 @@ interface AuthContextValue {
   isLoading: boolean;
   login: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  /** Holt ein neues Access Token, z. B. nach einem Passwortwechsel. */
+  refreshSession: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -25,7 +29,13 @@ function decodeToken(token: string): AuthUser {
   const roles: string[] = payload.roles ?? [];
   const role = roles[0]?.replace('ROLE_', '') ?? 'AUTHOR';
   // ADR-014: sub = User-UUID, username als eigener Claim
-  return { userId: payload.sub, username: payload.username, role, preferredLocale: payload.preferredLocale ?? null };
+  return {
+    userId: payload.sub,
+    username: payload.username,
+    role,
+    preferredLocale: payload.preferredLocale ?? null,
+    passwordChangeRequired: payload.pwdChange === true,
+  };
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -68,6 +78,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(decodeToken(res.accessToken));
   };
 
+  const refreshSession = async () => {
+    const res = await axios.post<{ accessToken: string }>('/api/auth/refresh', {}, { withCredentials: true });
+    setAccessToken(res.data.accessToken);
+    setUser(decodeToken(res.data.accessToken));
+  };
+
   const logout = async () => {
     try {
       await authApi.logout();
@@ -78,7 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, login, logout, refreshSession }}>
       {children}
     </AuthContext.Provider>
   );
