@@ -12,5 +12,7 @@ public record UpdatePostRequest(
         @Size(max = 500) String excerpt,
         UUID categoryId,
         List<UUID> tagIds,
-        UUID coverMediaId
+        UUID coverMediaId,
+        /** Optional: Slug explizit überschreiben (ADR-011 Kapitel 6); leer = unverändert. */
+        @Size(max = 270) String slug
 ) {}

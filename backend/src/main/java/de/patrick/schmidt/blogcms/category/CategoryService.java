@@ -22,6 +22,9 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class CategoryService {
 
+    /** Länge von {@code category_translation.slug} (V12). */
+    private static final int SLUG_MAX_LENGTH = 120;
+
     private final CategoryRepository categoryRepository;
     private final CategoryTranslationRepository translationRepository;
     private final LocaleService localeService;
@@ -50,7 +53,7 @@ public class CategoryService {
                 .category(category)
                 .locale(def)
                 .name(request.name())
-                .slug(uniqueSlug(def, SlugUtils.toSlug(request.name()), null))
+                .slug(uniqueSlug(def, SlugUtils.toSlugOrFallback(request.name(), "category", category.getId(), SLUG_MAX_LENGTH), null))
                 .description(request.description())
                 .build();
         translationRepository.save(tr);
@@ -74,8 +77,17 @@ public class CategoryService {
         CategoryTranslation tr = translationRepository.findByCategory_IdAndLocale(categoryId, locale)
                 .orElseGet(() -> CategoryTranslation.builder().category(category).locale(locale).build());
 
+        // Slug nur bei neuer Übersetzung erzeugen; danach stabil, außer explizit gesetzt (ADR-011 Kapitel 6)
+        if (request.slug() != null && !request.slug().isBlank()) {
+            String explicit = SlugUtils.normalizeExplicit(request.slug(), SLUG_MAX_LENGTH);
+            if (explicit.isEmpty()) {
+                throw BusinessException.of("error.slug.invalid", request.slug());
+            }
+            tr.setSlug(uniqueSlug(locale, explicit, tr.getId()));
+        } else if (tr.getSlug() == null) {
+            tr.setSlug(uniqueSlug(locale, SlugUtils.toSlugOrFallback(request.name(), "category", categoryId, SLUG_MAX_LENGTH), null));
+        }
         tr.setName(request.name());
-        tr.setSlug(uniqueSlug(locale, SlugUtils.toSlug(request.name()), tr.getId()));
         tr.setDescription(request.description());
         return CategoryTranslationResponse.from(translationRepository.save(tr));
     }

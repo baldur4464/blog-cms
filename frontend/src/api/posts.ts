@@ -63,6 +63,8 @@ export interface UpdatePostRequest {
   categoryId?: string;
   tagIds?: string[];
   coverMediaId?: string;
+  /** Nur setzen, um den Slug explizit zu ändern (ADR-011 Kapitel 6). */
+  slug?: string;
 }
 
 export const postsApi = {

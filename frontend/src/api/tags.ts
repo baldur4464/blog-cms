@@ -11,6 +11,8 @@ export interface TagResponse {
 
 export interface TagInput {
   name: string;
+  /** Nur bei Übersetzungen: setzen, um den Slug explizit zu ändern (ADR-011 Kapitel 6). */
+  slug?: string;
 }
 
 export const tagsApi = {

@@ -41,6 +41,9 @@ import java.util.function.Function;
 @RequiredArgsConstructor
 public class PostService {
 
+    /** Länge von {@code posts.slug} (V4). */
+    private static final int SLUG_MAX_LENGTH = 280;
+
     private final PostRepository postRepository;
     private final CategoryRepository categoryRepository;
     private final CategoryTranslationRepository categoryTranslationRepository;
@@ -104,8 +107,10 @@ public class PostService {
         String locale = requireSupportedLocale(request.locale());
         UUID groupId = resolveTranslationGroup(request.translationOf(), locale);
 
-        String baseSlug = SlugUtils.toSlugOrFallback(request.title(), UUID.randomUUID().toString());
-        String slug = resolveUniqueSlug(baseSlug, locale);
+        // ID vorab vergeben, damit der Fallback-Slug die echte ID enthält (ADR-011 Kapitel 5)
+        UUID id = UUID.randomUUID();
+        String baseSlug = SlugUtils.toSlugOrFallback(request.title(), "post", id, SLUG_MAX_LENGTH);
+        String slug = resolveUniqueSlug(baseSlug, locale, null);
 
         Post post = Post.builder()
                 .locale(locale)
@@ -120,6 +125,7 @@ public class PostService {
                 .tags(resolveTags(request.tagIds()))
                 .coverMedia(resolveCoverMedia(request.coverMediaId()))
                 .build();
+        post.setId(id);
 
         return toDetail(postRepository.save(post));
     }
@@ -130,6 +136,16 @@ public class PostService {
         checkOwnershipForAuthor(post, actor);
 
         post.setTitle(request.title());
+        // Slug bleibt bei Titeländerung stabil; nur explizit überschreibbar (ADR-011 Kapitel 6)
+        if (request.slug() != null && !request.slug().isBlank()) {
+            String explicit = SlugUtils.normalizeExplicit(request.slug(), SLUG_MAX_LENGTH);
+            if (explicit.isEmpty()) {
+                throw BusinessException.of("error.slug.invalid", request.slug());
+            }
+            if (!explicit.equals(post.getSlug())) {
+                post.setSlug(resolveUniqueSlug(explicit, post.getLocale(), post.getId()));
+            }
+        }
         post.setExcerpt(request.excerpt());
         post.setContent(request.content());
         post.setCategory(resolveCategory(request.categoryId()));
@@ -253,10 +269,13 @@ public class PostService {
         }
     }
 
-    private String resolveUniqueSlug(String base, String locale) {
+    /** Kollisionsauflösung innerhalb einer Locale; {@code selfId} schließt den Post selbst aus. */
+    private String resolveUniqueSlug(String base, String locale, UUID selfId) {
         String slug = base;
         int counter = 2;
-        while (postRepository.existsBySlugAndLocale(slug, locale)) {
+        while (selfId == null
+                ? postRepository.existsBySlugAndLocale(slug, locale)
+                : postRepository.existsBySlugAndLocaleAndIdNot(slug, locale, selfId)) {
             slug = base + "-" + counter++;
         }
         return slug;

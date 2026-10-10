@@ -13,6 +13,8 @@ export interface CategoryResponse {
 export interface CategoryInput {
   name: string;
   description?: string;
+  /** Nur bei Übersetzungen: setzen, um den Slug explizit zu ändern (ADR-011 Kapitel 6). */
+  slug?: string;
 }
 
 export const categoriesApi = {
