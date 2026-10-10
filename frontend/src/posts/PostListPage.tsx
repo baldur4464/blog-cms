@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { postsApi, type PostStatus } from '../api/posts';
 import { useToast } from '../components/Toast';
+import { useAuth } from '../auth/AuthContext';
 import { SUPPORTED_LOCALES } from '../i18n';
 
 const STATUS_COLORS: Record<PostStatus, string> = {
@@ -13,6 +14,17 @@ const STATUS_COLORS: Record<PostStatus, string> = {
   ARCHIVED: 'bg-red-100 text-red-700',
 };
 
+/** ADR-004 Patch 2: DRAFT/ARCHIVED werden gelöscht, REVIEW/PUBLISHED archiviert. */
+function isHardDelete(status: PostStatus): boolean {
+  return status === 'DRAFT' || status === 'ARCHIVED';
+}
+
+/** AUTHOR darf nur eigene Entwürfe löschen; EDITOR/ADMIN alles. */
+function canDelete(status: PostStatus, role: string, isOwner: boolean): boolean {
+  if (role === 'ADMIN' || role === 'EDITOR') return true;
+  return status === 'DRAFT' && isOwner;
+}
+
 export default function PostListPage() {
   const [page, setPage] = useState(0);
   const [locale, setLocale] = useState('');
@@ -21,6 +33,7 @@ export default function PostListPage() {
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const { t, i18n } = useTranslation();
+  const { user } = useAuth();
 
   const { data, isLoading } = useQuery({
     queryKey: ['posts', page, locale, q],
@@ -34,13 +47,14 @@ export default function PostListPage() {
       }),
   });
 
-  const archiveMutation = useMutation({
-    mutationFn: postsApi.archive,
-    onSuccess: () => {
+  const deleteMutation = useMutation({
+    mutationFn: ({ id }: { id: string; status: PostStatus }) => postsApi.delete(id),
+    onSuccess: (_, { status }) => {
       queryClient.invalidateQueries({ queryKey: ['posts'] });
-      showToast(t('posts.archived'));
+      showToast(t(isHardDelete(status) ? 'posts.deleted' : 'posts.archived'));
     },
-    onError: () => showToast(t('posts.archiveError'), 'error'),
+    onError: (_, { status }) =>
+      showToast(t(isHardDelete(status) ? 'posts.deleteError' : 'posts.archiveError'), 'error'),
   });
 
   const handleSearch = (e: React.FormEvent) => {
@@ -155,14 +169,15 @@ export default function PostListPage() {
                 <td className="px-4 py-3 text-right">
                   <button
                     onClick={() => {
-                      if (confirm(t('posts.confirmArchive'))) {
-                        archiveMutation.mutate(post.id);
+                      const hard = isHardDelete(post.status);
+                      if (confirm(t(hard ? 'posts.confirmDelete' : 'posts.confirmArchive'))) {
+                        deleteMutation.mutate({ id: post.id, status: post.status });
                       }
                     }}
-                    disabled={post.status === 'ARCHIVED'}
+                    disabled={!canDelete(post.status, user?.role ?? 'AUTHOR', post.authorUsername === user?.username)}
                     className="text-xs text-red-500 hover:text-red-700 disabled:opacity-30 disabled:cursor-not-allowed"
                   >
-                    {t('posts.archive')}
+                    {t(isHardDelete(post.status) ? 'common.delete' : 'posts.archive')}
                   </button>
                 </td>
               </tr>

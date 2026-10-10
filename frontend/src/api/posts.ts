@@ -85,6 +85,6 @@ export const postsApi = {
       .post<PostDetail>(`/admin/v1/posts/${id}/status`, null, { params: { status } })
       .then((r) => r.data),
 
-  archive: (id: string) =>
+  delete: (id: string) =>
     apiClient.delete(`/admin/v1/posts/${id}`).then(() => undefined),
 };

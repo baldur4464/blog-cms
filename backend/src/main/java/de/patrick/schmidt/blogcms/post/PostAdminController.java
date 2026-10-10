@@ -60,10 +60,10 @@ public class PostAdminController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> archive(
+    public ResponseEntity<Void> delete(
             @PathVariable UUID id,
             @AuthenticationPrincipal User currentUser) {
-        postService.archive(id, currentUser);
+        postService.delete(id, currentUser);
         return ResponseEntity.noContent().build();
     }
 

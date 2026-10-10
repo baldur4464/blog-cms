@@ -24,7 +24,8 @@ function decodeToken(token: string): AuthUser {
   const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
   const roles: string[] = payload.roles ?? [];
   const role = roles[0]?.replace('ROLE_', '') ?? 'AUTHOR';
-  return { userId: payload.userId, username: payload.sub, role, preferredLocale: payload.preferredLocale ?? null };
+  // ADR-014: sub = User-UUID, username als eigener Claim
+  return { userId: payload.sub, username: payload.username, role, preferredLocale: payload.preferredLocale ?? null };
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {

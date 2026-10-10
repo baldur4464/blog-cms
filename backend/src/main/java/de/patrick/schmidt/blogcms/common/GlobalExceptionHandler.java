@@ -44,6 +44,12 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.of(409, "Conflict", ErrorCode.STATUS_TRANSITION_INVALID, localize(ex), req.getRequestURI()));
     }
 
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ErrorResponse> handleForbiddenBusiness(ForbiddenException ex, HttpServletRequest req) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ErrorResponse.of(403, "Forbidden", ErrorCode.FORBIDDEN, localize(ex), req.getRequestURI()));
+    }
+
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ErrorResponse> handleBusiness(BusinessException ex, HttpServletRequest req) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)

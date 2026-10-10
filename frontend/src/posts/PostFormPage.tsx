@@ -16,7 +16,7 @@ function allowedTransitions(current: PostStatus, role: string): PostStatus[] {
     case 'DRAFT':
       return isEditor ? ['REVIEW', 'PUBLISHED'] : ['REVIEW'];
     case 'REVIEW':
-      return isEditor ? ['PUBLISHED', 'DRAFT'] : [];
+      return isEditor ? ['PUBLISHED', 'DRAFT', 'ARCHIVED'] : [];
     case 'PUBLISHED':
       return isEditor ? ['ARCHIVED', 'DRAFT'] : [];
     case 'ARCHIVED':
