@@ -63,6 +63,12 @@ public class UserService {
     @Transactional
     public UserResponse update(UUID id, UpdateUserRequest request) {
         User user = getOrThrow(id);
+        if (userRepository.existsByUsernameAndIdNot(request.username(), id)) {
+            throw ConflictException.of("error.user.usernameTaken", request.username());
+        }
+        if (userRepository.existsByEmailAndIdNot(request.email(), id)) {
+            throw ConflictException.of("error.user.emailTaken", request.email());
+        }
         user.setUsername(request.username());
         user.setEmail(request.email());
         user.setRole(request.role());

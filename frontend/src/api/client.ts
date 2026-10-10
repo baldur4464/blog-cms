@@ -30,7 +30,9 @@ apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     const original = error.config as typeof error.config & { _retry?: boolean };
-    if (error.response?.status === 401 && !original._retry) {
+    // 401 von /auth/* (z. B. falsches Passwort) ist kein abgelaufenes Token – kein Refresh-Versuch
+    const isAuthEndpoint = original?.url?.startsWith('/auth/');
+    if (error.response?.status === 401 && !original._retry && !isAuthEndpoint) {
       original._retry = true;
       try {
         if (!refreshPromise) {

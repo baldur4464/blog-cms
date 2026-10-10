@@ -1,11 +1,11 @@
 package de.patrick.schmidt.blogcms.media;
 
+import de.patrick.schmidt.blogcms.common.CreatedResponse;
 import de.patrick.schmidt.blogcms.common.PageResponse;
 import de.patrick.schmidt.blogcms.media.dto.MediaResponse;
 import de.patrick.schmidt.blogcms.user.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -27,12 +27,17 @@ public class MediaAdminController {
         return ResponseEntity.ok(mediaService.findAll(PageRequest.of(page, size)));
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<MediaResponse> get(@PathVariable UUID id) {
+        return ResponseEntity.ok(mediaService.findById(id));
+    }
+
     @PostMapping
     public ResponseEntity<MediaResponse> upload(
             @RequestParam("file") MultipartFile file,
             @AuthenticationPrincipal User currentUser) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(mediaService.upload(file, currentUser));
+        MediaResponse created = mediaService.upload(file, currentUser);
+        return CreatedResponse.of(created.id(), created);
     }
 
     @DeleteMapping("/{id}")

@@ -1,12 +1,12 @@
 package de.patrick.schmidt.blogcms.user;
 
+import de.patrick.schmidt.blogcms.common.CreatedResponse;
 import de.patrick.schmidt.blogcms.common.PageResponse;
 import de.patrick.schmidt.blogcms.user.dto.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -37,7 +37,8 @@ public class UserAdminController {
 
     @PostMapping
     public ResponseEntity<UserResponse> create(@Valid @RequestBody CreateUserRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(userService.create(request));
+        UserResponse created = userService.create(request);
+        return CreatedResponse.of(created.id(), created);
     }
 
     @PutMapping("/{id}")

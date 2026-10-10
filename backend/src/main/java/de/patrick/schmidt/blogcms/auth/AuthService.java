@@ -2,12 +2,13 @@ package de.patrick.schmidt.blogcms.auth;
 
 import de.patrick.schmidt.blogcms.auth.dto.LoginRequest;
 import de.patrick.schmidt.blogcms.auth.dto.LoginResponse;
-import de.patrick.schmidt.blogcms.common.exception.BusinessException;
+import de.patrick.schmidt.blogcms.common.exception.AuthenticationFailedException;
 import de.patrick.schmidt.blogcms.config.SecurityProperties;
 import de.patrick.schmidt.blogcms.security.JwtTokenProvider;
 import de.patrick.schmidt.blogcms.user.User;
 import de.patrick.schmidt.blogcms.user.UserRepository;
 import de.patrick.schmidt.blogcms.user.UserStatus;
+import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.util.Arrays;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -32,15 +34,26 @@ public class AuthService {
     private final RefreshTokenService refreshTokenService;
     private final SecurityProperties securityProperties;
 
-    public LoginResponse login(LoginRequest request, HttpServletResponse response) {
-        User user = userRepository.findByUsername(request.username())
-                .orElseThrow(() -> BusinessException.of("error.auth.invalidCredentials"));
+    /** Vergleichswert für unbekannte Benutzer, damit der Login gleich lange dauert. */
+    private String dummyHash;
 
-        if (user.getStatus() == UserStatus.INACTIVE) {
-            throw BusinessException.of("error.auth.accountInactive");
+    @PostConstruct
+    void initDummyHash() {
+        dummyHash = passwordEncoder.encode(UUID.randomUUID().toString());
+    }
+
+    public LoginResponse login(LoginRequest request, HttpServletResponse response) {
+        User user = userRepository.findByUsername(request.username()).orElse(null);
+
+        // Unbekannter User und falsches Passwort sind nicht unterscheidbar (ADR-015 Kapitel 7),
+        // auch nicht über die Antwortzeit: der BCrypt-Vergleich läuft in beiden Fällen.
+        String hash = user != null ? user.getPassword() : dummyHash;
+        if (!passwordEncoder.matches(request.password(), hash) || user == null) {
+            throw AuthenticationFailedException.of("error.auth.invalidCredentials");
         }
-        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
-            throw BusinessException.of("error.auth.invalidCredentials");
+        // Erst nach korrektem Passwort, damit der Kontostatus nicht ohne Zugangsdaten abfragbar ist
+        if (user.getStatus() == UserStatus.INACTIVE) {
+            throw AuthenticationFailedException.of("error.auth.accountInactive");
         }
 
         String accessToken = jwtTokenProvider.generateAccessToken(
@@ -54,7 +67,7 @@ public class AuthService {
     public LoginResponse refresh(HttpServletRequest request, HttpServletResponse response) {
         String oldToken = extractRefreshToken(request);
         if (oldToken == null) {
-            throw BusinessException.of("error.auth.missingRefreshToken");
+            throw AuthenticationFailedException.of("error.auth.missingRefreshToken");
         }
 
         String newPlaintext = generateNewPlaintext();

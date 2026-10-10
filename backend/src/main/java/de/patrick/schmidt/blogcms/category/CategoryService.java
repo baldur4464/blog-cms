@@ -92,6 +92,13 @@ public class CategoryService {
         translationRepository.delete(tr);
     }
 
+    /** Admin-Ansicht über die Default-Locale-Übersetzung (ADR-018 Kapitel 6). */
+    @Transactional(readOnly = true)
+    public CategoryResponse findById(UUID id) {
+        String def = localeService.getDefaultLocale().toLanguageTag();
+        return toLocalized(getOrThrow(id), def, def);
+    }
+
     /** Hard Delete inkl. Übersetzungen; zugeordnete Posts verlieren nur die Kategorie (ADR-004 Patch 2). */
     @Transactional
     public void delete(UUID id) {

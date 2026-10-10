@@ -1,6 +1,6 @@
 package de.patrick.schmidt.blogcms.auth;
 
-import de.patrick.schmidt.blogcms.common.exception.BusinessException;
+import de.patrick.schmidt.blogcms.common.exception.AuthenticationFailedException;
 import de.patrick.schmidt.blogcms.config.SecurityProperties;
 import de.patrick.schmidt.blogcms.user.User;
 import de.patrick.schmidt.blogcms.user.UserStatus;
@@ -55,26 +55,26 @@ public class RefreshTokenService {
      *
      * @return the associated User if valid
      */
-    @Transactional(noRollbackFor = BusinessException.class)
+    @Transactional(noRollbackFor = AuthenticationFailedException.class)
     public User validateAndRotate(String plaintext, String newPlaintext) {
         String hash = sha256(plaintext);
         RefreshToken token = refreshTokenRepository.findByTokenHash(hash)
-                .orElseThrow(() -> BusinessException.of("error.auth.invalidRefreshToken"));
+                .orElseThrow(() -> AuthenticationFailedException.of("error.auth.invalidRefreshToken"));
 
         if (token.isRevoked()) {
             // Suspected token theft — revoke everything
             refreshTokenRepository.revokeAllByUserId(token.getUser().getId());
-            throw BusinessException.of("error.auth.refreshRevoked");
+            throw AuthenticationFailedException.of("error.auth.refreshRevoked");
         }
 
         if (token.getExpiresAt().isBefore(Instant.now())) {
-            throw BusinessException.of("error.auth.refreshExpired");
+            throw AuthenticationFailedException.of("error.auth.refreshExpired");
         }
 
         User user = token.getUser();
         if (user.getStatus() != UserStatus.ACTIVE) {
             refreshTokenRepository.revokeAllByUserId(user.getId());
-            throw BusinessException.of("error.auth.accountInactive");
+            throw AuthenticationFailedException.of("error.auth.accountInactive");
         }
 
         // Rotate: revoke old, issue new

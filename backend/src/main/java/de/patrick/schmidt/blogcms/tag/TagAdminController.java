@@ -1,12 +1,12 @@
 package de.patrick.schmidt.blogcms.tag;
 
+import de.patrick.schmidt.blogcms.common.CreatedResponse;
 import de.patrick.schmidt.blogcms.tag.dto.TagRequest;
 import de.patrick.schmidt.blogcms.tag.dto.TagResponse;
 import de.patrick.schmidt.blogcms.tag.dto.TagTranslationRequest;
 import de.patrick.schmidt.blogcms.tag.dto.TagTranslationResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,9 +20,15 @@ public class TagAdminController {
 
     private final TagService tagService;
 
+    @GetMapping("/{id}")
+    public ResponseEntity<TagResponse> get(@PathVariable UUID id) {
+        return ResponseEntity.ok(tagService.findById(id));
+    }
+
     @PostMapping
     public ResponseEntity<TagResponse> create(@Valid @RequestBody TagRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(tagService.create(request));
+        TagResponse created = tagService.create(request);
+        return CreatedResponse.of(created.id(), created);
     }
 
     @DeleteMapping("/{id}")

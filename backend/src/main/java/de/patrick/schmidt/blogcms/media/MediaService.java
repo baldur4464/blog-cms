@@ -31,6 +31,13 @@ public class MediaService {
         return PageResponse.from(mediaRepository.findAll(pageable), MediaResponse::from);
     }
 
+    @Transactional(readOnly = true)
+    public MediaResponse findById(UUID id) {
+        return mediaRepository.findById(id)
+                .map(MediaResponse::from)
+                .orElseThrow(() -> ResourceNotFoundException.of("error.media.notFound", id));
+    }
+
     @Transactional
     public MediaResponse upload(MultipartFile file, User uploader) {
         String mimeType = validate(file);
