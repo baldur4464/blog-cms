@@ -8,6 +8,7 @@ import de.patrick.schmidt.blogcms.common.PageResponse;
 import de.patrick.schmidt.blogcms.common.SlugUtils;
 import de.patrick.schmidt.blogcms.common.exception.BusinessException;
 import de.patrick.schmidt.blogcms.common.exception.ConflictException;
+import de.patrick.schmidt.blogcms.common.exception.ForbiddenException;
 import de.patrick.schmidt.blogcms.common.exception.ResourceNotFoundException;
 import de.patrick.schmidt.blogcms.i18n.LocaleService;
 import de.patrick.schmidt.blogcms.media.Media;
@@ -161,9 +162,26 @@ public class PostService {
         return toDetail(saved);
     }
 
+    /**
+     * Delete-Semantik nach ADR-004 Patch 2: DRAFT/ARCHIVED werden physisch gelöscht,
+     * REVIEW/PUBLISHED archiviert. AUTHOR darf nur eigene Entwürfe löschen.
+     */
     @Transactional
-    public void archive(UUID id, User actor) {
-        changeStatus(id, PostStatus.ARCHIVED, actor);
+    public void delete(UUID id, User actor) {
+        Post post = getOrThrow(id);
+        switch (post.getStatus()) {
+            case DRAFT -> {
+                checkOwnershipForAuthor(post, actor);
+                postRepository.delete(post);
+            }
+            case ARCHIVED -> {
+                if (actor.getRole() == Role.AUTHOR) {
+                    throw ForbiddenException.of("error.post.deleteNotAllowed");
+                }
+                postRepository.delete(post);
+            }
+            case REVIEW, PUBLISHED -> changeStatus(id, PostStatus.ARCHIVED, actor);
+        }
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
@@ -231,7 +249,7 @@ public class PostService {
 
     private void checkOwnershipForAuthor(Post post, User actor) {
         if (actor.getRole() == Role.AUTHOR && !post.getAuthor().getId().equals(actor.getId())) {
-            throw BusinessException.of("error.post.authorOwnership");
+            throw ForbiddenException.of("error.post.authorOwnership");
         }
     }
 

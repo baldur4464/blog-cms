@@ -92,10 +92,12 @@ public class CategoryService {
         translationRepository.delete(tr);
     }
 
+    /** Hard Delete inkl. Übersetzungen; zugeordnete Posts verlieren nur die Kategorie (ADR-004 Patch 2). */
     @Transactional
     public void delete(UUID id) {
-        getOrThrow(id);
-        categoryRepository.deleteById(id);
+        Category category = getOrThrow(id);
+        categoryRepository.detachPosts(id);
+        categoryRepository.delete(category);
     }
 
     public Category getOrThrow(UUID id) {
