@@ -66,16 +66,34 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.of(413, "Payload Too Large", ErrorCode.PAYLOAD_TOO_LARGE, messages.get("error.upload_too_large"), req.getRequestURI()));
     }
 
+    @ExceptionHandler(TokenExpiredException.class)
+    public ResponseEntity<ErrorResponse> handleTokenExpired(TokenExpiredException ex, HttpServletRequest req) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(ErrorResponse.of(401, "Unauthorized", ErrorCode.TOKEN_EXPIRED, messages.get("error.auth.tokenExpired"), req.getRequestURI()));
+    }
+
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ErrorResponse> handleAuth(AuthenticationException ex, HttpServletRequest req) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(ErrorResponse.of(401, "Unauthorized", ErrorCode.UNAUTHENTICATED, ex.getMessage(), req.getRequestURI()));
+                .body(ErrorResponse.of(401, "Unauthorized", ErrorCode.UNAUTHENTICATED, messages.get("error.auth.unauthenticated"), req.getRequestURI()));
     }
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErrorResponse> handleForbidden(AccessDeniedException ex, HttpServletRequest req) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .body(ErrorResponse.of(403, "Forbidden", ErrorCode.FORBIDDEN, ex.getMessage(), req.getRequestURI()));
+                .body(ErrorResponse.of(403, "Forbidden", ErrorCode.FORBIDDEN, messages.get("error.forbidden"), req.getRequestURI()));
+    }
+
+    @ExceptionHandler(PayloadTooLargeException.class)
+    public ResponseEntity<ErrorResponse> handlePayloadTooLarge(PayloadTooLargeException ex, HttpServletRequest req) {
+        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
+                .body(ErrorResponse.of(413, "Payload Too Large", ErrorCode.PAYLOAD_TOO_LARGE, localize(ex), req.getRequestURI()));
+    }
+
+    @ExceptionHandler(UnsupportedMediaTypeException.class)
+    public ResponseEntity<ErrorResponse> handleUnsupportedMediaType(UnsupportedMediaTypeException ex, HttpServletRequest req) {
+        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+                .body(ErrorResponse.of(415, "Unsupported Media Type", ErrorCode.UNSUPPORTED_MEDIA_TYPE, localize(ex), req.getRequestURI()));
     }
 
     @ExceptionHandler(Exception.class)

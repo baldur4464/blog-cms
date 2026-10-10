@@ -1,0 +1,20 @@
+# Vorlage für die lokale Entwicklung (ADR-016 Kapitel 3).
+# Kopieren nach application-local.yml (gitignored) und mit Profil "local" starten:
+#   ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/blogcms
+    username: blogcms
+    password: blogcms
+
+app:
+  security:
+    jwt:
+      secret: local-dev-secret-key-not-for-production-use-at-all!!
+    cookie:
+      secure: false        # no HTTPS in local dev
+      same-site: Lax
+
+  bootstrap:
+    admin:
+      password: changeme
