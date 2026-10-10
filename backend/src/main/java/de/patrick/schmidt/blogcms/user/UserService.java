@@ -103,7 +103,11 @@ public class UserService {
         if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
             throw BusinessException.of("error.user.wrongPassword");
         }
+        if (passwordEncoder.matches(request.newPassword(), user.getPassword())) {
+            throw BusinessException.of("error.user.samePassword");
+        }
         user.setPassword(passwordEncoder.encode(request.newPassword()));
+        user.setMustChangePassword(false);
         userRepository.save(user);
     }
 
@@ -111,6 +115,8 @@ public class UserService {
     public void resetPassword(UUID id, ResetPasswordRequest request) {
         User user = getOrThrow(id);
         user.setPassword(passwordEncoder.encode(request.newPassword()));
+        // Der Admin kennt das neue Passwort – der Benutzer muss es beim nächsten Login ändern (ADR-009 Patch)
+        user.setMustChangePassword(true);
         userRepository.save(user);
     }
 

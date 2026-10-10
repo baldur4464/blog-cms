@@ -9,7 +9,7 @@ export const DEFAULT_LOCALE = 'de';
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 
 const de = {
-  nav: { posts: 'Beiträge', categories: 'Kategorien', tags: 'Tags', media: 'Medien', users: 'Benutzer' },
+  nav: { posts: 'Beiträge', categories: 'Kategorien', tags: 'Tags', media: 'Medien', users: 'Benutzer', changePassword: 'Passwort ändern' },
   common: {
     loading: 'Laden…',
     logout: 'Abmelden',
@@ -158,10 +158,22 @@ const de = {
     submitting: 'Anmelden…',
     invalid: 'Ungültige Anmeldedaten.',
   },
+  changePassword: {
+    title: 'Passwort ändern',
+    forced: 'Aus Sicherheitsgründen müssen Sie Ihr Passwort ändern, bevor Sie fortfahren können.',
+    current: 'Aktuelles Passwort',
+    new: 'Neues Passwort',
+    confirm: 'Neues Passwort wiederholen',
+    submit: 'Passwort ändern',
+    saved: 'Passwort geändert.',
+    error: 'Passwort konnte nicht geändert werden.',
+    mismatch: 'Die Passwörter stimmen nicht überein.',
+    tooShort: 'Das Passwort muss mindestens {{n}} Zeichen lang sein.',
+  },
 };
 
 const en: typeof de = {
-  nav: { posts: 'Posts', categories: 'Categories', tags: 'Tags', media: 'Media', users: 'Users' },
+  nav: { posts: 'Posts', categories: 'Categories', tags: 'Tags', media: 'Media', users: 'Users', changePassword: 'Change password' },
   common: {
     loading: 'Loading…',
     logout: 'Sign out',
@@ -309,6 +321,18 @@ const en: typeof de = {
     submit: 'Sign in',
     submitting: 'Signing in…',
     invalid: 'Invalid credentials.',
+  },
+  changePassword: {
+    title: 'Change password',
+    forced: 'For security reasons you have to change your password before you can continue.',
+    current: 'Current password',
+    new: 'New password',
+    confirm: 'Repeat new password',
+    submit: 'Change password',
+    saved: 'Password changed.',
+    error: 'Could not change the password.',
+    mismatch: 'The passwords do not match.',
+    tooShort: 'The password must be at least {{n}} characters long.',
   },
 };
 

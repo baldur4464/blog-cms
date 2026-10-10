@@ -53,6 +53,12 @@ export default function Sidebar() {
 
       <div className="px-4 py-4 border-t border-gray-700">
         <p className="text-xs text-gray-500 truncate mb-2">{user?.username}</p>
+        <NavLink
+          to="/change-password"
+          className="block text-xs text-gray-400 hover:text-white transition-colors mb-1"
+        >
+          {t('nav.changePassword')}
+        </NavLink>
         <button
           onClick={logout}
           className="text-xs text-gray-400 hover:text-white transition-colors"

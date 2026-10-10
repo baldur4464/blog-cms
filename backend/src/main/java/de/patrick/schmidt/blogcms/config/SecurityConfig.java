@@ -1,6 +1,7 @@
 package de.patrick.schmidt.blogcms.config;
 
 import de.patrick.schmidt.blogcms.security.JwtAuthenticationFilter;
+import de.patrick.schmidt.blogcms.security.PasswordChangeRequiredFilter;
 import de.patrick.schmidt.blogcms.security.RestSecurityErrorHandler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -26,6 +27,7 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final RestSecurityErrorHandler restSecurityErrorHandler;
+    private final PasswordChangeRequiredFilter passwordChangeRequiredFilter;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -45,7 +47,8 @@ public class SecurityConfig {
                 .authenticationEntryPoint(restSecurityErrorHandler)
                 .accessDeniedHandler(restSecurityErrorHandler)
             )
-            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+            .addFilterAfter(passwordChangeRequiredFilter, JwtAuthenticationFilter.class);
 
         return http.build();
     }
