@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { tagsApi, type TagResponse } from '../api/tags';
+import { tagsApi, type TagInput, type TagResponse } from '../api/tags';
 import { useToast } from '../components/Toast';
 
 export default function TagsPage() {
@@ -10,6 +10,7 @@ export default function TagsPage() {
   const { t, i18n } = useTranslation();
   const [editing, setEditing] = useState<TagResponse | null>(null);
   const [name, setName] = useState('');
+  const [slug, setSlug] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState('');
 
@@ -32,8 +33,8 @@ export default function TagsPage() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, name }: { id: string; name: string }) =>
-      tagsApi.upsertTranslation(id, i18n.resolvedLanguage ?? 'de', { name }),
+    mutationFn: ({ id, data }: { id: string; data: TagInput }) =>
+      tagsApi.upsertTranslation(id, i18n.resolvedLanguage ?? 'de', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tags-public'] });
       showToast(t('tags.saved'));
@@ -57,6 +58,7 @@ export default function TagsPage() {
   const reset = () => {
     setEditing(null);
     setName('');
+    setSlug('');
     setShowForm(false);
     setError('');
   };
@@ -64,6 +66,8 @@ export default function TagsPage() {
   const handleEdit = (tag: TagResponse) => {
     setEditing(tag);
     setName(tag.name);
+    // Slug nur vorbelegen, wenn er zur aktuellen Sprache gehört (sonst Default-Locale-Fallback)
+    setSlug(tag.translated ? tag.slug : '');
     setShowForm(true);
     setError('');
   };
@@ -72,7 +76,9 @@ export default function TagsPage() {
     e.preventDefault();
     setError('');
     if (editing) {
-      updateMutation.mutate({ id: editing.id, name });
+      // Slug bleibt stabil und wird nur bei bewusster Änderung mitgeschickt (ADR-011 Kapitel 6)
+      const slugChanged = slug.trim() !== '' && !(editing.translated && slug === editing.slug);
+      updateMutation.mutate({ id: editing.id, data: { name, slug: slugChanged ? slug : undefined } });
     } else {
       createMutation.mutate({ name });
     }
@@ -112,6 +118,19 @@ export default function TagsPage() {
             autoFocus
             className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 mb-3"
           />
+          {editing && (
+            <div className="mb-3">
+              <input
+                type="text"
+                placeholder={t('tags.slug')}
+                value={slug}
+                onChange={(e) => setSlug(e.target.value)}
+                maxLength={90}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <p className="text-xs text-gray-500 mt-1">{t('tags.slugHint')}</p>
+            </div>
+          )}
           <div className="flex gap-2">
             <button
               type="submit"

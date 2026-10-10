@@ -20,6 +20,8 @@ public interface PostRepository extends JpaRepository<Post, UUID> {
 
     boolean existsBySlugAndLocale(String slug, String locale);
 
+    boolean existsBySlugAndLocaleAndIdNot(String slug, String locale, UUID id);
+
     @Query("""
             SELECT p FROM Post p
             WHERE (:status IS NULL OR p.status = :status)

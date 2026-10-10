@@ -1,15 +1,16 @@
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { categoriesApi, type CategoryResponse } from '../api/categories';
+import { categoriesApi, type CategoryInput, type CategoryResponse } from '../api/categories';
 import { useToast } from '../components/Toast';
 
 interface FormState {
   name: string;
   description: string;
+  slug: string;
 }
 
-const emptyForm: FormState = { name: '', description: '' };
+const emptyForm: FormState = { name: '', description: '', slug: '' };
 
 export default function CategoriesPage() {
   const queryClient = useQueryClient();
@@ -39,7 +40,7 @@ export default function CategoriesPage() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: FormState }) =>
+    mutationFn: ({ id, data }: { id: string; data: CategoryInput }) =>
       categoriesApi.upsertTranslation(id, i18n.resolvedLanguage ?? 'de', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['categories-public'] });
@@ -70,7 +71,8 @@ export default function CategoriesPage() {
 
   const handleEdit = (cat: CategoryResponse) => {
     setEditing(cat);
-    setForm({ name: cat.name, description: cat.description ?? '' });
+    // Slug nur vorbelegen, wenn er zur aktuellen Sprache gehört (sonst Default-Locale-Fallback)
+    setForm({ name: cat.name, description: cat.description ?? '', slug: cat.translated ? cat.slug : '' });
     setShowForm(true);
     setError('');
   };
@@ -78,10 +80,13 @@ export default function CategoriesPage() {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     setError('');
+    const { slug, ...data } = form;
     if (editing) {
-      updateMutation.mutate({ id: editing.id, data: form });
+      // Slug bleibt stabil und wird nur bei bewusster Änderung mitgeschickt (ADR-011 Kapitel 6)
+      const slugChanged = slug.trim() !== '' && !(editing.translated && slug === editing.slug);
+      updateMutation.mutate({ id: editing.id, data: { ...data, slug: slugChanged ? slug : undefined } });
     } else {
-      createMutation.mutate(form);
+      createMutation.mutate(data);
     }
   };
 
@@ -127,6 +132,19 @@ export default function CategoriesPage() {
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
+            {editing && (
+              <div>
+                <input
+                  type="text"
+                  placeholder={t('categories.slug')}
+                  value={form.slug}
+                  onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                  maxLength={110}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <p className="text-xs text-gray-500 mt-1">{t('categories.slugHint')}</p>
+              </div>
+            )}
           </div>
           <div className="flex gap-2 mt-4">
             <button

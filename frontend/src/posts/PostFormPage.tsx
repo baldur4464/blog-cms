@@ -36,6 +36,7 @@ export default function PostFormPage() {
   const { t, i18n } = useTranslation();
 
   const [title, setTitle] = useState('');
+  const [slug, setSlug] = useState('');
   const [excerpt, setExcerpt] = useState('');
   const [content, setContent] = useState('');
   const [locale, setLocale] = useState(i18n.resolvedLanguage ?? 'de');
@@ -69,6 +70,7 @@ export default function PostFormPage() {
   useEffect(() => {
     if (post) {
       setTitle(post.title);
+      setSlug(post.slug);
       setExcerpt(post.excerpt ?? '');
       setContent(post.content);
       setCategoryId(post.categoryId ?? '');
@@ -130,7 +132,9 @@ export default function PostFormPage() {
       coverMediaId: coverMediaId || undefined,
     };
     if (isEdit) {
-      updateMutation.mutate({ postId: id!, data: base });
+      // Slug bleibt stabil und wird nur bei bewusster Änderung mitgeschickt
+      const slugChanged = slug.trim() !== '' && slug !== post?.slug;
+      updateMutation.mutate({ postId: id!, data: { ...base, slug: slugChanged ? slug : undefined } });
     } else {
       createMutation.mutate({ ...base, locale });
     }
@@ -185,6 +189,20 @@ export default function PostFormPage() {
             className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
+
+        {isEdit && (
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldSlug')}</label>
+            <input
+              type="text"
+              value={slug}
+              onChange={(e) => setSlug(e.target.value)}
+              maxLength={270}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <p className="text-xs text-gray-500 mt-1">{t('postForm.slugHint')}</p>
+          </div>
+        )}
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldExcerpt')}</label>
