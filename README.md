@@ -24,7 +24,7 @@ Designed to work as a classic blog platform or as a headless CMS — clean REST 
 
 **Backend**
 - Java 21
-- Spring Boot 3
+- Spring Boot 4
 - Spring Security
 - Spring Data JPA
 - PostgreSQL
@@ -37,6 +37,8 @@ Designed to work as a classic blog platform or as a headless CMS — clean REST 
 - Vite
 - React Router
 - TanStack Query
+- Tiptap (rich-text editor, Markdown storage)
+- react-i18next
 
 ---
 
@@ -170,6 +172,9 @@ All significant design decisions are documented as Architecture Decision Records
 | [ADR-014](docs/adr/ADR-014.md) | JWT details & refresh token persistence |
 | [ADR-015](docs/adr/ADR-015.md) | Error & validation catalog |
 | [ADR-016](docs/adr/ADR-016.md) | Configuration & Spring profiles |
+| [ADR-017](docs/adr/ADR-017.md) | Package structure: package by feature |
+| [ADR-018](docs/adr/ADR-018.md) | Internationalization (content, API & UI) |
+| [ADR-019](docs/adr/ADR-019.md) | Rich-text editor with Markdown storage |
 
 ---
 
