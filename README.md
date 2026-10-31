@@ -150,6 +150,8 @@ Full API documentation is available via the Swagger UI at:
 http://localhost:8080/swagger-ui.html
 ```
 
+The raw OpenAPI 3.1 document is served at `/api-docs`. To call Admin API endpoints from the Swagger UI, log in via `POST /api/auth/login`, copy the `accessToken` and enter it under **Authorize**.
+
 ---
 
 ## Architecture Decisions
