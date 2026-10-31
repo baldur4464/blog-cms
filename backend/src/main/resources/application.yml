@@ -74,3 +74,6 @@ springdoc:
     path: /api-docs
   swagger-ui:
     path: /swagger-ui.html
+    persist-authorization: true   # Token bleibt beim Neuladen der UI erhalten
+    tags-sorter: alpha
+    display-request-duration: true
