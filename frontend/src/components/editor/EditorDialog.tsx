@@ -1,4 +1,5 @@
 import { type FormEvent, type ReactNode, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
 interface Props {
@@ -12,9 +13,13 @@ interface Props {
 }
 
 /**
- * Modaler Dialog für Editor-Aktionen. Rendert ein eigenes Formular – liegt aber
- * im DOM innerhalb des Beitragsformulars, daher wird das Submit-Event gestoppt,
- * damit es nicht zum äußeren Formular durchbubbelt (React-Events folgen dem Komponentenbaum).
+ * Modaler Dialog für Editor-Aktionen mit eigenem Formular.
+ *
+ * Wird per Portal direkt unter {@code <body>} gerendert: Der Editor steht meist
+ * in einem Formular (Beitrag, Seite), und ein im DOM verschachteltes {@code <form>}
+ * schickt der Browser nativ ab, ohne dass React-Handler greifen – die Seite lädt neu.
+ * React-Events folgen trotz Portal dem Komponentenbaum, daher wird Submit zusätzlich
+ * gestoppt, damit es nicht beim äußeren Formular ankommt.
  */
 export default function EditorDialog({ title, onClose, onSubmit, submitLabel, submitDisabled, wide, children }: Props) {
   const { t } = useTranslation();
@@ -31,7 +36,7 @@ export default function EditorDialog({ title, onClose, onSubmit, submitLabel, su
     if (!submitDisabled) onSubmit();
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onMouseDown={onClose}>
       <form
         onSubmit={handleSubmit}
@@ -53,6 +58,7 @@ export default function EditorDialog({ title, onClose, onSubmit, submitLabel, su
           </button>
         </div>
       </form>
-    </div>
+    </div>,
+    document.body,
   );
 }
