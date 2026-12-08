@@ -9,6 +9,7 @@ import { mediaApi } from '../api/media';
 import { useAuth } from '../auth/AuthContext';
 import { useToast } from '../components/Toast';
 import { SUPPORTED_LOCALES } from '../i18n';
+import MarkdownEditor from '../components/editor/MarkdownEditor';
 
 function allowedTransitions(current: PostStatus, role: string): PostStatus[] {
   const isEditor = role === 'ADMIN' || role === 'EDITOR';
@@ -123,6 +124,10 @@ export default function PostFormPage() {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     setError('');
+    if (!content.trim()) {
+      setError(t('postForm.contentRequired'));
+      return;
+    }
     const base = {
       title,
       content,
@@ -307,16 +312,8 @@ export default function PostFormPage() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            {t('postForm.fieldContent')} <span className="text-gray-400 font-normal">{t('postForm.contentHint')}</span>
-          </label>
-          <textarea
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            required
-            rows={20}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
-          />
+          <label className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldContent')}</label>
+          <MarkdownEditor value={content} onChange={setContent} />
         </div>
 
         <div className="flex items-center gap-3 pt-2">
