@@ -109,6 +109,18 @@ npm run dev
 
 The frontend is available at `http://localhost:5173`.
 
+### Demo frontend (optional)
+
+A minimal public website built only on the Public API – pages from sections, menus, blog and language switching. See [`demo-frontend/README.md`](demo-frontend/README.md).
+
+```bash
+cd blog-cms/demo-frontend
+npm install
+npm run dev
+```
+
+The demo site is available at `http://localhost:5174`.
+
 ---
 
 ## Project Structure
@@ -125,7 +137,9 @@ blog-cms/
 │       ├── media/
 │       ├── common/
 │       └── config/
-├── frontend/
+├── frontend/             # Admin UI
+│   └── src/
+├── demo-frontend/        # Demo website (Public API only)
 │   └── src/
 ├── docs/
 │   └── adr/              # Architecture Decision Records
