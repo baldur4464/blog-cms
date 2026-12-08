@@ -69,6 +69,17 @@ app:
       - de
       - en
 
+  pages:
+    max-sections: 50
+    reserved-slugs: [blog, category, tag, admin, api, login, home, search, feed, sitemap]
+
+  menus:
+    locations:
+      - header
+      - footer
+    max-depth: 2
+    max-items: 50
+
 springdoc:
   api-docs:
     path: /api-docs

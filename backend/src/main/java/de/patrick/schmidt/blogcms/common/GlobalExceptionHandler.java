@@ -104,6 +104,15 @@ public class GlobalExceptionHandler {
         return validationFailed(fieldErrors, req);
     }
 
+    /** Fachliche Validierung mit Feldpfaden, z. B. Sektionen und Menübäume (ADR-020). */
+    @ExceptionHandler(ValidationException.class)
+    public ResponseEntity<ErrorResponse> handleDomainValidation(ValidationException ex, HttpServletRequest req) {
+        List<ErrorResponse.FieldError> fieldErrors = ex.getViolations().stream()
+                .map(v -> new ErrorResponse.FieldError(v.field(), v.code(), messages.get(v.messageKey(), v.args())))
+                .toList();
+        return validationFailed(fieldErrors, req);
+    }
+
     /** Ungültiger Enum-Wert im Body → VALIDATION_FAILED/ENUM_INVALID, sonst MALFORMED_REQUEST (ADR-015). */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleNotReadable(HttpMessageNotReadableException ex, HttpServletRequest req) {
