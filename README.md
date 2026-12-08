@@ -109,17 +109,16 @@ npm run dev
 
 The frontend is available at `http://localhost:5173`.
 
-### Demo frontend (optional)
+### Default theme (website)
 
-A minimal public website built only on the Public API – pages from sections, menus, blog and language switching. See [`demo-frontend/README.md`](demo-frontend/README.md).
+The public website is a theme (ADR-023): a single-page app built only on the Public API – pages from sections, menus, blog and language switching. Themes and the shared [`@blog-cms/theme-kit`](packages/theme-kit/README.md) live in an npm workspace at the repository root. See [`themes/default/README.md`](themes/default/README.md).
 
 ```bash
-cd blog-cms/demo-frontend
+cd blog-cms
 npm install
-npm run dev
+npm run dev:theme       # http://localhost:5174 – proxies /api and /media to :8080
+npm run package:theme   # themes/default/release/default-<version>.zip
 ```
-
-The demo site is available at `http://localhost:5174`.
 
 ---
 
@@ -139,8 +138,10 @@ blog-cms/
 │       └── config/
 ├── frontend/             # Admin UI
 │   └── src/
-├── demo-frontend/        # Demo website (Public API only)
-│   └── src/
+├── packages/
+│   └── theme-kit/        # @blog-cms/theme-kit – SDK for themes and headless frontends
+├── themes/
+│   └── default/          # Default theme (website, Public API only)
 ├── docs/
 │   └── adr/              # Architecture Decision Records
 └── CONTRIBUTING.md

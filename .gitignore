@@ -37,6 +37,7 @@ application-secret.properties
 node_modules/
 dist/
 dist-ssr/
+release/
 *.local
 yarn.lock
 
