@@ -1,5 +1,6 @@
 package de.patrick.schmidt.blogcms.post.dto;
 
+import de.patrick.schmidt.blogcms.media.dto.PublicMediaResponse;
 import de.patrick.schmidt.blogcms.post.Post;
 
 import java.time.Instant;
@@ -23,6 +24,8 @@ public record PostDetailResponse(
         List<String> tags,
         UUID coverMediaId,
         String coverImageUrl,
+        /** Titelbild mit Abmessungen, Alt-Text und Varianten (ADR-021 Kapitel 7). */
+        PublicMediaResponse coverImage,
         Instant publishedAt,
         Instant createdAt,
         Instant updatedAt
@@ -52,6 +55,7 @@ public record PostDetailResponse(
                 tagNames,
                 post.getCoverMedia() != null ? post.getCoverMedia().getId() : null,
                 post.getCoverMedia() != null ? post.getCoverMedia().getUrl() : null,
+                PublicMediaResponse.from(post.getCoverMedia()),
                 post.getPublishedAt(),
                 post.getCreatedAt(),
                 post.getUpdatedAt()

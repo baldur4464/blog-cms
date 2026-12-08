@@ -48,6 +48,17 @@ public class LocalStorageService implements StorageService {
     }
 
     @Override
+    public void write(String relativePath, byte[] content) {
+        Path target = resolveInsideRoot(relativePath);
+        try {
+            Files.createDirectories(target.getParent());
+            Files.write(target, content);
+        } catch (IOException e) {
+            throw BusinessException.of("error.media.storeFailed", e.getMessage());
+        }
+    }
+
+    @Override
     public Resource load(String relativePath) {
         try {
             Path file = resolveInsideRoot(relativePath);
