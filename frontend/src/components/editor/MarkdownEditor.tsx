@@ -7,7 +7,7 @@ import { isImage, mediaApi, type MediaResponse } from '../../api/media';
 import { useToast } from '../Toast';
 import { markdownExtensions } from './extensions';
 import EditorToolbar from './EditorToolbar';
-import MediaPickerDialog from './MediaPickerDialog';
+import MediaLibraryDialog from '../../media/MediaLibraryDialog';
 
 export type EditorMode = 'wysiwyg' | 'markdown';
 
@@ -110,7 +110,7 @@ export default function MarkdownEditor({ value, onChange, compact = false, maxLe
         })
         .run();
     } else {
-      const label = text || media.originalName;
+      const label = text || media.title || media.originalName;
       editor
         .chain()
         .focus()
@@ -149,7 +149,16 @@ export default function MarkdownEditor({ value, onChange, compact = false, maxLe
         </div>
       )}
 
-      {picker && <MediaPickerDialog initial={picker.initial} onClose={() => setPicker(null)} onInsert={insertMedia} />}
+      {picker && (
+        <MediaLibraryDialog
+          insertText
+          title={t('editor.mediaTitle')}
+          submitLabel={t('editor.insert')}
+          initial={picker.initial}
+          onClose={() => setPicker(null)}
+          onSelect={([media], { text }) => insertMedia(media, text)}
+        />
+      )}
     </div>
   );
 }

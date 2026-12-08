@@ -7,7 +7,8 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': 'http://localhost:8080',
-      '/media': 'http://localhost:8080',
+      // Nur Dateien unter /media/… – die Admin-Route /media gehört der SPA
+      '^/media/': 'http://localhost:8080',
     },
   },
 })

@@ -29,6 +29,8 @@
 	<properties>
 		<java.version>21</java.version>
 		<jjwt.version>0.12.7</jjwt.version>
+		<thumbnailator.version>0.4.20</thumbnailator.version>
+		<twelvemonkeys.version>3.12.0</twelvemonkeys.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -97,6 +99,23 @@
 			<artifactId>jjwt-jackson</artifactId>
 			<version>${jjwt.version}</version>
 			<scope>runtime</scope>
+		</dependency>
+
+		<!-- Bildgrößen (ADR-021 Kapitel 3) -->
+		<dependency>
+			<groupId>net.coobird</groupId>
+			<artifactId>thumbnailator</artifactId>
+			<version>${thumbnailator.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.twelvemonkeys.imageio</groupId>
+			<artifactId>imageio-jpeg</artifactId>
+			<version>${twelvemonkeys.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.twelvemonkeys.imageio</groupId>
+			<artifactId>imageio-webp</artifactId>
+			<version>${twelvemonkeys.version}</version>
 		</dependency>
 
 		<dependency>

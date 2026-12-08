@@ -1,163 +1,120 @@
-import { useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { mediaApi } from '../api/media';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { ACCEPTED_FILES, mediaApi, type MediaFilter, type MediaResponse, type MediaSort, type MediaTypeFilter } from '../api/media';
+import { useAuth } from '../auth/AuthContext';
 import { useToast } from '../components/Toast';
+import MediaDetails from './MediaDetails';
+import MediaFilters from './MediaFilters';
+import MediaGrid from './MediaGrid';
+import { useMediaUpload } from './useMediaUpload';
 
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
+/** Mediathek: Raster, Suche/Filter, Mehrfach-Upload und Detail-Panel (ADR-021 Kapitel 9.1). */
 export default function MediaPage() {
-  const queryClient = useQueryClient();
-  const { showToast } = useToast();
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const { showToast } = useToast();
+  const queryClient = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
-  const [page, setPage] = useState(0);
-  const [uploading, setUploading] = useState(false);
-  const [error, setError] = useState('');
+  const [params, setParams] = useSearchParams();
+  const [active, setActive] = useState<MediaResponse | null>(null);
 
-  const { data, isLoading } = useQuery({
-    queryKey: ['media', page],
-    queryFn: () => mediaApi.list({ page, size: 20 }),
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: mediaApi.delete,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['media'] });
-      showToast(t('media.deleted'));
+  // Filter in der URL halten, damit Zurück/Neuladen den Stand behält
+  const filter = useMemo<MediaFilter>(
+    () => ({
+      q: params.get('q') ?? undefined,
+      type: (params.get('type') as MediaTypeFilter | null) ?? undefined,
+      month: params.get('month') ?? undefined,
+      sort: (params.get('sort') as MediaSort | null) ?? undefined,
+    }),
+    [params],
+  );
+  const setFilter = useCallback(
+    (f: MediaFilter) => {
+      const next = new URLSearchParams();
+      Object.entries(f).forEach(([k, v]) => v && next.set(k, v));
+      setParams(next, { replace: true });
     },
-    onError: () => showToast(t('media.deleteError'), 'error'),
-  });
+    [setParams],
+  );
 
-  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setError('');
-    setUploading(true);
-    try {
-      await mediaApi.upload(file);
+  const { items: uploads, upload, dismiss } = useMediaUpload(setActive);
+
+  const regenerate = useMutation({
+    mutationFn: mediaApi.regenerate,
+    onSuccess: ({ processed }) => {
       queryClient.invalidateQueries({ queryKey: ['media'] });
-      showToast(t('media.uploaded'));
-    } catch {
-      setError(t('media.uploadHint'));
-      showToast(t('media.uploadFailed'), 'error');
-    } finally {
-      setUploading(false);
-      if (fileRef.current) fileRef.current.value = '';
-    }
-  };
+      showToast(t('media.regenerated', { count: processed }));
+    },
+    onError: () => showToast(t('media.regenerateError'), 'error'),
+  });
 
   return (
     <div className="p-8">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h1 className="text-xl font-semibold text-gray-900">{t('media.title')}</h1>
-        <div>
+        <div className="flex items-center gap-2">
+          {user?.role === 'ADMIN' && (
+            <button
+              type="button"
+              onClick={() => confirm(t('media.confirmRegenerate')) && regenerate.mutate()}
+              disabled={regenerate.isPending}
+              title={t('media.regenerateHint')}
+              className="text-sm px-3 py-2 rounded-lg border border-gray-300 text-gray-700 hover:border-blue-400 disabled:opacity-50"
+            >
+              {regenerate.isPending ? t('media.regenerating') : t('media.regenerate')}
+            </button>
+          )}
           <input
             ref={fileRef}
             type="file"
-            accept="image/*,application/pdf"
-            onChange={handleUpload}
+            multiple
+            accept={ACCEPTED_FILES}
             className="hidden"
+            onChange={(e) => {
+              if (e.target.files?.length) upload(e.target.files);
+              e.target.value = '';
+            }}
           />
           <button
+            type="button"
             onClick={() => fileRef.current?.click()}
-            disabled={uploading}
-            className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+            className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
           >
-            {uploading ? t('media.uploading') : t('media.upload')}
+            {t('media.upload')}
           </button>
         </div>
       </div>
 
-      {error && (
-        <div className="mb-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">{error}</div>
-      )}
+      <div className="mb-4">
+        <MediaFilters value={filter} onChange={setFilter} />
+      </div>
+      <p className="text-xs text-gray-500 mb-3">{t('media.uploadHint')}</p>
 
-      {isLoading ? (
-        <p className="text-sm text-gray-400">{t('common.loading')}</p>
-      ) : data?.content.length === 0 ? (
-        <div className="text-center py-16 text-gray-400 text-sm">
-          {t('media.empty')}
+      <div className="flex gap-6 items-start">
+        <div className="flex-1 min-w-0">
+          <MediaGrid
+            filter={filter}
+            selectedIds={[]}
+            activeId={active?.id}
+            onItemClick={(m) => setActive((a) => (a?.id === m.id ? null : m))}
+            uploads={uploads}
+            onDismissUpload={dismiss}
+            onDropFiles={upload}
+          />
         </div>
-      ) : (
-        <>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-            {data?.content.map((media) => (
-              <div
-                key={media.id}
-                className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm group"
-              >
-                {media.mimeType.startsWith('image/') ? (
-                  <img
-                    src={media.url}
-                    alt={media.originalName}
-                    className="w-full h-36 object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-36 bg-gray-100 flex items-center justify-center text-gray-400 text-xs">
-                    PDF
-                  </div>
-                )}
-                <div className="p-2">
-                  <p
-                    className="text-xs text-gray-700 truncate font-medium"
-                    title={media.originalName}
-                  >
-                    {media.originalName}
-                  </p>
-                  <p className="text-xs text-gray-400">{formatBytes(media.size)}</p>
-                  <div className="flex items-center justify-between mt-1.5">
-                    <a
-                      href={media.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-xs text-blue-600 hover:text-blue-800"
-                    >
-                      {t('common.open')}
-                    </a>
-                    <button
-                      onClick={() => {
-                        if (confirm(t('media.confirmDelete'))) {
-                          deleteMutation.mutate(media.id);
-                        }
-                      }}
-                      className="text-xs text-red-500 hover:text-red-700"
-                    >
-                      {t('common.delete')}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
 
-          {data && data.totalPages > 1 && (
-            <div className="flex items-center gap-3 mt-6">
-              <button
-                onClick={() => setPage((p) => p - 1)}
-                disabled={page === 0}
-                className="text-xs px-3 py-1.5 border border-gray-300 rounded-lg disabled:opacity-40 hover:bg-gray-50"
-              >
-                {t('common.prev')}
-              </button>
-              <span className="text-xs text-gray-600">
-                {page + 1} / {data.totalPages}
-              </span>
-              <button
-                onClick={() => setPage((p) => p + 1)}
-                disabled={page >= data.totalPages - 1}
-                className="text-xs px-3 py-1.5 border border-gray-300 rounded-lg disabled:opacity-40 hover:bg-gray-50"
-              >
-                {t('common.next')}
-              </button>
-            </div>
-          )}
-        </>
-      )}
+        {active && (
+          <>
+            {/* Mobil als Overlay, ab lg als feste Spalte */}
+            <div className="fixed inset-0 z-30 bg-black/30 lg:hidden" onClick={() => setActive(null)} />
+            <aside className="fixed inset-y-0 right-0 z-40 w-full max-w-sm overflow-y-auto bg-white p-5 shadow-xl lg:static lg:z-auto lg:w-80 lg:shrink-0 lg:rounded-xl lg:border lg:border-gray-200 lg:shadow-sm lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)]">
+              <MediaDetails media={active} onClose={() => setActive(null)} onDeleted={() => setActive(null)} />
+            </aside>
+          </>
+        )}
+      </div>
     </div>
   );
 }

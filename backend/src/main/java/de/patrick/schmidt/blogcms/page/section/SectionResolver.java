@@ -184,6 +184,19 @@ public class SectionResolver {
             n.put("id", m.getId().toString());
             n.put("url", m.getUrl());
             n.put("mimeType", m.getMimeType());
+            // ADR-021 Kapitel 7: einheitliches Medienobjekt
+            n.put("width", m.getWidth());
+            n.put("height", m.getHeight());
+            n.put("alt", m.getAltText());
+            n.put("caption", m.getCaption());
+            ObjectNode variants = n.putObject("variants");
+            m.getVariants().forEach((name, v) -> {
+                ObjectNode variant = variants.putObject(name);
+                variant.put("url", v.url());
+                variant.put("width", v.width());
+                variant.put("height", v.height());
+                variant.put("size", v.size());
+            });
             return n;
         }
 
