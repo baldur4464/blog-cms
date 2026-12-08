@@ -70,6 +70,12 @@ export default function EditorToolbar({ editor, mode, compact, uploading, onMode
         ))}
       </select>
 
+      <Btn label={t('editor.hardBreak')} disabled={disabled || state?.codeBlock} onClick={() => chain().setHardBreak().run()}>
+        <Icon d="M20 5v7a3 3 0 0 1-3 3H5m0 0 4-4m-4 4 4 4" />
+      </Btn>
+
+      <Sep />
+
       <Btn label={t('editor.bold')} active={state?.bold} disabled={disabled} onClick={() => chain().toggleBold().run()}>
         <b>B</b>
       </Btn>

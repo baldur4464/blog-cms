@@ -94,7 +94,21 @@ export default function MarkdownEditor({ value, onChange, compact = false, maxLe
     setPicker(null);
     if (!editor) return;
     if (isImage(media)) {
-      editor.chain().focus().setImage({ src: media.url, alt: text }).run();
+      editor
+        .chain()
+        .focus()
+        .setImage({ src: media.url, alt: text })
+        // Danach ist das Bild ausgewählt – ein weiteres Einfügen würde es ersetzen.
+        // Cursor daher in den Absatz dahinter setzen (bei Bedarf anlegen).
+        .command(({ tr, state }) => {
+          const after = tr.selection.to;
+          if (!tr.doc.resolve(after).nodeAfter?.isTextblock) {
+            tr.insert(after, state.schema.nodes.paragraph.create());
+          }
+          tr.setSelection(TextSelection.near(tr.doc.resolve(after + 1)));
+          return true;
+        })
+        .run();
     } else {
       const label = text || media.originalName;
       editor
