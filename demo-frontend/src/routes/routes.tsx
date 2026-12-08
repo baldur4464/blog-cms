@@ -143,15 +143,18 @@ export function PostRoute() {
     <article className="container narrow post">
       <header className="post__header">
         <p className="post-meta">
+          {post.categoryName &&
+            (category ? (
+              <Link to={`/${locale}/category/${category.slug}`} className="chip">
+                {post.categoryName}
+              </Link>
+            ) : (
+              <span className="chip">{post.categoryName}</span>
+            ))}
           <time dateTime={post.publishedAt ?? undefined}>{formatDate(post.publishedAt, locale)}</time>
-          {' · '}
-          {t('by')} {post.authorUsername}
-          {post.categoryName && (
-            <>
-              {' · '}
-              {category ? <Link to={`/${locale}/category/${category.slug}`}>{post.categoryName}</Link> : post.categoryName}
-            </>
-          )}
+          <span>
+            {t('by')} {post.authorUsername}
+          </span>
         </p>
         <h1>{post.title}</h1>
         {post.excerpt && <p className="lead">{post.excerpt}</p>}

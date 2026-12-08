@@ -62,6 +62,7 @@ function Button({ cta, variant = 'primary' }: { cta: Cta | null | undefined; var
   return (
     <SmartLink link={cta.link} className={`button button--${variant}`}>
       {cta.label}
+      <span className="button__arrow" aria-hidden="true">→</span>
     </SmartLink>
   )
 }
@@ -76,6 +77,11 @@ function Hero({ section, first }: { section: HeroSection; first: boolean }) {
   const { title, subtitle, image, cta } = section.data
   return (
     <div className={`hero ${image ? 'hero--image' : ''}`}>
+      <div className="hero__blobs" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
       {image && (
         <div className="hero__media">
           <Img media={image} eager={first} />
@@ -84,7 +90,7 @@ function Hero({ section, first }: { section: HeroSection; first: boolean }) {
       <div className="hero__content container">
         {first ? <h1 className="hero__title">{title}</h1> : <h2 className="hero__title">{title}</h2>}
         {subtitle && <p className="hero__subtitle">{subtitle}</p>}
-        <Button cta={cta} variant="light" />
+        <Button cta={cta} />
       </div>
     </div>
   )
@@ -121,7 +127,13 @@ function Features({ section }: { section: FeaturesSection }) {
       <div className="features">
         {section.data.items.map((item, i) => (
           <article key={i} className="feature">
-            {item.image && <Img media={item.image} className="feature__image" sizes="(min-width: 900px) 33vw, 100vw" />}
+            {item.image ? (
+              <Img media={item.image} className="feature__image" sizes="(min-width: 900px) 33vw, 100vw" />
+            ) : (
+              <span className="feature__num" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+            )}
             <h3 className="feature__title">{item.title}</h3>
             <Markdown className="prose--small">{item.markdown}</Markdown>
           </article>

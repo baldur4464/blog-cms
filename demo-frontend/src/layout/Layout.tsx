@@ -3,9 +3,15 @@ import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useMenu } from '../api/queries'
 import type { MenuItem } from '../api/types'
 import { SmartLink } from '../components/SmartLink'
+import { ThemeToggle } from '../components/ThemeToggle'
 import { LOCALES, SITE_TITLE } from '../config'
 import { useLocale, useT } from '../i18n'
 import { type Chrome, ChromeContext } from './chrome'
+
+/** Dauer des Menü-Morphs (CSS --morph). */
+const MORPH_MS = 800
+/** Scrollstrecke in px, über die der Übergang über dem Hero abläuft. */
+const SCROLL_RANGE = 160
 
 /**
  * Seitenrahmen. Das Menü ist ein einziges fixiertes Element, das zwischen zwei Formen
@@ -18,9 +24,18 @@ export function Layout() {
   const [animate, setAnimate] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [settledKey, setSettledKey] = useState('')
 
   const mode = chrome?.mode ?? 'side'
   const overlay = mode === 'top' && !!chrome?.overlay
+  // Nach Abschluss des Morphs folgt die Leiste direkt dem Scrollen (ohne Transition-Verzug).
+  const layoutKey = `${mode}-${overlay}`
+  const settled = settledKey === layoutKey
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setSettledKey(layoutKey), MORPH_MS)
+    return () => window.clearTimeout(id)
+  }, [layoutKey])
 
   // Erste Darstellung ohne Animation, danach animieren alle Wechsel.
   useEffect(() => {
@@ -29,11 +44,25 @@ export function Layout() {
     return () => cancelAnimationFrame(id)
   }, [chrome, animate])
 
+  // Scroll-Fortschritt 0…1 als CSS-Variable --p: Leiste → Pille, Glas → Fläche,
+  // Hero-Rundung. Direkt am DOM (pro Frame), ohne React-Render.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
-    onScroll()
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const p = Math.min(1, Math.max(0, window.scrollY / SCROLL_RANGE))
+      document.documentElement.style.setProperty('--p', p.toFixed(3))
+      setScrolled(p >= 0.5)
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(frame)
+    }
   }, [])
 
   // Neue Seite → nach oben (Sprungmarken übernimmt die jeweilige Route).
@@ -51,6 +80,7 @@ export function Layout() {
     `site--${mode}`,
     overlay && 'site--overlay',
     overlay && !scrolled && 'site--transparent',
+    settled && 'site--settled',
     !chrome && 'site--pending',
     animate && 'site--animate',
     drawerOpen && 'site--drawer-open',
@@ -103,7 +133,9 @@ function Nav({ mode, alternates, drawerOpen, onToggleDrawer, onNavigate }: NavPr
     <header className="nav">
       <div className="nav__inner" key={mode}>
         <Link to={`/${locale}/`} className="nav__brand" onClick={onNavigate} style={{ '--i': index++ } as React.CSSProperties}>
-          <span className="nav__logo" aria-hidden="true" />
+          <span className="nav__logo" aria-hidden="true">
+            {SITE_TITLE.charAt(0)}
+          </span>
           {SITE_TITLE}
         </Link>
 
@@ -126,7 +158,10 @@ function Nav({ mode, alternates, drawerOpen, onToggleDrawer, onNavigate }: NavPr
               <NavItem key={item.id} item={item} index={index++} onNavigate={onNavigate} />
             ))}
           </ul>
-          <LanguageSwitcher alternates={alternates} index={index++} onNavigate={onNavigate} />
+          <div className="nav__tools" style={{ '--i': index++ } as React.CSSProperties}>
+            <LanguageSwitcher alternates={alternates} onNavigate={onNavigate} />
+            <ThemeToggle />
+          </div>
         </div>
       </div>
       <div className="nav__backdrop" onClick={onToggleDrawer} aria-hidden="true" />
@@ -157,12 +192,12 @@ function NavItem({ item, index, onNavigate }: { item: MenuItem; index: number; o
   )
 }
 
-function LanguageSwitcher({ alternates, index, onNavigate }: { alternates: Record<string, string>; index: number; onNavigate: () => void }) {
+function LanguageSwitcher({ alternates, onNavigate }: { alternates: Record<string, string>; onNavigate: () => void }) {
   const locale = useLocale()
   const t = useT()
   if (LOCALES.length < 2) return null
   return (
-    <nav className="lang" aria-label={t('language')} style={{ '--i': index } as React.CSSProperties}>
+    <nav className="lang" aria-label={t('language')}>
       {LOCALES.map((l) => (
         <Link
           key={l}
