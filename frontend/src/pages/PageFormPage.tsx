@@ -298,7 +298,7 @@ function PageEditor({ page, source, translationOf, initialLocale }: EditorProps)
             value={seo}
             onChange={(patch) => setSeo((s) => ({ ...s, ...patch }))}
             locale={page?.locale ?? locale}
-            path={page?.home ? `/${page.locale}/` : `/${page?.locale ?? locale}/${slug || '…'}`}
+            route={page?.home ? { key: 'home' } : { key: 'page', slug }}
             fallbackTitle={title}
             fallbackImageId={heroImageId(sections)}
             errors={errors}

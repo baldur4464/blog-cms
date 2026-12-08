@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { mediaApi, previewUrl } from '../api/media';
 import { seoApi } from '../api/seo';
 import { siteApi } from '../api/site';
-import { SITE_URL } from '../api/system';
+import { routePath, siteBase, useSystemInfo, type RouteKey } from '../api/system';
 import { useAuth } from '../auth/AuthContext';
 import { DEFAULT_LOCALE } from '../i18n';
 import MediaSelect from './MediaSelect';
@@ -20,8 +20,8 @@ interface Props {
   value: SeoValue;
   onChange: (patch: Partial<SeoValue>) => void;
   locale: string;
-  /** Pfad der Website-URL für die Vorschau, z. B. {@code /de/blog/mein-post}. */
-  path: string;
+  /** Route des Inhalts auf der Website, für die URL in der Vorschau. */
+  route: { key: RouteKey; slug?: string };
   /** Fallbacks, wenn ein Feld leer bleibt. */
   fallbackTitle: string;
   fallbackDescription?: string;
@@ -38,7 +38,7 @@ export default function SeoPanel({
   value,
   onChange,
   locale,
-  path,
+  route,
   fallbackTitle,
   fallbackDescription,
   fallbackImageId,
@@ -76,7 +76,9 @@ export default function SeoPanel({
   });
   const image = imageData?.content[0];
 
-  const url = new URL(path.replace(/^\//, ''), new URL(SITE_URL, window.location.origin));
+  const { data: system } = useSystemInfo();
+  const path = routePath(system?.routes, route.key, locale, route.slug || '…');
+  const url = new URL(path.replace(/^\//, ''), siteBase(system));
   const indexingOff = seoSettings?.indexingEnabled === false;
 
   const counter = (length: number, recommended: number) => (
@@ -168,7 +170,7 @@ export default function SeoPanel({
           <div>
             <p className="text-xs font-medium text-gray-500 mb-1">{t('seo.searchPreview')}</p>
             <div className="border border-gray-200 rounded-lg p-3">
-              <p className="text-xs text-gray-600 truncate">{url.host + url.pathname}</p>
+              <p className="text-xs text-gray-600 truncate">{url.host + safeDecode(url.pathname)}</p>
               <p className="text-[17px] leading-snug text-[#1a0dab] line-clamp-1">{fullTitle}</p>
               <p className="text-xs text-gray-600 line-clamp-2 mt-0.5">
                 {description || <span className="italic text-gray-400">{t('seo.noDescription')}</span>}
@@ -197,4 +199,13 @@ export default function SeoPanel({
       </div>
     </details>
   );
+}
+
+/** Pfad lesbar anzeigen (z. B. Umlaute im Slug). */
+function safeDecode(path: string): string {
+  try {
+    return decodeURI(path);
+  } catch {
+    return path;
+  }
 }

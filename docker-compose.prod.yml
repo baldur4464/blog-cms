@@ -33,6 +33,8 @@ services:
       STORAGE_LOCATION: /app/storage
       # themed = Website (aktives Theme) unter /, headless = nur API & Admin (ADR-023)
       SITE_MODE: ${SITE_MODE:-themed}
+      # Öffentliche Adresse der Website, Pflicht für Sitemap, Feeds und absolute URLs (ADR-024)
+      SITE_PUBLIC_URL: ${SITE_PUBLIC_URL:-}
       # Nur für Admin auf eigener Origin mit VITE_API_URL (docs/deployment.md)
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
       COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}

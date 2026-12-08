@@ -270,6 +270,8 @@ const de = {
     feedFullContentHint: 'Sonst enthält der Feed nur den Auszug.',
     robotsExtra: 'Zusätzliche Regeln für robots.txt',
     robotsExtraHint: 'Wird unverändert an die erzeugte robots.txt angehängt.',
+    publicUrl: 'Adresse der Website',
+    publicUrlMissing: 'Die Adresse der Website ist nicht konfiguriert (SITE_PUBLIC_URL). Ohne sie gibt es keine Sitemap, keine Feeds und keine absoluten Links für Suchmaschinen.',
   },
   categories: {
     title: 'Kategorien',
@@ -744,6 +746,8 @@ const en: typeof de = {
     feedFullContentHint: 'Otherwise the feed only contains the excerpt.',
     robotsExtra: 'Additional robots.txt rules',
     robotsExtraHint: 'Appended unchanged to the generated robots.txt.',
+    publicUrl: 'Website address',
+    publicUrlMissing: 'The website address is not configured (SITE_PUBLIC_URL). Without it there is no sitemap, no feeds and no absolute links for search engines.',
   },
   categories: {
     title: 'Categories',

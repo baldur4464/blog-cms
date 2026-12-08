@@ -299,7 +299,7 @@ export default function PostFormPage() {
           value={seo}
           onChange={(patch) => setSeo((s) => ({ ...s, ...patch }))}
           locale={post?.locale ?? locale}
-          path={`/${post?.locale ?? locale}/blog/${slug || '…'}`}
+          route={{ key: 'post', slug }}
           fallbackTitle={title}
           fallbackDescription={excerpt}
           fallbackImageId={coverMediaId || undefined}

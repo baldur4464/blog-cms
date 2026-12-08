@@ -66,6 +66,24 @@ class ThemeManifestValidatorTest {
     }
 
     @Test
+    void rejectsRoutePatternsTheResolverCannotUse() {
+        ObjectNode root = json(VALID);
+        root.putObject("routes")
+                .put("home", "/{locale}/{slug}")
+                .put("post", "/{locale}/blog/{id}/{slug}")
+                .put("category", "/{locale}/{slug}/{slug}");
+
+        FieldViolations v = new FieldViolations();
+        assertThat(validator.validate(root, v)).isNull();
+        assertThat(v.list())
+                .extracting(ValidationException.Violation::field, ValidationException.Violation::messageKey)
+                .containsExactlyInAnyOrder(
+                        tuple("manifest.routes.home", "error.theme.manifest.routePattern"),
+                        tuple("manifest.routes.post", "error.theme.manifest.routePattern"),
+                        tuple("manifest.routes.category", "error.theme.manifest.routePattern"));
+    }
+
+    @Test
     void incompatibleRequirementsUseThemeIncompatibleCode() {
         ObjectNode root = json(VALID);
         ((ObjectNode) root.get("requires")).put("api", "v2").put("cms", ">=3.0.0");

@@ -35,12 +35,21 @@ nginx (`docker/nginx/default.conf`) serves the admin itself and proxies everythi
 the backend. The backend sets the cache headers and the Content-Security-Policy for the
 website.
 
+## Public URL
+
+Set `SITE_PUBLIC_URL` to the address of the website, e.g. `https://example.com`.
+Without it the CMS cannot build absolute URLs: no sitemap, no feeds, and no
+canonical or Open Graph links for search engines and link previews (ADR-024).
+The admin shows a notice under *Settings → Search engines* while it is missing.
+
+With the admin on its own domain, this is the **website** domain, not the admin domain.
+
 ## Site mode
 
 | `SITE_MODE`        | Effect                                                                        |
 |--------------------|-------------------------------------------------------------------------------|
 | `themed` (default) | The backend serves the active theme under `/`. Admin shows *Appearance → Themes*. |
-| `headless`         | No website and no theme endpoints (`404`). Use your own frontend against the Public API. Menu locations come from `app.menus.locations`. |
+| `headless`         | No website and no theme endpoints (`404`). Use your own frontend against the Public API. Menu locations come from `app.menus.locations`, URL patterns of your frontend from `app.site.routes`. |
 
 ## Admin on its own domain (recommended)
 

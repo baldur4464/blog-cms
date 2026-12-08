@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { errorMessageOf, fieldErrorsOf } from '../api/pages';
 import { seoApi, type SeoSettings } from '../api/seo';
+import { useSystemInfo } from '../api/system';
 import MediaSelect from '../components/MediaSelect';
 import { useToast } from '../components/Toast';
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '../i18n';
@@ -14,11 +15,22 @@ const inputClass =
 export default function SeoSettingsSection({ canEdit }: { canEdit: boolean }) {
   const { t } = useTranslation();
   const { data } = useQuery({ queryKey: ['seo-settings'], queryFn: seoApi.getSettings });
+  const { data: system } = useSystemInfo();
 
   return (
     <div className="mt-10">
       <h2 className="text-lg font-semibold text-gray-900 mb-1">{t('seoSettings.title')}</h2>
       <p className="text-sm text-gray-500 mb-4">{t('seoSettings.hint')}</p>
+      {system && !system.publicUrl && (
+        <p className="text-sm bg-amber-50 border border-amber-200 text-amber-800 rounded-lg px-4 py-3 mb-4">
+          {t('seoSettings.publicUrlMissing')}
+        </p>
+      )}
+      {system?.publicUrl && (
+        <p className="text-xs text-gray-500 mb-4">
+          {t('seoSettings.publicUrl')}: <span className="font-mono">{system.publicUrl}</span>
+        </p>
+      )}
       {data ? <SeoSettingsForm initial={data} canEdit={canEdit} /> : <p className="text-sm text-gray-500">{t('common.loading')}</p>}
     </div>
   );
