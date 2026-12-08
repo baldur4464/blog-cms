@@ -108,6 +108,7 @@ export default function EditorToolbar({ editor, mode, compact, uploading, onMode
 
       <Btn label={t('editor.media')} disabled={disabled || uploading} onClick={onPickMedia}>
         <Icon d="M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15 9h.01" />
+        <span className="ml-1 text-xs font-medium">{t('editor.image')}</span>
       </Btn>
       {state?.image && (
         <Btn label={t('editor.altText')} disabled={disabled} onClick={() => setAltOpen(true)}>
