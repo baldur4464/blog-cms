@@ -39,12 +39,20 @@ function toPath(path: Path) {
 }
 
 export default function MenusPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [location, setLocation] = useState('');
   const [dirty, setDirty] = useState(false);
 
   const { data: config } = useQuery({ queryKey: ['menus-config'], queryFn: menusApi.config });
-  const active = location || config?.locations[0] || '';
+  const unused = config?.unusedLocations ?? [];
+  const allLocations = [...(config?.locations ?? []), ...unused];
+  const active = (allLocations.includes(location) && location) || config?.locations[0] || '';
+  // Beschriftung aus dem Manifest des aktiven Themes, sonst Übersetzung bzw. Schlüssel
+  const locationLabel = (loc: string) => {
+    const labels = config?.labels?.[loc] ?? {};
+    return labels[i18n.resolvedLanguage ?? DEFAULT_LOCALE] ?? labels[DEFAULT_LOCALE]
+      ?? t(`menus.locations.${loc}`, { defaultValue: loc });
+  };
 
   const { data: menu } = useQuery({
     queryKey: ['menu', active],
@@ -64,18 +72,26 @@ export default function MenusPage() {
       <p className="text-sm text-gray-500 mb-5">{t('menus.hint')}</p>
 
       <div className="flex gap-1 border-b border-gray-200 mb-5">
-        {config?.locations.map((loc) => (
+        {allLocations.map((loc) => (
           <button
             key={loc}
             onClick={() => switchLocation(loc)}
+            title={unused.includes(loc) ? t('menus.unusedHint') : undefined}
             className={`px-4 py-2 text-sm -mb-px border-b-2 ${
               loc === active ? 'border-blue-600 text-blue-700 font-medium' : 'border-transparent text-gray-500 hover:text-gray-700'
-            }`}
+            } ${unused.includes(loc) ? 'italic' : ''}`}
           >
-            {t(`menus.locations.${loc}`, { defaultValue: loc })}
+            {locationLabel(loc)}
+            {unused.includes(loc) && <span className="ml-1 text-xs text-amber-600">({t('menus.unused')})</span>}
           </button>
         ))}
       </div>
+
+      {unused.includes(active) && (
+        <p className="text-sm bg-amber-50 border border-amber-200 text-amber-800 rounded-lg px-4 py-3 mb-5">
+          {t('menus.unusedHint')}
+        </p>
+      )}
 
       {menu && menu.location === active ? (
         <MenuEditor

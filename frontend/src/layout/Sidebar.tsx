@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthContext';
+import { SITE_URL, useSystemInfo } from '../api/system';
 
 // editorOnly: Seiten & Menüs nur für EDITOR/ADMIN (ADR-020 Kapitel 9)
 const navItems = [
@@ -14,9 +15,18 @@ const navItems = [
   { to: '/settings', labelKey: 'nav.settings', editorOnly: true },
 ];
 
+const linkClass = ({ isActive }: { isActive: boolean }) =>
+  `block px-3 py-2 rounded-lg text-sm transition-colors ${
+    isActive ? 'bg-blue-600 text-white' : 'hover:bg-gray-700 hover:text-white'
+  }`;
+
 export default function Sidebar() {
   const { user, logout } = useAuth();
   const { t } = useTranslation();
+  const isAdmin = user?.role === 'ADMIN';
+  // ADR-023: „Darstellung" nur im Modus themed und nur für ADMIN
+  const { data: system } = useSystemInfo(isAdmin);
+  const showAppearance = isAdmin && system?.siteMode === 'themed';
 
   return (
     <aside className="w-56 bg-gray-900 text-gray-300 flex flex-col min-h-screen shrink-0">
@@ -56,7 +66,28 @@ export default function Sidebar() {
             {t('nav.users')}
           </NavLink>
         )}
+        {showAppearance && (
+          <>
+            <p className="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+              {t('nav.appearance')}
+            </p>
+            <NavLink to="/themes" className={linkClass}>
+              {t('nav.themes')}
+            </NavLink>
+          </>
+        )}
       </nav>
+
+      {system?.siteMode === 'themed' && (
+        <a
+          href={SITE_URL}
+          target="_blank"
+          rel="noopener"
+          className="mx-2 mb-2 px-3 py-2 rounded-lg text-sm text-gray-400 hover:bg-gray-700 hover:text-white transition-colors"
+        >
+          {t('nav.viewSite')} ↗
+        </a>
+      )}
 
       <div className="px-4 py-4 border-t border-gray-700">
         <p className="text-xs text-gray-500 truncate mb-2">{user?.username}</p>

@@ -107,7 +107,7 @@ npm install
 npm run dev
 ```
 
-The frontend is available at `http://localhost:5173`.
+The admin is available at `http://localhost:5173/admin/`. In production it is served under `/admin`, while `/` shows the website (active theme, ADR-023). Set `VITE_SITE_URL` to change where "View website" points (dev default: `http://localhost:8080/`).
 
 ### Default theme (website)
 
