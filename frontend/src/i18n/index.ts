@@ -9,7 +9,7 @@ export const DEFAULT_LOCALE = 'de';
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 
 const de = {
-  nav: { posts: 'Beiträge', pages: 'Seiten', menus: 'Menüs', categories: 'Kategorien', tags: 'Tags', media: 'Medien', users: 'Benutzer', changePassword: 'Passwort ändern' },
+  nav: { posts: 'Beiträge', pages: 'Seiten', menus: 'Menüs', categories: 'Kategorien', tags: 'Tags', media: 'Medien', users: 'Benutzer', settings: 'Einstellungen', changePassword: 'Passwort ändern' },
   common: {
     loading: 'Laden…',
     logout: 'Abmelden',
@@ -166,6 +166,22 @@ const de = {
     chooseAnchor: 'Sprungmarke wählen…',
     noAnchors: 'Keine Sprungmarken auf dieser Seite',
   },
+  settings: {
+    title: 'Einstellungen',
+    hint: 'Name, Kurzbeschreibung und Logo der Website. Themes und eigene Frontends lesen diese Werte über die öffentliche API.',
+    identity: 'Website',
+    default: 'Standard',
+    siteTitle: 'Titel der Website',
+    optionalFallback: 'optional, sonst Standardsprache',
+    tagline: 'Kurzbeschreibung (Tagline)',
+    taglineHint: 'Optional, z. B. als Unterzeile unter dem Titel.',
+    logo: 'Logo',
+    logoHint: 'Optional. Ohne Logo zeigen Themes in der Regel nur den Titel.',
+    chooseLogo: 'Logo auswählen',
+    readOnly: 'Nur Administratoren können die Einstellungen ändern.',
+    saved: 'Einstellungen gespeichert.',
+    saveError: 'Einstellungen konnten nicht gespeichert werden.',
+  },
   menus: {
     title: 'Menüs',
     hint: 'Ein Menü gilt für alle Sprachen. Einträge, deren Ziel in einer Sprache nicht veröffentlicht ist, werden dort automatisch ausgeblendet.',
@@ -272,7 +288,7 @@ const de = {
     saveError: 'Speichern fehlgeschlagen.',
     usedIn: 'Verwendet in',
     notUsed: 'Nirgends verwendet.',
-    usageKind: { COVER: 'Titelbild', CONTENT: 'Inhalt', SECTION: 'Sektion' },
+    usageKind: { COVER: 'Titelbild', CONTENT: 'Inhalt', SECTION: 'Sektion', LOGO: 'Logo' },
     openOriginal: 'Original öffnen',
     deletePermanently: 'Endgültig löschen',
     confirmDelete: 'Datei endgültig löschen?',
@@ -385,7 +401,7 @@ const de = {
 };
 
 const en: typeof de = {
-  nav: { posts: 'Posts', pages: 'Pages', menus: 'Menus', categories: 'Categories', tags: 'Tags', media: 'Media', users: 'Users', changePassword: 'Change password' },
+  nav: { posts: 'Posts', pages: 'Pages', menus: 'Menus', categories: 'Categories', tags: 'Tags', media: 'Media', users: 'Users', settings: 'Settings', changePassword: 'Change password' },
   common: {
     loading: 'Loading…',
     logout: 'Sign out',
@@ -542,6 +558,22 @@ const en: typeof de = {
     chooseAnchor: 'Choose anchor…',
     noAnchors: 'No anchors on this page',
   },
+  settings: {
+    title: 'Settings',
+    hint: 'Name, short description and logo of the website. Themes and custom frontends read these values via the public API.',
+    identity: 'Website',
+    default: 'default',
+    siteTitle: 'Site title',
+    optionalFallback: 'optional, falls back to the default language',
+    tagline: 'Short description (tagline)',
+    taglineHint: 'Optional, e.g. shown below the title.',
+    logo: 'Logo',
+    logoHint: 'Optional. Without a logo, themes usually show the title only.',
+    chooseLogo: 'Choose logo',
+    readOnly: 'Only administrators can change the settings.',
+    saved: 'Settings saved.',
+    saveError: 'Could not save settings.',
+  },
   menus: {
     title: 'Menus',
     hint: 'A menu applies to all languages. Items whose target is not published in a language are hidden there automatically.',
@@ -648,7 +680,7 @@ const en: typeof de = {
     saveError: 'Saving failed.',
     usedIn: 'Used in',
     notUsed: 'Not used anywhere.',
-    usageKind: { COVER: 'Cover image', CONTENT: 'Content', SECTION: 'Section' },
+    usageKind: { COVER: 'Cover image', CONTENT: 'Content', SECTION: 'Section', LOGO: 'Logo' },
     openOriginal: 'Open original',
     deletePermanently: 'Delete permanently',
     confirmDelete: 'Delete this file permanently?',

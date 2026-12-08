@@ -14,6 +14,7 @@ import UsersPage from './users/UsersPage';
 import PageListPage from './pages/PageListPage';
 import PageFormPage from './pages/PageFormPage';
 import MenusPage from './menus/MenusPage';
+import SettingsPage from './settings/SettingsPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -42,6 +43,7 @@ export default function App() {
               <Route path="/tags" element={<TagsPage />} />
               <Route path="/media" element={<MediaPage />} />
               <Route path="/users" element={<UsersPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
               <Route path="/change-password" element={<ChangePasswordPage />} />
             </Route>
           </Routes>

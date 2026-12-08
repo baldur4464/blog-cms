@@ -147,14 +147,15 @@ export default function MediaDetails({ media: initial, fields = ALL_FIELDS, onDe
             {usages.map((u) => (
               <li key={`${u.type}-${u.id}-${u.kind}`}>
                 <Link
-                  to={u.type === 'POST' ? `/posts/${u.id}/edit` : `/pages/${u.id}/edit`}
+                  to={u.type === 'SITE' ? '/settings' : u.type === 'POST' ? `/posts/${u.id}/edit` : `/pages/${u.id}/edit`}
                   target="_blank"
                   className="text-blue-600 hover:text-blue-800"
                 >
-                  {u.title}
+                  {u.type === 'SITE' ? t('settings.title') : u.title}
                 </Link>{' '}
                 <span className="text-gray-400">
-                  · {t(`media.usageKind.${u.kind}`)} · {u.locale}
+                  · {t(`media.usageKind.${u.kind}`)}
+                  {u.locale && ` · ${u.locale}`}
                 </span>
               </li>
             ))}
@@ -180,6 +181,7 @@ export default function MediaDetails({ media: initial, fields = ALL_FIELDS, onDe
 }
 
 function usageLabel(u: MediaUsage, t: (key: string) => string) {
+  if (u.type === 'SITE') return `${t('settings.title')} (${t(`media.usageKind.${u.kind}`)})`;
   return `${u.title} (${t(`media.usageKind.${u.kind}`)}, ${u.locale})`;
 }
 

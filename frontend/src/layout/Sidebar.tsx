@@ -10,6 +10,8 @@ const navItems = [
   { to: '/categories', labelKey: 'nav.categories' },
   { to: '/tags', labelKey: 'nav.tags' },
   { to: '/media', labelKey: 'nav.media' },
+  // ADR-022: lesen EDITOR/ADMIN, ändern nur ADMIN
+  { to: '/settings', labelKey: 'nav.settings', editorOnly: true },
 ];
 
 export default function Sidebar() {
