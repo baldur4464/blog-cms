@@ -16,9 +16,10 @@ services:
       retries: 5
 
   backend:
+    # Kontext = Repository-Wurzel: das Image enthält das Default-Theme (ADR-023 Kapitel 6)
     build:
-      context: ./backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: backend/Dockerfile
     container_name: blogcms-backend
     restart: unless-stopped
     depends_on:
@@ -30,11 +31,17 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${DB_NAME:-blogcms}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       STORAGE_LOCATION: /app/storage
+      # themed = Website (aktives Theme) unter /, headless = nur API & Admin (ADR-023)
+      SITE_MODE: ${SITE_MODE:-themed}
+      # Nur für Admin auf eigener Origin mit VITE_API_URL (docs/deployment.md)
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
       BOOTSTRAP_ENABLED: ${BOOTSTRAP_ENABLED:-true}
       BOOTSTRAP_ADMIN_USERNAME: ${BOOTSTRAP_ADMIN_USERNAME:-admin}
       BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-admin@example.com}
       BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:?BOOTSTRAP_ADMIN_PASSWORD is required}
     volumes:
+      # Medien und installierte Themes
       - media_storage:/app/storage
     expose:
       - "8080"
@@ -44,7 +51,7 @@ services:
       context: .
       dockerfile: frontend/Dockerfile
       args:
-        VITE_API_URL: ""
+        VITE_API_URL: ${VITE_API_URL:-}
     container_name: blogcms-frontend
     restart: unless-stopped
     depends_on:

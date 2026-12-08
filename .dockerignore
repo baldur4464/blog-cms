@@ -1,0 +1,17 @@
+# Build-Kontext ist die Repository-Wurzel (Backend- und Admin-Image)
+**/node_modules
+**/dist
+**/release
+**/target
+**/.vite
+backend/storage
+backend/src/main/resources/bundled-themes
+demo-frontend
+.git
+.idea
+.vscode
+**/*.log
+**/.env
+**/.env.*
+!**/.env.example
+**/application-local.yml

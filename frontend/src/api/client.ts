@@ -12,8 +12,11 @@ export function getAccessToken(): string | null {
   return accessToken;
 }
 
+/** Origin der API; leer = gleiche Origin (Admin hinter demselben Proxy wie die API). */
+export const API_ORIGIN = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
+
 export const apiClient = axios.create({
-  baseURL: '/api',
+  baseURL: `${API_ORIGIN}/api`,
   withCredentials: true,
 });
 
@@ -37,7 +40,7 @@ apiClient.interceptors.response.use(
       try {
         if (!refreshPromise) {
           refreshPromise = axios
-            .post<{ accessToken: string }>('/api/auth/refresh', {}, { withCredentials: true })
+            .post<{ accessToken: string }>(`${API_ORIGIN}/api/auth/refresh`, {}, { withCredentials: true })
             .then((res) => {
               accessToken = res.data.accessToken;
               refreshPromise = null;

@@ -120,6 +120,15 @@ npm run dev:theme       # http://localhost:5174 – proxies /api and /media to :
 npm run package:theme   # themes/default/release/default-<version>.zip
 ```
 
+### Deployment
+
+```bash
+cp .env.example .env
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+The backend image already contains the default theme. For site modes (`SITE_MODE`), running the admin on its own domain (recommended) and cross-origin setups, see [`docs/deployment.md`](docs/deployment.md).
+
 ---
 
 ## Project Structure
