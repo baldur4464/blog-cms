@@ -17,8 +17,6 @@ export function PageView({ page }: { page: PageDetail }) {
     mode: hasHero ? 'top' : 'side',
     overlay: page.sections[0]?.type === 'hero',
     alternates,
-    title: page.home ? null : page.seoTitle || page.title,
-    description: page.seoDescription,
   })
   useScrollToHash()
 

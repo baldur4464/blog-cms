@@ -44,6 +44,32 @@ public class SeoSettingsService {
     private final ImageReferences imageReferences;
     private final LocaleService localeService;
 
+    /** Gültige Werte für SEO-Ausgaben (Head, Sitemap, Feeds, robots.txt). */
+    public record Snapshot(
+            Map<String, String> titleTemplates,
+            UUID defaultOgImageId,
+            boolean indexingEnabled,
+            boolean feedFullContent,
+            String robotsExtra
+    ) {
+        /** Vorlage der Sprache, sonst der Default-Locale, sonst {@code null}. */
+        public String titleTemplate(String locale, String defaultLocale) {
+            String template = titleTemplates.get(locale);
+            return template != null ? template : titleTemplates.get(defaultLocale);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public Snapshot snapshot() {
+        Map<String, String> values = load();
+        return new Snapshot(
+                templates(values),
+                parseUuid(values.get(DEFAULT_OG_IMAGE_ID)),
+                !"false".equals(values.get(INDEXING_ENABLED)),
+                "true".equals(values.get(FEED_FULL_CONTENT)),
+                values.get(ROBOTS_EXTRA));
+    }
+
     @Transactional(readOnly = true)
     public SeoSettingsResponse getForAdmin() {
         Map<String, String> values = load();

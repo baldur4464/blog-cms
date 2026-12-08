@@ -17,6 +17,7 @@ export {
 } from './api/queries'
 export { linkHref, type Href } from './links'
 export { detectLocale, formatDate, isSupportedLocale, localeMap, useLocale } from './locale'
+export { applySeoHead, SEO_EMBED_ID, useSeoHead } from './seo'
 export { Img } from './components/Img'
 export { Markdown } from './components/Markdown'
 export { SmartLink } from './components/SmartLink'

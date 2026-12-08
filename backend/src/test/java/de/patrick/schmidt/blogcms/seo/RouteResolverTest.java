@@ -43,6 +43,7 @@ class RouteResolverTest {
         assertThat(r.match("/de/blog/")).contains(new RouteMatch(RouteType.BLOG, "de", null));
         assertThat(r.match("/de/blog/mein-post")).contains(new RouteMatch(RouteType.POST, "de", "mein-post"));
         assertThat(r.match("/de/category/news/")).contains(new RouteMatch(RouteType.CATEGORY, "de", "news"));
+        assertThat(r.match("/de/category/3d-print")).contains(new RouteMatch(RouteType.CATEGORY, "de", "3d-print"));
     }
 
     @Test
