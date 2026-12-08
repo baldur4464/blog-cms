@@ -11,6 +11,8 @@ export interface MediaResponse {
   createdAt: string;
 }
 
+export const isImage = (m: MediaResponse) => m.mimeType.startsWith('image/');
+
 export const mediaApi = {
   list: (params?: { page?: number; size?: number }) =>
     apiClient
