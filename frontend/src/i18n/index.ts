@@ -124,6 +124,7 @@ const de = {
   editor: {
     blockType: 'Absatzformat',
     paragraph: 'Absatz',
+    hardBreak: 'Zeilenumbruch ohne neuen Absatz (Umschalt+Enter)',
     heading: 'Überschrift {{level}}',
     bold: 'Fett',
     italic: 'Kursiv',
@@ -328,6 +329,7 @@ const en: typeof de = {
   editor: {
     blockType: 'Block type',
     paragraph: 'Paragraph',
+    hardBreak: 'Line break without new paragraph (Shift+Enter)',
     heading: 'Heading {{level}}',
     bold: 'Bold',
     italic: 'Italic',
