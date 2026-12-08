@@ -181,7 +181,7 @@ All significant design decisions are documented as Architecture Decision Records
 | [ADR-019](docs/adr/ADR-019.md) | Rich-text editor with Markdown storage |
 | [ADR-020](docs/adr/ADR-020.md) | Pages (one-pagers), home page & menus |
 | [ADR-021](docs/adr/ADR-021.md) | Media library: metadata, image sizes & picker |
-| [ADR-022](docs/adr/ADR-022.md) | Site settings: title, tagline, logo & locales *(proposed)* |
+| [ADR-022](docs/adr/ADR-022.md) | Site settings: title, tagline, logo & locales |
 | [ADR-023](docs/adr/ADR-023.md) | Theme system: site modes, theme packages & hosting *(proposed)* |
 | [ADR-024](docs/adr/ADR-024.md) | SEO: metadata, head injection, sitemap, feeds & redirects *(proposed)* |
 
