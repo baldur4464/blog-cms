@@ -10,6 +10,7 @@
     "dev:theme": "npm run dev -w @blog-cms/theme-default",
     "package:theme": "npm run package -w @blog-cms/theme-default",
     "lint:themes": "npm run lint --workspaces --if-present",
-    "typecheck:kit": "npm run typecheck -w @blog-cms/theme-kit"
+    "typecheck:kit": "npm run typecheck -w @blog-cms/theme-kit",
+    "bundle:theme": "npm run package -w @blog-cms/theme-default -- --out ../../backend/src/main/resources/bundled-themes"
   }
 }

@@ -41,6 +41,10 @@ public class SecurityConfig {
                 .requestMatchers("/actuator/health").permitAll()
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/api-docs/**").permitAll()
                 .requestMatchers("/api/admin/**").authenticated()
+                .requestMatchers("/api/**").authenticated()
+                // Website (Theme, ADR-023 Kapitel 7): alle übrigen GET-Pfade sind öffentlich;
+                // ob es sie gibt, entscheidet der ThemeDeliveryController.
+                .requestMatchers(HttpMethod.GET, "/**").permitAll()
                 .anyRequest().authenticated()
             )
             .exceptionHandling(e -> e
