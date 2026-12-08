@@ -179,6 +179,9 @@ All significant design decisions are documented as Architecture Decision Records
 | [ADR-017](docs/adr/ADR-017.md) | Package structure: package by feature |
 | [ADR-018](docs/adr/ADR-018.md) | Internationalization (content, API & UI) |
 | [ADR-019](docs/adr/ADR-019.md) | Rich-text editor with Markdown storage |
+| [ADR-020](docs/adr/ADR-020.md) | Pages (one-pagers), home page & menus |
+| [ADR-021](docs/adr/ADR-021.md) | Media library: metadata, image sizes & picker |
+| [ADR-022](docs/adr/ADR-022.md) | Site settings: title, tagline, logo & locales *(proposed)* |
 
 ---
 
