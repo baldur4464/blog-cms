@@ -13,10 +13,14 @@ interface Props {
   onClose: () => void;
   /** {@code alt} ist bei Nicht-Bildern der Linktext. */
   onInsert: (media: MediaResponse, alt: string) => void;
+  /** Auswahlmodus (z. B. Titelbild): nur Bilder, kein Alt-/Linktext. */
+  imagesOnly?: boolean;
+  title?: string;
+  submitLabel?: string;
 }
 
 /** Medien-Picker mit Upload für den Editor (ADR-019 Kapitel 4). */
-export default function MediaPickerDialog({ initial, onClose, onInsert }: Props) {
+export default function MediaPickerDialog({ initial, onClose, onInsert, imagesOnly = false, title, submitLabel }: Props) {
   const { t } = useTranslation();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
@@ -46,14 +50,14 @@ export default function MediaPickerDialog({ initial, onClose, onInsert }: Props)
     setAlt(isImage(m) ? '' : m.originalName);
   };
 
-  const items = data?.content ?? [];
+  const items = (data?.content ?? []).filter((m) => !imagesOnly || isImage(m));
   const totalPages = data?.totalPages ?? 1;
 
   return (
     <EditorDialog
       wide
-      title={t('editor.mediaTitle')}
-      submitLabel={t('editor.insert')}
+      title={title ?? t('editor.mediaTitle')}
+      submitLabel={submitLabel ?? t('editor.insert')}
       submitDisabled={!selected}
       onClose={onClose}
       onSubmit={() => selected && onInsert(selected, alt.trim())}
@@ -70,7 +74,7 @@ export default function MediaPickerDialog({ initial, onClose, onInsert }: Props)
         <input
           ref={fileInput}
           type="file"
-          accept="image/*,application/pdf"
+          accept={imagesOnly ? 'image/*' : 'image/*,application/pdf'}
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];
@@ -122,7 +126,7 @@ export default function MediaPickerDialog({ initial, onClose, onInsert }: Props)
         ))}
       </div>
 
-      {selected && (
+      {selected && !imagesOnly && (
         <div className="flex gap-3 items-start border-t border-gray-100 pt-4">
           {isImage(selected) && <img src={selected.url} alt="" className="h-20 w-20 rounded-lg object-cover border border-gray-200" />}
           <div className="flex-1">
