@@ -16,5 +16,9 @@ public record CreatePageRequest(
         @Size(max = 270) String slug,
         @Size(max = 255) String seoTitle,
         @Size(max = 500) String seoDescription,
+        /** Vorschaubild (ADR-024 Kapitel 4). */
+        UUID ogImageMediaId,
+        /** {@code null} = {@code false}. */
+        Boolean noindex,
         List<PageSection> sections
 ) {}

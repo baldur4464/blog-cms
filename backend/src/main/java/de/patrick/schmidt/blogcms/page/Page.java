@@ -1,6 +1,7 @@
 package de.patrick.schmidt.blogcms.page;
 
 import de.patrick.schmidt.blogcms.common.BaseEntity;
+import de.patrick.schmidt.blogcms.media.Media;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -42,6 +43,15 @@ public class Page extends BaseEntity {
 
     @Column(length = 500)
     private String seoDescription;
+
+    /** Vorschaubild für Link-Vorschauen (ADR-024 Kapitel 4); leer = erstes Hero-Bild, sonst Site-Default. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "og_image_media_id")
+    private Media ogImageMedia;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean noindex = false;
 
     /** Sektionen als JSON-Array; (De-)Serialisierung übernimmt {@link de.patrick.schmidt.blogcms.page.section.SectionCodec}. */
     @JdbcTypeCode(SqlTypes.JSON)

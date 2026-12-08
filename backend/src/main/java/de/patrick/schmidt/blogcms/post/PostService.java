@@ -1,5 +1,7 @@
 package de.patrick.schmidt.blogcms.post;
 
+import de.patrick.schmidt.blogcms.common.FieldViolations;
+import de.patrick.schmidt.blogcms.media.ImageReferences;
 import de.patrick.schmidt.blogcms.category.Category;
 import de.patrick.schmidt.blogcms.category.CategoryRepository;
 import de.patrick.schmidt.blogcms.category.CategoryTranslation;
@@ -50,6 +52,7 @@ public class PostService {
     private final TagRepository tagRepository;
     private final TagTranslationRepository tagTranslationRepository;
     private final MediaRepository mediaRepository;
+    private final ImageReferences imageReferences;
     private final LocaleService localeService;
     private final ApplicationEventPublisher eventPublisher;
 
@@ -112,6 +115,10 @@ public class PostService {
         String baseSlug = SlugUtils.toSlugOrFallback(request.title(), "post", id, SLUG_MAX_LENGTH);
         String slug = resolveUniqueSlug(baseSlug, locale, null);
 
+        FieldViolations violations = new FieldViolations();
+        Media ogImage = imageReferences.resolve(request.ogImageMediaId(), "ogImageMediaId", violations);
+        violations.throwIfAny();
+
         Post post = Post.builder()
                 .locale(locale)
                 .translationGroupId(groupId)
@@ -124,6 +131,10 @@ public class PostService {
                 .category(resolveCategory(request.categoryId()))
                 .tags(resolveTags(request.tagIds()))
                 .coverMedia(resolveCoverMedia(request.coverMediaId()))
+                .seoTitle(blankToNull(request.seoTitle()))
+                .seoDescription(blankToNull(request.seoDescription()))
+                .ogImageMedia(ogImage)
+                .noindex(Boolean.TRUE.equals(request.noindex()))
                 .build();
         post.setId(id);
 
@@ -134,6 +145,10 @@ public class PostService {
     public PostDetailResponse update(UUID id, UpdatePostRequest request, User actor) {
         Post post = getOrThrow(id);
         checkOwnershipForAuthor(post, actor);
+
+        FieldViolations violations = new FieldViolations();
+        Media ogImage = imageReferences.resolve(request.ogImageMediaId(), "ogImageMediaId", violations);
+        violations.throwIfAny();
 
         post.setTitle(request.title());
         // Slug bleibt bei Titeländerung stabil; nur explizit überschreibbar (ADR-011 Kapitel 6)
@@ -151,6 +166,10 @@ public class PostService {
         post.setCategory(resolveCategory(request.categoryId()));
         post.setTags(resolveTags(request.tagIds()));
         post.setCoverMedia(resolveCoverMedia(request.coverMediaId()));
+        post.setSeoTitle(blankToNull(request.seoTitle()));
+        post.setSeoDescription(blankToNull(request.seoDescription()));
+        post.setOgImageMedia(ogImage);
+        post.setNoindex(Boolean.TRUE.equals(request.noindex()));
 
         return toDetail(postRepository.save(post));
     }
@@ -305,6 +324,10 @@ public class PostService {
         if (coverMediaId == null) return null;
         return mediaRepository.findById(coverMediaId)
                 .orElseThrow(() -> ResourceNotFoundException.of("error.media.notFound", coverMediaId));
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     public Post getOrThrow(UUID id) {

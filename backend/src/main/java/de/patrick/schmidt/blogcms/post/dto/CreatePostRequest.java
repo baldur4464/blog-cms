@@ -14,5 +14,10 @@ public record CreatePostRequest(
         UUID translationOf,
         UUID categoryId,
         List<UUID> tagIds,
-        UUID coverMediaId
+        UUID coverMediaId,
+        @Size(max = 255) String seoTitle,
+        @Size(max = 500) String seoDescription,
+        UUID ogImageMediaId,
+        /** {@code null} = {@code false}. */
+        Boolean noindex
 ) {}

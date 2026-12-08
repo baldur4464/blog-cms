@@ -13,6 +13,8 @@ import {
   type SectionTypeSchema,
 } from '../api/pages';
 import { useToast } from '../components/Toast';
+import SeoPanel from '../components/SeoPanel';
+import { emptySeo, seoPayload, type SeoValue } from '../components/seoValue';
 import { SUPPORTED_LOCALES } from '../i18n';
 import { ObjectFields } from './SectionFields';
 import { PAGE_STATUS_COLORS, defaultData, move } from './sectionUtils';
@@ -80,8 +82,10 @@ function PageEditor({ page, source, translationOf, initialLocale }: EditorProps)
   const initial = page ?? source;
   const [title, setTitle] = useState(initial?.title ?? '');
   const [slug, setSlug] = useState(page?.slug ?? '');
-  const [seoTitle, setSeoTitle] = useState(initial?.seoTitle ?? '');
-  const [seoDescription, setSeoDescription] = useState(initial?.seoDescription ?? '');
+  // Vorschaubild und noindex gehören zur Sprachversion und werden nicht aus der Quelle übernommen
+  const [seo, setSeo] = useState<SeoValue>(
+    emptySeo(page ?? { seoTitle: source?.seoTitle, seoDescription: source?.seoDescription }),
+  );
   const [locale, setLocale] = useState(initialLocale ?? i18n.resolvedLanguage ?? 'de');
   const [sections, setSections] = useState<PageSection[]>(initial?.sections ?? []);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
@@ -154,8 +158,7 @@ function PageEditor({ page, source, translationOf, initialLocale }: EditorProps)
     setErrors(new Map());
     const base: PageInput = {
       title,
-      seoTitle: seoTitle || undefined,
-      seoDescription: seoDescription || undefined,
+      ...seoPayload(seo),
       sections,
     };
     if (isEdit) {
@@ -291,25 +294,15 @@ function PageEditor({ page, source, translationOf, initialLocale }: EditorProps)
               </div>
             )}
           </div>
-          <details className="text-sm">
-            <summary className="cursor-pointer text-gray-600">{t('pageForm.seo')}</summary>
-            <div className="mt-3 space-y-3">
-              <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">{t('pageForm.seoTitle')}</label>
-                <input type="text" value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} maxLength={255} className={inputClass} />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">{t('pageForm.seoDescription')}</label>
-                <textarea
-                  value={seoDescription}
-                  onChange={(e) => setSeoDescription(e.target.value)}
-                  maxLength={500}
-                  rows={2}
-                  className={inputClass}
-                />
-              </div>
-            </div>
-          </details>
+          <SeoPanel
+            value={seo}
+            onChange={(patch) => setSeo((s) => ({ ...s, ...patch }))}
+            locale={page?.locale ?? locale}
+            path={page?.home ? `/${page.locale}/` : `/${page?.locale ?? locale}/${slug || '…'}`}
+            fallbackTitle={title}
+            fallbackImageId={heroImageId(sections)}
+            errors={errors}
+          />
         </div>
 
         <div>
@@ -447,4 +440,11 @@ function PageEditor({ page, source, translationOf, initialLocale }: EditorProps)
       </form>
     </div>
   );
+}
+
+/** Erstes Hero-Bild als Fallback für das Vorschaubild (ADR-024 Kapitel 4). */
+function heroImageId(sections: PageSection[]): string | undefined {
+  const hero = sections.find((s) => s.type === 'hero');
+  const id = hero?.data?.imageMediaId;
+  return typeof id === 'string' && id ? id : undefined;
 }

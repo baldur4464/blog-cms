@@ -1,5 +1,6 @@
 package de.patrick.schmidt.blogcms.page.dto;
 
+import de.patrick.schmidt.blogcms.media.dto.PublicMediaResponse;
 import de.patrick.schmidt.blogcms.page.Page;
 import de.patrick.schmidt.blogcms.page.section.PageSection;
 
@@ -20,6 +21,10 @@ public record PageDetailResponse(
         String slug,
         String seoTitle,
         String seoDescription,
+        /** Vorschaubild und noindex (ADR-024 Kapitel 10). */
+        UUID ogImageMediaId,
+        PublicMediaResponse ogImage,
+        boolean noindex,
         String status,
         boolean home,
         List<PageSection> sections,
@@ -44,6 +49,9 @@ public record PageDetailResponse(
                 page.getSlug(),
                 page.getSeoTitle(),
                 page.getSeoDescription(),
+                page.getOgImageMedia() != null ? page.getOgImageMedia().getId() : null,
+                PublicMediaResponse.from(page.getOgImageMedia()),
+                page.isNoindex(),
                 page.getStatus().name(),
                 home,
                 sections,

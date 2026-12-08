@@ -10,6 +10,9 @@ import { useToast } from '../components/Toast';
 import { SUPPORTED_LOCALES } from '../i18n';
 import MarkdownEditor from '../components/editor/MarkdownEditor';
 import MediaSelect from '../components/MediaSelect';
+import SeoPanel from '../components/SeoPanel';
+import { emptySeo, seoPayload, type SeoValue } from '../components/seoValue';
+import { fieldErrorsOf } from '../api/pages';
 
 function allowedTransitions(current: PostStatus, role: string): PostStatus[] {
   const isEditor = role === 'ADMIN' || role === 'EDITOR';
@@ -44,7 +47,9 @@ export default function PostFormPage() {
   const [categoryId, setCategoryId] = useState('');
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const [coverMediaId, setCoverMediaId] = useState('');
+  const [seo, setSeo] = useState<SeoValue>(emptySeo());
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Map<string, string>>(new Map());
 
   const { data: post } = useQuery({
     queryKey: ['post', id],
@@ -71,6 +76,7 @@ export default function PostFormPage() {
       setCategoryId(post.categoryId ?? '');
       setSelectedTagIds(post.tagIds ?? []);
       setCoverMediaId(post.coverMediaId ?? '');
+      setSeo(emptySeo(post));
     }
   }, [post]);
 
@@ -81,7 +87,8 @@ export default function PostFormPage() {
       showToast(t('postForm.created'));
       navigate('/posts');
     },
-    onError: () => {
+    onError: (err) => {
+      setFieldErrors(new Map(fieldErrorsOf(err).map((f) => [f.field, f.message])));
       showToast(t('postForm.createError'), 'error');
       setError(t('postForm.saveError'));
     },
@@ -95,7 +102,8 @@ export default function PostFormPage() {
       queryClient.invalidateQueries({ queryKey: ['post', id] });
       showToast(t('postForm.saved'));
     },
-    onError: () => {
+    onError: (err) => {
+      setFieldErrors(new Map(fieldErrorsOf(err).map((f) => [f.field, f.message])));
       showToast(t('postForm.saveError'), 'error');
       setError(t('postForm.saveError'));
     },
@@ -118,6 +126,7 @@ export default function PostFormPage() {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     setError('');
+    setFieldErrors(new Map());
     if (!content.trim()) {
       setError(t('postForm.contentRequired'));
       return;
@@ -129,6 +138,7 @@ export default function PostFormPage() {
       categoryId: categoryId || undefined,
       tagIds: selectedTagIds,
       coverMediaId: coverMediaId || undefined,
+      ...seoPayload(seo),
     };
     if (isEdit) {
       // Slug bleibt stabil und wird nur bei bewusster Änderung mitgeschickt
@@ -284,6 +294,17 @@ export default function PostFormPage() {
           <label className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldContent')}</label>
           <MarkdownEditor value={content} onChange={setContent} />
         </div>
+
+        <SeoPanel
+          value={seo}
+          onChange={(patch) => setSeo((s) => ({ ...s, ...patch }))}
+          locale={post?.locale ?? locale}
+          path={`/${post?.locale ?? locale}/blog/${slug || '…'}`}
+          fallbackTitle={title}
+          fallbackDescription={excerpt}
+          fallbackImageId={coverMediaId || undefined}
+          errors={fieldErrors}
+        />
 
         <div className="flex items-center gap-3 pt-2">
           <button

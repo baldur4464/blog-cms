@@ -32,6 +32,10 @@ export interface PostDetail {
   tags: string[];
   coverMediaId?: string;
   coverImageUrl?: string;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  ogImageMediaId?: string | null;
+  noindex: boolean;
   publishedAt?: string;
   createdAt: string;
   updatedAt: string;
@@ -54,6 +58,11 @@ export interface CreatePostRequest {
   categoryId?: string;
   tagIds?: string[];
   coverMediaId?: string;
+  /** SEO (ADR-024 Kapitel 4); leer = Fallback. */
+  seoTitle?: string;
+  seoDescription?: string;
+  ogImageMediaId?: string;
+  noindex?: boolean;
 }
 
 export interface UpdatePostRequest {
@@ -65,6 +74,11 @@ export interface UpdatePostRequest {
   coverMediaId?: string;
   /** Nur setzen, um den Slug explizit zu ändern (ADR-011 Kapitel 6). */
   slug?: string;
+  /** SEO (ADR-024 Kapitel 4); leer = Fallback. */
+  seoTitle?: string;
+  seoDescription?: string;
+  ogImageMediaId?: string;
+  noindex?: boolean;
 }
 
 export const postsApi = {

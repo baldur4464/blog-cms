@@ -14,5 +14,10 @@ public record UpdatePostRequest(
         List<UUID> tagIds,
         UUID coverMediaId,
         /** Optional: Slug explizit überschreiben (ADR-011 Kapitel 6); leer = unverändert. */
-        @Size(max = 270) String slug
+        @Size(max = 270) String slug,
+        @Size(max = 255) String seoTitle,
+        @Size(max = 500) String seoDescription,
+        UUID ogImageMediaId,
+        /** {@code null} = {@code false}. */
+        Boolean noindex
 ) {}

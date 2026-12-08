@@ -1,5 +1,7 @@
 package de.patrick.schmidt.blogcms.page;
 
+import de.patrick.schmidt.blogcms.media.ImageReferences;
+import de.patrick.schmidt.blogcms.media.Media;
 import de.patrick.schmidt.blogcms.common.FieldViolations;
 import de.patrick.schmidt.blogcms.common.PageResponse;
 import de.patrick.schmidt.blogcms.common.SlugUtils;
@@ -43,6 +45,7 @@ public class PageService {
     private final SiteSettingService siteSettingService;
     private final LocaleService localeService;
     private final PageProperties pageProperties;
+    private final ImageReferences imageReferences;
 
     // ── Public API ──────────────────────────────────────────────────────────
 
@@ -84,6 +87,7 @@ public class PageService {
 
         FieldViolations violations = new FieldViolations();
         List<PageSection> sections = validateSections(request.sections(), violations);
+        Media ogImage = imageReferences.resolve(request.ogImageMediaId(), "ogImageMediaId", violations);
 
         // ID vorab vergeben, damit der Fallback-Slug die echte ID enthält (ADR-011 Kapitel 5)
         UUID id = UUID.randomUUID();
@@ -99,6 +103,8 @@ public class PageService {
                 .slug(slug)
                 .seoTitle(blankToNull(request.seoTitle()))
                 .seoDescription(blankToNull(request.seoDescription()))
+                .ogImageMedia(ogImage)
+                .noindex(Boolean.TRUE.equals(request.noindex()))
                 .sections(sectionCodec.write(sections))
                 .status(PageStatus.DRAFT)
                 .build();
@@ -112,6 +118,7 @@ public class PageService {
 
         FieldViolations violations = new FieldViolations();
         List<PageSection> sections = validateSections(request.sections(), violations);
+        Media ogImage = imageReferences.resolve(request.ogImageMediaId(), "ogImageMediaId", violations);
         // Slug bleibt bei Titeländerung stabil; nur explizit überschreibbar (ADR-011 Kapitel 6)
         String slug = page.getSlug();
         if (hasText(request.slug())) {
@@ -123,6 +130,8 @@ public class PageService {
         page.setSlug(slug);
         page.setSeoTitle(blankToNull(request.seoTitle()));
         page.setSeoDescription(blankToNull(request.seoDescription()));
+        page.setOgImageMedia(ogImage);
+        page.setNoindex(Boolean.TRUE.equals(request.noindex()));
         page.setSections(sectionCodec.write(sections));
         page.setSectionsSchemaVersion(Page.SECTIONS_SCHEMA_VERSION);
         return toAdminDetail(pageRepository.save(page));
