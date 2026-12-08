@@ -11,6 +11,9 @@ import CategoriesPage from './categories/CategoriesPage';
 import TagsPage from './tags/TagsPage';
 import MediaPage from './media/MediaPage';
 import UsersPage from './users/UsersPage';
+import PageListPage from './pages/PageListPage';
+import PageFormPage from './pages/PageFormPage';
+import MenusPage from './menus/MenusPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -31,6 +34,10 @@ export default function App() {
               <Route path="/posts" element={<PostListPage />} />
               <Route path="/posts/new" element={<PostFormPage />} />
               <Route path="/posts/:id/edit" element={<PostFormPage />} />
+              <Route path="/pages" element={<PageListPage />} />
+              <Route path="/pages/new" element={<PageFormPage />} />
+              <Route path="/pages/:id/edit" element={<PageFormPage />} />
+              <Route path="/menus" element={<MenusPage />} />
               <Route path="/categories" element={<CategoriesPage />} />
               <Route path="/tags" element={<TagsPage />} />
               <Route path="/media" element={<MediaPage />} />
