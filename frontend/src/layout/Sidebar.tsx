@@ -2,8 +2,11 @@ import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthContext';
 
+// editorOnly: Seiten & Menüs nur für EDITOR/ADMIN (ADR-020 Kapitel 9)
 const navItems = [
   { to: '/posts', labelKey: 'nav.posts' },
+  { to: '/pages', labelKey: 'nav.pages', editorOnly: true },
+  { to: '/menus', labelKey: 'nav.menus', editorOnly: true },
   { to: '/categories', labelKey: 'nav.categories' },
   { to: '/tags', labelKey: 'nav.tags' },
   { to: '/media', labelKey: 'nav.media' },
@@ -20,7 +23,9 @@ export default function Sidebar() {
       </div>
 
       <nav className="flex-1 py-4 space-y-1 px-2">
-        {navItems.map((item) => (
+        {navItems
+          .filter((item) => !item.editorOnly || user?.role === 'ADMIN' || user?.role === 'EDITOR')
+          .map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
