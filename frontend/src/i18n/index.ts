@@ -256,6 +256,13 @@ const de = {
     untitled: 'Ohne Titel',
     indexingOff: 'Die Website ist derzeit für Suchmaschinen gesperrt (Einstellungen → Suchmaschinen).',
   },
+  redirects: {
+    title: 'Weiterleitungen alter URLs',
+    hint: 'Entstehen automatisch, wenn sich der Slug veröffentlichter Inhalte ändert. Alte Links führen per 301 hierher; nach dem Löschen antwortet die alte URL mit 404.',
+    confirmDelete: 'Weiterleitung von „{{slug}}“ löschen?',
+    deleted: 'Weiterleitung gelöscht',
+    deleteError: 'Weiterleitung konnte nicht gelöscht werden',
+  },
   seoSettings: {
     title: 'Suchmaschinen',
     hint: 'Gilt für alle Seiten und Beiträge der Website.',
@@ -731,6 +738,13 @@ const en: typeof de = {
     noImage: 'No preview image',
     untitled: 'Untitled',
     indexingOff: 'The website is currently blocked for search engines (Settings → Search engines).',
+  },
+  redirects: {
+    title: 'Redirects from old URLs',
+    hint: 'Created automatically when the slug of published content changes. Old links lead here via 301; once deleted, the old URL answers 404.',
+    confirmDelete: 'Delete redirect from "{{slug}}"?',
+    deleted: 'Redirect deleted',
+    deleteError: 'Redirect could not be deleted',
   },
   seoSettings: {
     title: 'Search engines',

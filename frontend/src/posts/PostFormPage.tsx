@@ -11,6 +11,7 @@ import { SUPPORTED_LOCALES } from '../i18n';
 import MarkdownEditor from '../components/editor/MarkdownEditor';
 import MediaSelect from '../components/MediaSelect';
 import SeoPanel from '../components/SeoPanel';
+import SlugRedirects from '../components/SlugRedirects';
 import { emptySeo, seoPayload, type SeoValue } from '../components/seoValue';
 import { fieldErrorsOf } from '../api/pages';
 
@@ -100,6 +101,7 @@ export default function PostFormPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['posts'] });
       queryClient.invalidateQueries({ queryKey: ['post', id] });
+      queryClient.invalidateQueries({ queryKey: ['redirects', 'posts', id] });
       showToast(t('postForm.saved'));
     },
     onError: (err) => {
@@ -305,6 +307,8 @@ export default function PostFormPage() {
           fallbackImageId={coverMediaId || undefined}
           errors={fieldErrors}
         />
+
+        {isEdit && <SlugRedirects kind="posts" id={id!} routeKey="post" />}
 
         <div className="flex items-center gap-3 pt-2">
           <button

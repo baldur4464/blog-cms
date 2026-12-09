@@ -9,6 +9,9 @@ import de.patrick.schmidt.blogcms.common.exception.BusinessException;
 import de.patrick.schmidt.blogcms.common.exception.ConflictException;
 import de.patrick.schmidt.blogcms.common.exception.ResourceNotFoundException;
 import de.patrick.schmidt.blogcms.i18n.LocaleService;
+import de.patrick.schmidt.blogcms.redirect.SlugRedirectService;
+import de.patrick.schmidt.blogcms.redirect.SlugRedirectType;
+import de.patrick.schmidt.blogcms.redirect.dto.SlugRedirectResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +31,7 @@ public class CategoryService {
     private final CategoryRepository categoryRepository;
     private final CategoryTranslationRepository translationRepository;
     private final LocaleService localeService;
+    private final SlugRedirectService slugRedirects;
 
     // ── Public API ──────────────────────────────────────────────────────────
 
@@ -56,6 +60,7 @@ public class CategoryService {
                 .slug(uniqueSlug(def, SlugUtils.toSlugOrFallback(request.name(), "category", category.getId(), SLUG_MAX_LENGTH), null))
                 .description(request.description())
                 .build();
+        slugRedirects.slugTaken(SlugRedirectType.CATEGORY, def, tr.getSlug());
         translationRepository.save(tr);
         category.getTranslations().add(tr);
         return toLocalized(category, def, def);
@@ -83,9 +88,17 @@ public class CategoryService {
             if (explicit.isEmpty()) {
                 throw BusinessException.of("error.slug.invalid", request.slug());
             }
+            String oldSlug = tr.getSlug();
             tr.setSlug(uniqueSlug(locale, explicit, tr.getId()));
+            // Kategorien haben keinen Status: Die alte Archiv-URL bleibt immer per 301 erreichbar
+            if (oldSlug != null) {
+                slugRedirects.slugChanged(SlugRedirectType.CATEGORY, locale, categoryId, oldSlug, tr.getSlug());
+            } else {
+                slugRedirects.slugTaken(SlugRedirectType.CATEGORY, locale, tr.getSlug());
+            }
         } else if (tr.getSlug() == null) {
             tr.setSlug(uniqueSlug(locale, SlugUtils.toSlugOrFallback(request.name(), "category", categoryId, SLUG_MAX_LENGTH), null));
+            slugRedirects.slugTaken(SlugRedirectType.CATEGORY, locale, tr.getSlug());
         }
         tr.setName(request.name());
         tr.setDescription(request.description());
@@ -101,6 +114,7 @@ public class CategoryService {
         }
         CategoryTranslation tr = translationRepository.findByCategory_IdAndLocale(categoryId, locale)
                 .orElseThrow(() -> ResourceNotFoundException.of("error.translation.notFound", locale));
+        slugRedirects.deleteAll(SlugRedirectType.CATEGORY, categoryId, locale);
         translationRepository.delete(tr);
     }
 
@@ -116,7 +130,22 @@ public class CategoryService {
     public void delete(UUID id) {
         Category category = getOrThrow(id);
         categoryRepository.detachPosts(id);
+        slugRedirects.deleteAll(SlugRedirectType.CATEGORY, id);
         categoryRepository.delete(category);
+    }
+
+    // ── Slug-Redirects (ADR-024 Kapitel 8) ──────────────────────────────────
+
+    @Transactional(readOnly = true)
+    public List<SlugRedirectResponse> findRedirects(UUID id) {
+        getOrThrow(id);
+        return slugRedirects.list(SlugRedirectType.CATEGORY, id);
+    }
+
+    @Transactional
+    public void deleteRedirect(UUID id, UUID redirectId) {
+        getOrThrow(id);
+        slugRedirects.delete(SlugRedirectType.CATEGORY, id, redirectId);
     }
 
     public Category getOrThrow(UUID id) {

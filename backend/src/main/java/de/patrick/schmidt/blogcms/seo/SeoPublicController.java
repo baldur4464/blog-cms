@@ -24,7 +24,8 @@ public class SeoPublicController {
 
     @Operation(summary = "Metadata for a website path",
             description = "Title, description, canonical URL, robots, hreflang alternates, Open Graph, Twitter and JSON-LD for a path of the website, using the active route patterns. "
-                    + "The call itself always succeeds: unknown paths and unpublished content return `status: 404` in the body. "
+                    + "The call itself always succeeds: unknown paths and unpublished content return `status: 404` in the body; "
+                    + "an old slug of published content returns `status: 301` with `location` (the current path, query preserved). "
                     + "Absolute URLs (canonical, alternates, og:url, og:image) are only present if `app.site.public-url` is configured.")
     @GetMapping
     public ResponseEntity<SeoHead> get(

@@ -1,5 +1,6 @@
 package de.patrick.schmidt.blogcms.page;
 
+import de.patrick.schmidt.blogcms.redirect.dto.SlugRedirectResponse;
 import de.patrick.schmidt.blogcms.common.CreatedResponse;
 import de.patrick.schmidt.blogcms.common.PageResponse;
 import de.patrick.schmidt.blogcms.page.dto.*;
@@ -82,5 +83,23 @@ public class PageAdminController {
         Sort.Direction dir = parts.length > 1 && "asc".equalsIgnoreCase(parts[1])
                 ? Sort.Direction.ASC : Sort.Direction.DESC;
         return Sort.by(dir, parts[0]);
+    }
+
+    // ── Slug-Redirects (ADR-024 Kapitel 8) ──────────────────────────────────
+
+    @Operation(summary = "List slug redirects", description = "Old slugs of this page that redirect (301) to its current URL. Created automatically when the slug of published content changes.")
+    @GetMapping("/{id}/redirects")
+    public ResponseEntity<List<SlugRedirectResponse>> redirects(@PathVariable UUID id) {
+        return ResponseEntity.ok(pageService.findRedirects(id));
+    }
+
+    @Operation(summary = "Delete slug redirect", description = "The old URL then answers 404.")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @DeleteMapping("/{id}/redirects/{redirectId}")
+    public ResponseEntity<Void> deleteRedirect(
+            @PathVariable UUID id,
+            @PathVariable UUID redirectId) {
+        pageService.deleteRedirect(id, redirectId);
+        return ResponseEntity.noContent().build();
     }
 }

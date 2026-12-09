@@ -1,5 +1,6 @@
 package de.patrick.schmidt.blogcms.post;
 
+import de.patrick.schmidt.blogcms.redirect.dto.SlugRedirectResponse;
 import de.patrick.schmidt.blogcms.common.CreatedResponse;
 import de.patrick.schmidt.blogcms.common.PageResponse;
 import de.patrick.schmidt.blogcms.post.dto.*;
@@ -15,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @Tag(name = "Posts (Admin)", description = "Manage posts in all statuses")
@@ -77,6 +79,25 @@ public class PostAdminController {
             @PathVariable UUID id,
             @AuthenticationPrincipal User currentUser) {
         postService.delete(id, currentUser);
+        return ResponseEntity.noContent().build();
+    }
+
+    // ── Slug-Redirects (ADR-024 Kapitel 8) ──────────────────────────────────
+
+    @Operation(summary = "List slug redirects", description = "Old slugs of this post that redirect (301) to its current URL. Created automatically when the slug of published content changes.")
+    @GetMapping("/{id}/redirects")
+    public ResponseEntity<List<SlugRedirectResponse>> redirects(@PathVariable UUID id) {
+        return ResponseEntity.ok(postService.findRedirects(id));
+    }
+
+    @Operation(summary = "Delete slug redirect", description = "The old URL then answers 404.")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @DeleteMapping("/{id}/redirects/{redirectId}")
+    public ResponseEntity<Void> deleteRedirect(
+            @PathVariable UUID id,
+            @PathVariable UUID redirectId,
+            @AuthenticationPrincipal User currentUser) {
+        postService.deleteRedirect(id, redirectId, currentUser);
         return ResponseEntity.noContent().build();
     }
 

@@ -14,6 +14,7 @@ import {
 } from '../api/pages';
 import { useToast } from '../components/Toast';
 import SeoPanel from '../components/SeoPanel';
+import SlugRedirects from '../components/SlugRedirects';
 import { emptySeo, seoPayload, type SeoValue } from '../components/seoValue';
 import { SUPPORTED_LOCALES } from '../i18n';
 import { ObjectFields } from './SectionFields';
@@ -127,6 +128,7 @@ function PageEditor({ page, source, translationOf, initialLocale }: EditorProps)
     onSuccess: (saved) => {
       queryClient.invalidateQueries({ queryKey: ['pages'] });
       queryClient.setQueryData(['page', id], saved);
+      queryClient.invalidateQueries({ queryKey: ['redirects', 'pages', id] });
       showToast(t('pageForm.saved'));
     },
     onError,
@@ -303,6 +305,11 @@ function PageEditor({ page, source, translationOf, initialLocale }: EditorProps)
             fallbackImageId={heroImageId(sections)}
             errors={errors}
           />
+          {id && (
+            <div className="mt-4">
+              <SlugRedirects kind="pages" id={id} routeKey="page" />
+            </div>
+          )}
         </div>
 
         <div>

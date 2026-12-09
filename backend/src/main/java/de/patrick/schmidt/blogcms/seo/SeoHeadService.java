@@ -16,6 +16,8 @@ import de.patrick.schmidt.blogcms.page.section.SectionCodec;
 import de.patrick.schmidt.blogcms.post.Post;
 import de.patrick.schmidt.blogcms.post.PostRepository;
 import de.patrick.schmidt.blogcms.post.PostStatus;
+import de.patrick.schmidt.blogcms.redirect.SlugRedirectService;
+import de.patrick.schmidt.blogcms.redirect.SlugRedirectType;
 import de.patrick.schmidt.blogcms.seo.RouteResolver.RouteMatch;
 import de.patrick.schmidt.blogcms.seo.dto.SeoHead;
 import de.patrick.schmidt.blogcms.site.SiteSettingService;
@@ -55,6 +57,7 @@ public class SeoHeadService {
     private final SeoSettingsService seoSettingsService;
     private final LocaleService localeService;
     private final MessageSource messageSource;
+    private final SlugRedirectService slugRedirects;
 
     /** Daten für JSON-LD, die erst beim Zusammenbauen feststehen. */
     private record LdContext(String url, String imageUrl, String siteName, String logoUrl, String homeUrl, String locale) {}
@@ -84,13 +87,14 @@ public class SeoHeadService {
             return isRoot(path) ? home(defaultLocale(), 1) : notFound(guessLocale(path));
         }
         RouteMatch m = match.get();
-        return switch (m.type()) {
+        SeoHead head = switch (m.type()) {
             case HOME -> home(m.locale(), pageNo);
             case PAGE -> page(m.locale(), m.slug(), pageNo);
             case BLOG -> blog(m.locale(), pageNo);
             case POST -> post(m.locale(), m.slug());
             case CATEGORY -> category(m.locale(), m.slug(), pageNo);
         };
+        return head.status() == 301 ? withQuery(head, path) : head;
     }
 
     // ── Routen ───────────────────────────────────────────────────────────────
@@ -122,7 +126,7 @@ public class SeoHeadService {
     private SeoHead page(String locale, String slug, int pageNo) {
         Optional<Page> found = pageRepository.findBySlugAndLocaleAndStatus(slug, locale, PageStatus.PUBLISHED);
         if (found.isEmpty()) {
-            return notFound(locale);
+            return movedOrNotFound(SlugRedirectType.PAGE, RouteType.PAGE, locale, slug);
         }
         Page page = found.get();
         // Die Startseite hat genau eine URL: die der Route „home"
@@ -172,7 +176,7 @@ public class SeoHeadService {
     private SeoHead post(String locale, String slug) {
         Optional<Post> found = postRepository.findBySlugAndLocaleAndStatus(slug, locale, PostStatus.PUBLISHED);
         if (found.isEmpty()) {
-            return notFound(locale);
+            return movedOrNotFound(SlugRedirectType.POST, RouteType.POST, locale, slug);
         }
         Post post = found.get();
         Map<String, String> alternates = new TreeMap<>();
@@ -208,7 +212,7 @@ public class SeoHeadService {
     private SeoHead category(String locale, String slug, int pageNo) {
         Optional<CategoryTranslation> found = categoryTranslationRepository.findByLocaleAndSlug(locale, slug);
         if (found.isEmpty()) {
-            return notFound(locale);
+            return movedOrNotFound(SlugRedirectType.CATEGORY, RouteType.CATEGORY, locale, slug);
         }
         CategoryTranslation category = found.get();
         Map<String, String> alternates = new TreeMap<>();
@@ -229,6 +233,27 @@ public class SeoHeadService {
                 null,
                 ld -> List.of()
         ), pageNo);
+    }
+
+    /** Alter Slug → {@code 301} auf die aktuelle URL (ADR-024 Kapitel 8), sonst {@code 404}. */
+    private SeoHead movedOrNotFound(SlugRedirectType redirectType, RouteType route, String locale, String slug) {
+        return slugRedirects.resolve(redirectType, locale, slug)
+                .map(current -> new SeoHead(301, routes.path(route, locale, current),
+                        null, null, null, null, locale, null, null, null, null, null, null))
+                .orElseGet(() -> notFound(locale));
+    }
+
+    /** Query (z. B. {@code ?page=2}) bleibt beim Redirect erhalten; das Fragment sendet der Browser nicht. */
+    static SeoHead withQuery(SeoHead head, String requestPath) {
+        int q = requestPath.indexOf('?');
+        if (q < 0 || head.location() == null) {
+            return head;
+        }
+        int hash = requestPath.indexOf('#', q);
+        String query = hash < 0 ? requestPath.substring(q) : requestPath.substring(q, hash);
+        return query.length() <= 1 ? head : new SeoHead(head.status(), head.location() + query, head.title(),
+                head.description(), head.canonical(), head.robots(), head.locale(), head.path(), head.alternates(),
+                head.openGraph(), head.twitter(), head.jsonLd(), head.feeds());
     }
 
     private SeoHead notFound(String locale) {

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { categoriesApi, type CategoryInput, type CategoryResponse } from '../api/categories';
 import { useToast } from '../components/Toast';
+import SlugRedirects from '../components/SlugRedirects';
 
 interface FormState {
   name: string;
@@ -44,6 +45,7 @@ export default function CategoriesPage() {
       categoriesApi.upsertTranslation(id, i18n.resolvedLanguage ?? 'de', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['categories-public'] });
+      queryClient.invalidateQueries({ queryKey: ['redirects', 'categories'] });
       showToast(t('categories.saved'));
       resetForm();
     },
@@ -144,6 +146,14 @@ export default function CategoriesPage() {
                 />
                 <p className="text-xs text-gray-500 mt-1">{t('categories.slugHint')}</p>
               </div>
+            )}
+            {editing && (
+              <SlugRedirects
+                kind="categories"
+                id={editing.id}
+                routeKey="category"
+                locale={i18n.resolvedLanguage ?? 'de'}
+              />
             )}
           </div>
           <div className="flex gap-2 mt-4">

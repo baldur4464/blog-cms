@@ -15,6 +15,10 @@ import de.patrick.schmidt.blogcms.link.ContentReferences;
 import de.patrick.schmidt.blogcms.link.LinkResolver;
 import de.patrick.schmidt.blogcms.page.dto.*;
 import de.patrick.schmidt.blogcms.page.section.*;
+import de.patrick.schmidt.blogcms.redirect.SlugMovedException;
+import de.patrick.schmidt.blogcms.redirect.SlugRedirectService;
+import de.patrick.schmidt.blogcms.redirect.SlugRedirectType;
+import de.patrick.schmidt.blogcms.redirect.dto.SlugRedirectResponse;
 import de.patrick.schmidt.blogcms.site.SiteSettingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -46,13 +50,16 @@ public class PageService {
     private final LocaleService localeService;
     private final PageProperties pageProperties;
     private final ImageReferences imageReferences;
+    private final SlugRedirectService slugRedirects;
 
     // ── Public API ──────────────────────────────────────────────────────────
 
     @Transactional(readOnly = true)
     public PageDetailResponse findPublishedBySlug(String slug, String locale) {
         Page page = pageRepository.findBySlugAndLocaleAndStatus(slug, locale, PageStatus.PUBLISHED)
-                .orElseThrow(() -> ResourceNotFoundException.of("error.page.notFound", slug));
+                .orElseThrow(() -> slugRedirects.resolve(SlugRedirectType.PAGE, locale, slug)
+                        .<RuntimeException>map(SlugMovedException::new)
+                        .orElseGet(() -> ResourceNotFoundException.of("error.page.notFound", slug)));
         return toPublicDetail(page);
     }
 
@@ -95,6 +102,7 @@ public class PageService {
                 ? explicitSlug(request.slug(), locale, null, violations)
                 : resolveUniqueSlug(SlugUtils.toSlugOrFallback(request.title(), "page", id, SLUG_MAX_LENGTH), locale, null);
         violations.throwIfAny();
+        slugRedirects.slugTaken(SlugRedirectType.PAGE, locale, slug);
 
         Page page = Page.builder()
                 .locale(locale)
@@ -127,6 +135,14 @@ public class PageService {
         violations.throwIfAny();
 
         page.setTitle(request.title());
+        if (!slug.equals(page.getSlug())) {
+            // Alte URL veröffentlichter Seiten bleibt per 301 erreichbar (ADR-024 Kapitel 8)
+            if (page.getStatus() == PageStatus.PUBLISHED) {
+                slugRedirects.slugChanged(SlugRedirectType.PAGE, page.getLocale(), page.getId(), page.getSlug(), slug);
+            } else {
+                slugRedirects.slugTaken(SlugRedirectType.PAGE, page.getLocale(), slug);
+            }
+        }
         page.setSlug(slug);
         page.setSeoTitle(blankToNull(request.seoTitle()));
         page.setSeoDescription(blankToNull(request.seoDescription()));
@@ -155,8 +171,23 @@ public class PageService {
         if (page.getStatus() == PageStatus.PUBLISHED) {
             changeStatus(id, PageStatus.ARCHIVED);
         } else {
+            slugRedirects.deleteAll(SlugRedirectType.PAGE, page.getId());
             pageRepository.delete(page);
         }
+    }
+
+    // ── Slug-Redirects (ADR-024 Kapitel 8) ──────────────────────────────────
+
+    @Transactional(readOnly = true)
+    public List<SlugRedirectResponse> findRedirects(UUID id) {
+        getOrThrow(id);
+        return slugRedirects.list(SlugRedirectType.PAGE, id);
+    }
+
+    @Transactional
+    public void deleteRedirect(UUID id, UUID redirectId) {
+        getOrThrow(id);
+        slugRedirects.delete(SlugRedirectType.PAGE, id, redirectId);
     }
 
     @Transactional(readOnly = true)

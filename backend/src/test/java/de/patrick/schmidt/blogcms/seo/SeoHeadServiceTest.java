@@ -1,5 +1,6 @@
 package de.patrick.schmidt.blogcms.seo;
 
+import de.patrick.schmidt.blogcms.seo.dto.SeoHead;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -21,5 +22,14 @@ class SeoHeadServiceTest {
         assertThat(SeoHeadService.ogLocale("de")).isEqualTo("de");
         assertThat(SeoHeadService.ogLocale("de-AT")).isEqualTo("de_AT");
         assertThat(SeoHeadService.ogLocale("en-US")).isEqualTo("en_US");
+    }
+
+    @Test
+    void redirectKeepsQueryButNotFragment() {
+        SeoHead moved = new SeoHead(301, "/de/blog/neu", null, null, null, null, "de", null, null, null, null, null, null);
+        assertThat(SeoHeadService.withQuery(moved, "/de/blog/alt").location()).isEqualTo("/de/blog/neu");
+        assertThat(SeoHeadService.withQuery(moved, "/de/blog/alt?utm=x&page=2").location()).isEqualTo("/de/blog/neu?utm=x&page=2");
+        assertThat(SeoHeadService.withQuery(moved, "/de/blog/alt?utm=x#top").location()).isEqualTo("/de/blog/neu?utm=x");
+        assertThat(SeoHeadService.withQuery(moved, "/de/blog/alt?").location()).isEqualTo("/de/blog/neu");
     }
 }
