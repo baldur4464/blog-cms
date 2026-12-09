@@ -279,7 +279,14 @@ public class SeoHeadService {
 
         return new SeoHead(200, null, title, description, canonical, robots, c.locale(), path,
                 alternates, og, new SeoHead.Twitter(image != null ? "summary_large_image" : "summary"),
-                jsonLd.isEmpty() ? null : jsonLd, null);
+                jsonLd.isEmpty() ? null : jsonLd, feeds(c.locale(), siteName));
+    }
+
+    /** RSS-Feed der Sprache (ADR-024 Kapitel 7); nur mit absoluter URL. */
+    private List<SeoHead.Feed> feeds(String locale, String siteName) {
+        return routes.absolute(SeoFilesService.feedPath(locale))
+                .map(href -> List.of(new SeoHead.Feed(siteName + " (" + locale + ")", href)))
+                .orElse(null);
     }
 
     /** hreflang nur mit absoluten URLs und mehr als einer Sprachversion; x-default = Default-Locale. */

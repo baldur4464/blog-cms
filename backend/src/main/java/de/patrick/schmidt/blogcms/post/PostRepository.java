@@ -22,6 +22,14 @@ public interface PostRepository extends JpaRepository<Post, UUID> {
 
     boolean existsBySlugAndLocaleAndIdNot(String slug, String locale, UUID id);
 
+    /** Neueste veröffentlichte Posts einer Sprache, z. B. für den RSS-Feed (ADR-024 Kapitel 7). */
+    @Query("""
+            SELECT p FROM Post p
+            WHERE p.locale = :locale AND p.status = de.patrick.schmidt.blogcms.post.PostStatus.PUBLISHED
+            ORDER BY COALESCE(p.publishedAt, p.createdAt) DESC, p.id
+            """)
+    List<Post> findLatestPublished(@Param("locale") String locale, Pageable pageable);
+
     @Query("""
             SELECT p FROM Post p
             WHERE (:status IS NULL OR p.status = :status)
