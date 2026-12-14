@@ -1,9 +1,9 @@
-import { useLocale, useSite } from '@blog-cms/theme-kit'
 import { createContext, useContext, useEffect } from 'react'
 
 /**
- * „Chrome" = alles um den Inhalt herum: Position des Menüs, Sprachumschalter-Ziele,
- * Fenstertitel. Routen melden ihren Bedarf, das Layout setzt ihn um.
+ * „Chrome" = alles um den Inhalt herum: Position des Menüs und Sprachumschalter-Ziele.
+ * Routen melden ihren Bedarf, das Layout setzt ihn um. Titel und Metadaten kommen aus dem
+ * SeoHead des CMS (`useSeoHead` im Layout, ADR-024).
  *
  * - `top`:  Seite mit Hero → Menü als Leiste ganz oben
  * - `side`: alles andere → Menü weicht nach links aus
@@ -25,37 +25,13 @@ interface ChromeRequest {
   mode: NavMode | undefined
   overlay?: boolean
   alternates?: Record<string, string>
-  title?: string | null
-  description?: string | null
 }
 
-export function usePageChrome({ mode, overlay = false, alternates = {}, title, description }: ChromeRequest) {
+export function usePageChrome({ mode, overlay = false, alternates = {} }: ChromeRequest) {
   const setChrome = useContext(ChromeContext)
   const alternatesKey = JSON.stringify(alternates)
 
   useEffect(() => {
     if (mode) setChrome({ mode, overlay, alternates: JSON.parse(alternatesKey) })
   }, [setChrome, mode, overlay, alternatesKey])
-
-  // Titel & Beschreibung bei Navigation im Browser. Beim ersten Aufruf setzt sie das CMS
-  // bereits serverseitig an der Marke <!--blog-cms:head--> (ADR-024).
-  const { data: site } = useSite(useLocale())
-  const siteTitle = site?.title
-  const fallbackDescription = site?.tagline ?? ''
-
-  useEffect(() => {
-    if (title === undefined || siteTitle === undefined) return
-    document.title = title ? `${title} · ${siteTitle}` : siteTitle
-    setMetaDescription(description || (title ? '' : fallbackDescription))
-  }, [title, description, siteTitle, fallbackDescription])
-}
-
-function setMetaDescription(content: string) {
-  let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
-  if (!meta) {
-    meta = document.createElement('meta')
-    meta.name = 'description'
-    document.head.append(meta)
-  }
-  meta.content = content
 }

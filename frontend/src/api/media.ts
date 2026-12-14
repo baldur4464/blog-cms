@@ -57,7 +57,7 @@ export interface MediaUsage {
   id: string | null;
   title: string | null;
   locale: string | null;
-  kind: 'COVER' | 'CONTENT' | 'SECTION' | 'LOGO';
+  kind: 'COVER' | 'CONTENT' | 'SECTION' | 'LOGO' | 'OG_IMAGE' | 'DEFAULT_OG_IMAGE';
 }
 
 export const isImage = (m: MediaResponse) => m.mimeType.startsWith('image/');

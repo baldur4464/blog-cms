@@ -76,6 +76,8 @@ export interface PageTranslationRef {
 export interface PageDetail extends PageSummary {
   seoTitle?: string | null;
   seoDescription?: string | null;
+  ogImageMediaId?: string | null;
+  noindex: boolean;
   sections: PageSection[];
   availableTranslations: PageTranslationRef[];
 }
@@ -85,6 +87,8 @@ export interface PageInput {
   slug?: string;
   seoTitle?: string;
   seoDescription?: string;
+  ogImageMediaId?: string;
+  noindex?: boolean;
   sections: PageSection[];
 }
 

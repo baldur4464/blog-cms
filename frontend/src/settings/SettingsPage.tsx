@@ -7,6 +7,7 @@ import { useAuth } from '../auth/AuthContext';
 import MediaSelect from '../components/MediaSelect';
 import { useToast } from '../components/Toast';
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '../i18n';
+import SeoSettingsSection from './SeoSettingsForm';
 
 const inputClass =
   'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500';
@@ -14,6 +15,7 @@ const inputClass =
 /** Site-Einstellungen (ADR-022 Kapitel 7): Titel & Tagline je Sprache, Logo aus der Mediathek. */
 export default function SettingsPage() {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const { data } = useQuery({ queryKey: ['site-settings'], queryFn: siteApi.getSettings });
 
   return (
@@ -21,6 +23,7 @@ export default function SettingsPage() {
       <h1 className="text-xl font-semibold text-gray-900 mb-2">{t('settings.title')}</h1>
       <p className="text-sm text-gray-500 mb-6">{t('settings.hint')}</p>
       {data ? <SettingsForm initial={data} /> : <p className="text-sm text-gray-500">{t('common.loading')}</p>}
+      <SeoSettingsSection canEdit={user?.role === 'ADMIN'} />
     </div>
   );
 }

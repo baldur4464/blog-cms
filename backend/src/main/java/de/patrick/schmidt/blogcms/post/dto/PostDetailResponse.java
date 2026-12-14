@@ -26,6 +26,12 @@ public record PostDetailResponse(
         String coverImageUrl,
         /** Titelbild mit Abmessungen, Alt-Text und Varianten (ADR-021 Kapitel 7). */
         PublicMediaResponse coverImage,
+        /** SEO-Felder wie gespeichert, ohne Fallbacks (ADR-024 Kapitel 10). */
+        String seoTitle,
+        String seoDescription,
+        UUID ogImageMediaId,
+        PublicMediaResponse ogImage,
+        boolean noindex,
         Instant publishedAt,
         Instant createdAt,
         Instant updatedAt
@@ -56,6 +62,11 @@ public record PostDetailResponse(
                 post.getCoverMedia() != null ? post.getCoverMedia().getId() : null,
                 post.getCoverMedia() != null ? post.getCoverMedia().getUrl() : null,
                 PublicMediaResponse.from(post.getCoverMedia()),
+                post.getSeoTitle(),
+                post.getSeoDescription(),
+                post.getOgImageMedia() != null ? post.getOgImageMedia().getId() : null,
+                PublicMediaResponse.from(post.getOgImageMedia()),
+                post.isNoindex(),
                 post.getPublishedAt(),
                 post.getCreatedAt(),
                 post.getUpdatedAt()

@@ -7,6 +7,8 @@ public enum ErrorCode {
     TOKEN_EXPIRED,
     FORBIDDEN,
     NOT_FOUND,
+    /** 404 mit {@code slug}: Der Inhalt hat einen neuen Slug (ADR-024 Kapitel 8). */
+    MOVED,
     DUPLICATE_RESOURCE,
     STATUS_TRANSITION_INVALID,
     PASSWORD_CHANGE_REQUIRED,

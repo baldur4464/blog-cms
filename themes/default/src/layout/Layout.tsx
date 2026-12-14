@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { Img, type MenuItem, SmartLink, useLocale, useMenu, useSite } from '@blog-cms/theme-kit'
+import { Img, type MenuItem, SmartLink, useLocale, useMenu, useSeoHead, useSite } from '@blog-cms/theme-kit'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { useT } from '../i18n'
 import { type Chrome, ChromeContext } from './chrome'
@@ -16,7 +16,9 @@ const SCROLL_RANGE = 160
  */
 export function Layout() {
   const locale = useLocale()
-  const { pathname, hash } = useLocation()
+  const { pathname, search, hash } = useLocation()
+  // Titel, Beschreibung, Canonical, hreflang, Open Graph (ADR-024)
+  useSeoHead(pathname + search)
   const [chrome, setChrome] = useState<Chrome | null>(null)
   const [animate, setAnimate] = useState(false)
   const [scrolled, setScrolled] = useState(false)

@@ -28,6 +28,13 @@ public class MediaUsageService {
         usages.addAll(query(
                 "SELECT id, title, locale FROM posts WHERE cover_media_id = :value ORDER BY title",
                 media.getId(), Type.POST, Kind.COVER));
+        // Vorschaubilder (ADR-024 Kapitel 4)
+        usages.addAll(query(
+                "SELECT id, title, locale FROM posts WHERE og_image_media_id = :value ORDER BY title",
+                media.getId(), Type.POST, Kind.OG_IMAGE));
+        usages.addAll(query(
+                "SELECT id, title, locale FROM pages WHERE og_image_media_id = :value ORDER BY title",
+                media.getId(), Type.PAGE, Kind.OG_IMAGE));
         usages.addAll(query(
                 "SELECT id, title, locale FROM pages WHERE sections::text LIKE :value ORDER BY title",
                 "%" + media.getId() + "%", Type.PAGE, Kind.SECTION));
@@ -42,6 +49,13 @@ public class MediaUsageService {
                 .single();
         if (logo > 0) {
             usages.add(new MediaUsageResponse(Type.SITE, null, null, null, Kind.LOGO));
+        }
+        Integer ogDefault = jdbc.sql("SELECT count(*) FROM site_setting WHERE key = 'seo.default_og_image_id' AND value = :value")
+                .param("value", media.getId().toString())
+                .query(Integer.class)
+                .single();
+        if (ogDefault > 0) {
+            usages.add(new MediaUsageResponse(Type.SITE, null, null, null, Kind.DEFAULT_OG_IMAGE));
         }
         return usages;
     }

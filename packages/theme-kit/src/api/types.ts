@@ -171,3 +171,33 @@ export interface PublicSite {
   defaultLocale: string
   supportedLocales: string[]
 }
+
+/** Metadaten einer Route der Website (ADR-024 Kapitel 4). Absolute URLs nur mit `app.site.public-url`. */
+export interface SeoHead {
+  /** 200, 404 oder 301 (dann mit `location`). */
+  status: 200 | 301 | 404
+  location?: string
+  title?: string
+  description?: string
+  canonical?: string
+  robots?: string
+  locale?: string
+  /** Kanonischer relativer Pfad, z. B. `/de/blog/mein-post`. */
+  path?: string
+  alternates?: { hreflang: string; href: string }[]
+  openGraph?: {
+    type: string
+    title?: string
+    description?: string
+    url?: string
+    image?: { url?: string; width?: number; height?: number; alt?: string }
+    siteName?: string
+    locale?: string
+    localeAlternates?: string[]
+    publishedTime?: string
+    modifiedTime?: string
+  }
+  twitter?: { card: string }
+  jsonLd?: Record<string, unknown>[]
+  feeds?: { title: string; href: string }[]
+}

@@ -1,5 +1,5 @@
 import { getConfig } from '../config'
-import type { Category, Menu, PageDetail, PageResponse, PostDetail, PostSummary, PublicSite } from './types'
+import type { Category, Menu, PageDetail, PageResponse, PostDetail, PostSummary, PublicSite, SeoHead } from './types'
 
 export class ApiError extends Error {
   readonly status: number
@@ -50,4 +50,6 @@ export const api = {
     get<PageResponse<PostSummary>>('/posts', { locale, ...opts }),
   post: (slug: string, locale: string) => get<PostDetail>(`/posts/${encodeURIComponent(slug)}`, { locale }),
   categories: (locale: string) => get<Category[]>('/categories', { locale }),
+  /** Metadaten für einen Pfad der Website inkl. Query (ADR-024 Kapitel 6). */
+  seo: (path: string) => get<SeoHead>('/seo', { path }),
 }

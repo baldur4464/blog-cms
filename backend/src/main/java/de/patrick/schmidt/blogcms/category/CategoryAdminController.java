@@ -1,5 +1,6 @@
 package de.patrick.schmidt.blogcms.category;
 
+import de.patrick.schmidt.blogcms.redirect.dto.SlugRedirectResponse;
 import de.patrick.schmidt.blogcms.category.dto.CategoryRequest;
 import de.patrick.schmidt.blogcms.category.dto.CategoryResponse;
 import de.patrick.schmidt.blogcms.category.dto.CategoryTranslationRequest;
@@ -68,6 +69,24 @@ public class CategoryAdminController {
     @DeleteMapping("/{id}/translations/{locale}")
     public ResponseEntity<Void> deleteTranslation(@PathVariable UUID id, @PathVariable String locale) {
         categoryService.deleteTranslation(id, locale);
+        return ResponseEntity.noContent().build();
+    }
+
+    // ── Slug-Redirects (ADR-024 Kapitel 8) ──────────────────────────────────
+
+    @Operation(summary = "List slug redirects", description = "Old slugs of this category (per locale) that redirect (301) to its current URL. Created automatically when the slug of published content changes.")
+    @GetMapping("/{id}/redirects")
+    public ResponseEntity<List<SlugRedirectResponse>> redirects(@PathVariable UUID id) {
+        return ResponseEntity.ok(categoryService.findRedirects(id));
+    }
+
+    @Operation(summary = "Delete slug redirect", description = "The old URL then answers 404.")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @DeleteMapping("/{id}/redirects/{redirectId}")
+    public ResponseEntity<Void> deleteRedirect(
+            @PathVariable UUID id,
+            @PathVariable UUID redirectId) {
+        categoryService.deleteRedirect(id, redirectId);
         return ResponseEntity.noContent().build();
     }
 }

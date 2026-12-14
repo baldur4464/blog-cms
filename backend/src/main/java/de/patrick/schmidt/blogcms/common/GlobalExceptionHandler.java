@@ -2,6 +2,7 @@ package de.patrick.schmidt.blogcms.common;
 
 import de.patrick.schmidt.blogcms.common.exception.*;
 import de.patrick.schmidt.blogcms.i18n.Messages;
+import de.patrick.schmidt.blogcms.redirect.SlugMovedException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -51,6 +52,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex, HttpServletRequest req) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ErrorResponse.of(404, "Not Found", ErrorCode.NOT_FOUND, localize(ex), req.getRequestURI()));
+    }
+
+    /** Alter Slug: Themes leiten clientseitig auf {@code slug} um (ADR-024 Kapitel 8). */
+    @ExceptionHandler(SlugMovedException.class)
+    public ResponseEntity<ErrorResponse> handleMoved(SlugMovedException ex, HttpServletRequest req) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErrorResponse.moved(messages.get("error.slug.moved", ex.getSlug()), req.getRequestURI(), ex.getSlug()));
     }
 
     @ExceptionHandler(ConflictException.class)

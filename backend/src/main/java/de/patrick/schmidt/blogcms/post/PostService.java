@@ -1,5 +1,7 @@
 package de.patrick.schmidt.blogcms.post;
 
+import de.patrick.schmidt.blogcms.common.FieldViolations;
+import de.patrick.schmidt.blogcms.media.ImageReferences;
 import de.patrick.schmidt.blogcms.category.Category;
 import de.patrick.schmidt.blogcms.category.CategoryRepository;
 import de.patrick.schmidt.blogcms.category.CategoryTranslation;
@@ -16,6 +18,10 @@ import de.patrick.schmidt.blogcms.media.MediaRepository;
 import de.patrick.schmidt.blogcms.post.dto.*;
 import de.patrick.schmidt.blogcms.post.event.PostArchivedEvent;
 import de.patrick.schmidt.blogcms.post.event.PostPublishedEvent;
+import de.patrick.schmidt.blogcms.redirect.SlugMovedException;
+import de.patrick.schmidt.blogcms.redirect.SlugRedirectService;
+import de.patrick.schmidt.blogcms.redirect.SlugRedirectType;
+import de.patrick.schmidt.blogcms.redirect.dto.SlugRedirectResponse;
 import de.patrick.schmidt.blogcms.tag.Tag;
 import de.patrick.schmidt.blogcms.tag.TagRepository;
 import de.patrick.schmidt.blogcms.tag.TagTranslation;
@@ -50,8 +56,10 @@ public class PostService {
     private final TagRepository tagRepository;
     private final TagTranslationRepository tagTranslationRepository;
     private final MediaRepository mediaRepository;
+    private final ImageReferences imageReferences;
     private final LocaleService localeService;
     private final ApplicationEventPublisher eventPublisher;
+    private final SlugRedirectService slugRedirects;
 
     // ── Public API ──────────────────────────────────────────────────────────
 
@@ -62,6 +70,8 @@ public class PostService {
 
         if (categorySlug != null) {
             Optional<UUID> found = categoryTranslationRepository.findByLocaleAndSlug(locale, categorySlug)
+                    .or(() -> slugRedirects.resolve(SlugRedirectType.CATEGORY, locale, categorySlug)
+                            .flatMap(current -> categoryTranslationRepository.findByLocaleAndSlug(locale, current)))
                     .map(t -> t.getCategory().getId());
             if (found.isEmpty()) {
                 return PageResponse.from(Page.empty(pageable), summaryMapper());
@@ -86,7 +96,9 @@ public class PostService {
     @Transactional(readOnly = true)
     public PostDetailResponse findPublishedBySlug(String slug, String locale) {
         Post post = postRepository.findBySlugAndLocaleAndStatus(slug, locale, PostStatus.PUBLISHED)
-                .orElseThrow(() -> ResourceNotFoundException.of("error.post.notFound", slug));
+                .orElseThrow(() -> slugRedirects.resolve(SlugRedirectType.POST, locale, slug)
+                        .<RuntimeException>map(SlugMovedException::new)
+                        .orElseGet(() -> ResourceNotFoundException.of("error.post.notFound", slug)));
         return toPublicDetail(post);
     }
 
@@ -111,6 +123,11 @@ public class PostService {
         UUID id = UUID.randomUUID();
         String baseSlug = SlugUtils.toSlugOrFallback(request.title(), "post", id, SLUG_MAX_LENGTH);
         String slug = resolveUniqueSlug(baseSlug, locale, null);
+        slugRedirects.slugTaken(SlugRedirectType.POST, locale, slug);
+
+        FieldViolations violations = new FieldViolations();
+        Media ogImage = imageReferences.resolve(request.ogImageMediaId(), "ogImageMediaId", violations);
+        violations.throwIfAny();
 
         Post post = Post.builder()
                 .locale(locale)
@@ -124,6 +141,10 @@ public class PostService {
                 .category(resolveCategory(request.categoryId()))
                 .tags(resolveTags(request.tagIds()))
                 .coverMedia(resolveCoverMedia(request.coverMediaId()))
+                .seoTitle(blankToNull(request.seoTitle()))
+                .seoDescription(blankToNull(request.seoDescription()))
+                .ogImageMedia(ogImage)
+                .noindex(Boolean.TRUE.equals(request.noindex()))
                 .build();
         post.setId(id);
 
@@ -135,6 +156,10 @@ public class PostService {
         Post post = getOrThrow(id);
         checkOwnershipForAuthor(post, actor);
 
+        FieldViolations violations = new FieldViolations();
+        Media ogImage = imageReferences.resolve(request.ogImageMediaId(), "ogImageMediaId", violations);
+        violations.throwIfAny();
+
         post.setTitle(request.title());
         // Slug bleibt bei Titeländerung stabil; nur explizit überschreibbar (ADR-011 Kapitel 6)
         if (request.slug() != null && !request.slug().isBlank()) {
@@ -143,7 +168,14 @@ public class PostService {
                 throw BusinessException.of("error.slug.invalid", request.slug());
             }
             if (!explicit.equals(post.getSlug())) {
+                String oldSlug = post.getSlug();
                 post.setSlug(resolveUniqueSlug(explicit, post.getLocale(), post.getId()));
+                // Alte URL veröffentlichter Posts bleibt per 301 erreichbar (ADR-024 Kapitel 8)
+                if (post.getStatus() == PostStatus.PUBLISHED) {
+                    slugRedirects.slugChanged(SlugRedirectType.POST, post.getLocale(), post.getId(), oldSlug, post.getSlug());
+                } else {
+                    slugRedirects.slugTaken(SlugRedirectType.POST, post.getLocale(), post.getSlug());
+                }
             }
         }
         post.setExcerpt(request.excerpt());
@@ -151,6 +183,10 @@ public class PostService {
         post.setCategory(resolveCategory(request.categoryId()));
         post.setTags(resolveTags(request.tagIds()));
         post.setCoverMedia(resolveCoverMedia(request.coverMediaId()));
+        post.setSeoTitle(blankToNull(request.seoTitle()));
+        post.setSeoDescription(blankToNull(request.seoDescription()));
+        post.setOgImageMedia(ogImage);
+        post.setNoindex(Boolean.TRUE.equals(request.noindex()));
 
         return toDetail(postRepository.save(post));
     }
@@ -188,16 +224,32 @@ public class PostService {
         switch (post.getStatus()) {
             case DRAFT -> {
                 checkOwnershipForAuthor(post, actor);
+                slugRedirects.deleteAll(SlugRedirectType.POST, post.getId());
                 postRepository.delete(post);
             }
             case ARCHIVED -> {
                 if (actor.getRole() == Role.AUTHOR) {
                     throw ForbiddenException.of("error.post.deleteNotAllowed");
                 }
+                slugRedirects.deleteAll(SlugRedirectType.POST, post.getId());
                 postRepository.delete(post);
             }
             case REVIEW, PUBLISHED -> changeStatus(id, PostStatus.ARCHIVED, actor);
         }
+    }
+
+    // ── Slug-Redirects (ADR-024 Kapitel 8) ──────────────────────────────────
+
+    @Transactional(readOnly = true)
+    public List<SlugRedirectResponse> findRedirects(UUID id) {
+        getOrThrow(id);
+        return slugRedirects.list(SlugRedirectType.POST, id);
+    }
+
+    @Transactional
+    public void deleteRedirect(UUID id, UUID redirectId, User actor) {
+        checkOwnershipForAuthor(getOrThrow(id), actor);
+        slugRedirects.delete(SlugRedirectType.POST, id, redirectId);
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
@@ -305,6 +357,10 @@ public class PostService {
         if (coverMediaId == null) return null;
         return mediaRepository.findById(coverMediaId)
                 .orElseThrow(() -> ResourceNotFoundException.of("error.media.notFound", coverMediaId));
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     public Post getOrThrow(UUID id) {

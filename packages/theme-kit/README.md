@@ -12,6 +12,7 @@ ausgelegt.
 | Sprachen    | `useLocale`, `isSupportedLocale`, `detectLocale`, `localeMap`, `formatDate`         |
 | Medien      | `<Img>` mit `srcset` aus den Varianten (ADR-021), `mediaUrl`                        |
 | Markdown    | `<Markdown>` mit Router-Links und Medien-URLs (ADR-019)                             |
+| SEO         | `useSeoHead(path)`, `applySeoHead` – Titel, Canonical, hreflang, Open Graph (ADR-024) |
 | Packaging   | CLI `blog-cms-theme package` – Theme-ZIP nach ADR-023 Kapitel 4                     |
 
 ## Verwendung
@@ -35,6 +36,19 @@ function Header() {
 ```
 
 Die Hooks erwarten einen `QueryClientProvider` und einen React Router mit `/:locale/…`.
+
+### Metadaten im `<head>`
+
+Einmal im Layout aufrufen; Titel und Beschreibung setzt das Theme dann nicht mehr selbst:
+
+```tsx
+const { pathname, search } = useLocation()
+const seo = useSeoHead(pathname + search)   // seo?.status === 404 → eigene Fehlerseite möglich
+```
+
+Beim ersten Aufruf nutzt der Hook den vom CMS eingebetteten `SeoHead` und braucht keinen
+Request. Danach fragt er bei jeder Navigation `GET /api/public/v1/seo?path=…` ab. Verwaltete
+Tags tragen `data-seo`; eigene Tags ohne dieses Attribut bleiben unberührt.
 
 ### Eigenes Hosting (headless)
 

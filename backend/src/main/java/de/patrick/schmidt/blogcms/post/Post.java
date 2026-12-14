@@ -59,6 +59,22 @@ public class Post extends BaseEntity {
     @JoinColumn(name = "cover_media_id")
     private Media coverMedia;
 
+    /** SEO-Felder (ADR-024 Kapitel 4); leer = Fallback auf Titel bzw. Auszug. */
+    @Column(length = 255)
+    private String seoTitle;
+
+    @Column(length = 500)
+    private String seoDescription;
+
+    /** Vorschaubild für Link-Vorschauen; leer = Titelbild, sonst Site-Default. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "og_image_media_id")
+    private Media ogImageMedia;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean noindex = false;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
         name = "post_tags",

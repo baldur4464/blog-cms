@@ -51,7 +51,6 @@ export function BlogRoute({ home = false }: { home?: boolean }) {
   usePageChrome({
     mode: 'side',
     alternates: site ? localeMap(site, (l) => (home ? `/${l}/` : `/${l}/blog`)) : {},
-    title: home ? null : t('blog'),
   })
   return (
     <div className="container narrow">
@@ -75,7 +74,6 @@ export function CategoryRoute() {
   usePageChrome({
     mode: 'side',
     alternates: site ? localeMap(site, (l) => `/${l}/blog`) : {},
-    title: isPending ? undefined : category?.name ?? t('notFoundTitle'),
   })
 
   if (isPending) return <Loading />
@@ -138,8 +136,6 @@ export function PostRoute() {
   usePageChrome({
     mode: post ? 'side' : undefined,
     alternates: Object.fromEntries((post?.availableTranslations ?? []).map((tr) => [tr.locale, `/${tr.locale}/blog/${tr.slug}`])),
-    title: post?.title,
-    description: post?.excerpt,
   })
 
   if (isPending) return <Loading />

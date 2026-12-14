@@ -1,5 +1,7 @@
 package de.patrick.schmidt.blogcms.theme;
 
+import de.patrick.schmidt.blogcms.seo.RouteTemplates;
+import de.patrick.schmidt.blogcms.seo.RouteType;
 import de.patrick.schmidt.blogcms.common.FieldViolations;
 import de.patrick.schmidt.blogcms.page.section.SectionType;
 import de.patrick.schmidt.blogcms.system.CmsVersion;
@@ -173,6 +175,10 @@ public class ThemeManifestValidator {
                 v.add(path, MANIFEST_INVALID, "error.theme.manifest.route");
             } else if (needsSlug(e.getKey()) && !value.contains("{slug}")) {
                 v.add(path, MANIFEST_INVALID, "error.theme.manifest.routeSlug");
+            } else {
+                RouteType.ofKey(e.getKey())
+                        .flatMap(type -> RouteTemplates.problem(type, value))
+                        .ifPresent(problem -> v.add(path, MANIFEST_INVALID, "error.theme.manifest.routePattern", problem));
             }
         }
     }

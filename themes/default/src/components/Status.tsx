@@ -15,7 +15,7 @@ export function Loading() {
 
 export function ErrorView() {
   const t = useT()
-  usePageChrome({ mode: 'side', title: null })
+  usePageChrome({ mode: 'side' })
   return (
     <div className="container status">
       <p>{t('error')}</p>
@@ -26,7 +26,7 @@ export function ErrorView() {
 export function NotFound() {
   const t = useT()
   const locale = useLocale()
-  usePageChrome({ mode: 'side', title: t('notFoundTitle') })
+  usePageChrome({ mode: 'side' })
   return (
     <div className="container narrow status status--page">
       <p className="eyebrow">404</p>
