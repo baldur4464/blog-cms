@@ -4,9 +4,14 @@ import type { LinkTarget } from './pages';
 // ADR-020 Kapitel 6–8: Menüs je Position.
 
 export interface MenuConfig {
+  /** Angebotene Positionen – im Modus „themed" aus dem aktiven Theme (ADR-023). */
   locations: string[];
   maxDepth: number;
   maxItems: number;
+  /** Beschriftung je Position und Sprache aus dem Theme-Manifest. */
+  labels?: Record<string, Record<string, string>>;
+  /** Gepflegte Menüs, die das aktive Theme nicht verwendet. */
+  unusedLocations?: string[];
 }
 
 export interface MenuItem {

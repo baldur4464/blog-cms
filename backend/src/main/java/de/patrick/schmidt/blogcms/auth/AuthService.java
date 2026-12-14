@@ -93,6 +93,7 @@ public class AuthService {
                 .secure(securityProperties.getCookie().isSecure())
                 .sameSite(securityProperties.getCookie().getSameSite())
                 .path(COOKIE_PATH)
+                .domain(cookieDomain())
                 .maxAge(ttl)
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
@@ -104,6 +105,7 @@ public class AuthService {
                 .secure(securityProperties.getCookie().isSecure())
                 .sameSite(securityProperties.getCookie().getSameSite())
                 .path(COOKIE_PATH)
+                .domain(cookieDomain())
                 .maxAge(0)
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
@@ -126,5 +128,11 @@ public class AuthService {
         byte[] bytes = new byte[32];
         new java.security.SecureRandom().nextBytes(bytes);
         return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
+    /** {@code null} = host-only (Default, ADR-023 Kapitel 10). */
+    private String cookieDomain() {
+        String domain = securityProperties.getCookie().getDomain();
+        return domain == null || domain.isBlank() ? null : domain;
     }
 }

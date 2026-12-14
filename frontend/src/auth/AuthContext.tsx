@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import axios from 'axios';
 import { authApi } from '../api/auth';
-import { setAccessToken } from '../api/client';
+import { setAccessToken, API_ORIGIN } from '../api/client';
 import i18n from '../i18n';
 
 interface AuthUser {
@@ -45,7 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Try to restore session via refresh token cookie on page load
     axios
-      .post<{ accessToken: string }>('/api/auth/refresh', {}, { withCredentials: true })
+      .post<{ accessToken: string }>(`${API_ORIGIN}/api/auth/refresh`, {}, { withCredentials: true })
       .then((res) => {
         setAccessToken(res.data.accessToken);
         setUser(decodeToken(res.data.accessToken));
@@ -79,7 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const refreshSession = async () => {
-    const res = await axios.post<{ accessToken: string }>('/api/auth/refresh', {}, { withCredentials: true });
+    const res = await axios.post<{ accessToken: string }>(`${API_ORIGIN}/api/auth/refresh`, {}, { withCredentials: true });
     setAccessToken(res.data.accessToken);
     setUser(decodeToken(res.data.accessToken));
   };

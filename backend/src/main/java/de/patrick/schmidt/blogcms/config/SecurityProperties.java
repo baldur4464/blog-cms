@@ -10,6 +10,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter
@@ -21,6 +23,7 @@ public class SecurityProperties {
     @Valid
     private Jwt jwt = new Jwt();
     private Cookie cookie = new Cookie();
+    private Cors cors = new Cors();
 
     @Getter
     @Setter
@@ -37,5 +40,20 @@ public class SecurityProperties {
     public static class Cookie {
         private boolean secure = true;
         private String sameSite = "Strict";
+        /**
+         * Domain des Refresh-Cookies. Leer (Default) = nur der Host, der das Cookie gesetzt hat –
+         * empfohlen, damit Themes auf einer anderen Domain es nie erhalten (ADR-023 Kapitel 10).
+         */
+        private String domain;
+    }
+
+    /**
+     * Origins, die die API mit Credentials aufrufen dürfen (ADR-023 Kapitel 9). Nur nötig, wenn
+     * der Admin die API über eine andere Origin anspricht ({@code VITE_API_URL}); leer = kein CORS.
+     */
+    @Getter
+    @Setter
+    public static class Cors {
+        private List<String> allowedOrigins = new ArrayList<>();
     }
 }

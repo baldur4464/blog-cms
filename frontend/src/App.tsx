@@ -14,6 +14,8 @@ import UsersPage from './users/UsersPage';
 import PageListPage from './pages/PageListPage';
 import PageFormPage from './pages/PageFormPage';
 import MenusPage from './menus/MenusPage';
+import SettingsPage from './settings/SettingsPage';
+import ThemesPage from './themes/ThemesPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -26,7 +28,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <ToastProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route element={<AppLayout />}>
@@ -42,6 +44,8 @@ export default function App() {
               <Route path="/tags" element={<TagsPage />} />
               <Route path="/media" element={<MediaPage />} />
               <Route path="/users" element={<UsersPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/themes" element={<ThemesPage />} />
               <Route path="/change-password" element={<ChangePasswordPage />} />
             </Route>
           </Routes>

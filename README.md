@@ -107,7 +107,27 @@ npm install
 npm run dev
 ```
 
-The frontend is available at `http://localhost:5173`.
+The admin is available at `http://localhost:5173/admin/`. In production it is served under `/admin`, while `/` shows the website (active theme, ADR-023). Set `VITE_SITE_URL` to change where "View website" points (dev default: `http://localhost:8080/`).
+
+### Default theme (website)
+
+The public website is a theme (ADR-023): a single-page app built only on the Public API – pages from sections, menus, blog and language switching. Themes and the shared [`@blog-cms/theme-kit`](packages/theme-kit/README.md) live in an npm workspace at the repository root. See [`themes/default/README.md`](themes/default/README.md).
+
+```bash
+cd blog-cms
+npm install
+npm run dev:theme       # http://localhost:5174 – proxies /api and /media to :8080
+npm run package:theme   # themes/default/release/default-<version>.zip
+```
+
+### Deployment
+
+```bash
+cp .env.example .env
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+The backend image already contains the default theme. For site modes (`SITE_MODE`), running the admin on its own domain (recommended) and cross-origin setups, see [`docs/deployment.md`](docs/deployment.md).
 
 ---
 
@@ -125,8 +145,12 @@ blog-cms/
 │       ├── media/
 │       ├── common/
 │       └── config/
-├── frontend/
+├── frontend/             # Admin UI
 │   └── src/
+├── packages/
+│   └── theme-kit/        # @blog-cms/theme-kit – SDK for themes and headless frontends
+├── themes/
+│   └── default/          # Default theme (website, Public API only)
 ├── docs/
 │   └── adr/              # Architecture Decision Records
 └── CONTRIBUTING.md
@@ -181,7 +205,7 @@ All significant design decisions are documented as Architecture Decision Records
 | [ADR-019](docs/adr/ADR-019.md) | Rich-text editor with Markdown storage |
 | [ADR-020](docs/adr/ADR-020.md) | Pages (one-pagers), home page & menus |
 | [ADR-021](docs/adr/ADR-021.md) | Media library: metadata, image sizes & picker |
-| [ADR-022](docs/adr/ADR-022.md) | Site settings: title, tagline, logo & locales *(proposed)* |
+| [ADR-022](docs/adr/ADR-022.md) | Site settings: title, tagline, logo & locales |
 | [ADR-023](docs/adr/ADR-023.md) | Theme system: site modes, theme packages & hosting *(proposed)* |
 | [ADR-024](docs/adr/ADR-024.md) | SEO: metadata, head injection, sitemap, feeds & redirects *(proposed)* |
 

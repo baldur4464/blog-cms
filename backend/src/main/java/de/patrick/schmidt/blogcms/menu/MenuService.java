@@ -12,6 +12,7 @@ import de.patrick.schmidt.blogcms.link.ResolvedLink;
 import de.patrick.schmidt.blogcms.menu.dto.*;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,13 +31,14 @@ public class MenuService {
     private final MenuProperties menuProperties;
     private final LocaleService localeService;
     private final EntityManager entityManager;
+    private final ObjectProvider<MenuLocationSource> locationSources;
 
     // ── Public API ──────────────────────────────────────────────────────────
 
     /** Nur Einträge, deren Ziel in der Locale erreichbar ist (ADR-020 Kapitel 6 „Sichtbarkeit"). */
     @Transactional(readOnly = true)
     public PublicMenuResponse findPublic(String location, String locale) {
-        requireLocation(location);
+        requireOffered(location);
         Map<UUID, List<MenuItem>> byParent = childrenByParent(menuItemRepository.findByLocationOrderByPositionAsc(location));
         LinkResolver.Context links = linkResolver.forLocale(locale);
         String def = localeService.getDefaultLocale().toLanguageTag();
@@ -68,13 +70,23 @@ public class MenuService {
 
     // ── Admin API ────────────────────────────────────────────────────────────
 
+    @Transactional(readOnly = true)
     public MenuConfigResponse config() {
-        return new MenuConfigResponse(menuProperties.getLocations(), menuProperties.getMaxDepth(), menuProperties.getMaxItems());
+        List<MenuLocationSource.Location> offered = offeredLocations();
+        List<String> keys = offered.stream().map(MenuLocationSource.Location::key).toList();
+        Map<String, Map<String, String>> labels = new LinkedHashMap<>();
+        offered.forEach(l -> labels.put(l.key(), l.label()));
+        // ADR-023 Kapitel 8: gepflegte Menüs, die das aktive Theme nicht anbietet, bleiben erhalten
+        List<String> unused = menuItemRepository.findDistinctLocations().stream()
+                .filter(l -> !keys.contains(l))
+                .sorted()
+                .toList();
+        return new MenuConfigResponse(keys, menuProperties.getMaxDepth(), menuProperties.getMaxItems(), labels, unused);
     }
 
     @Transactional(readOnly = true)
     public MenuDto findForAdmin(String location) {
-        requireLocation(location);
+        requireEditable(location);
         Map<UUID, List<MenuItem>> byParent = childrenByParent(menuItemRepository.findByLocationOrderByPositionAsc(location));
         return new MenuDto(location, adminLevel(byParent, null));
     }
@@ -82,7 +94,7 @@ public class MenuService {
     /** Ersetzt den kompletten Baum einer Position transaktional (ADR-020 Kapitel 8). */
     @Transactional
     public MenuDto replace(String location, List<MenuItemDto> items) {
-        requireLocation(location);
+        requireEditable(location);
 
         FieldViolations violations = new FieldViolations();
         ContentReferences refs = new ContentReferences();
@@ -151,8 +163,34 @@ public class MenuService {
                 .findFirst();
     }
 
-    private void requireLocation(String location) {
-        if (!menuProperties.getLocations().contains(location)) {
+    /**
+     * Angebotene Positionen: aus dem aktiven Theme (Modus {@code themed}, ADR-023), sonst
+     * {@code app.menus.locations} (ADR-020 Kapitel 6).
+     */
+    private List<MenuLocationSource.Location> offeredLocations() {
+        return locationSources.orderedStream()
+                .map(MenuLocationSource::locations)
+                .flatMap(Optional::stream)
+                .findFirst()
+                .orElseGet(() -> menuProperties.getLocations().stream()
+                        .map(l -> new MenuLocationSource.Location(l, Map.of()))
+                        .toList());
+    }
+
+    private boolean isOffered(String location) {
+        return offeredLocations().stream().anyMatch(l -> l.key().equals(location));
+    }
+
+    /** Public API: nur Positionen, die das aktive Theme kennt. */
+    private void requireOffered(String location) {
+        if (!isOffered(location)) {
+            throw ResourceNotFoundException.of("error.menu.locationUnknown", location);
+        }
+    }
+
+    /** Admin: zusätzlich gepflegte, aktuell nicht verwendete Positionen (zum Ansehen und Aufräumen). */
+    private void requireEditable(String location) {
+        if (!isOffered(location) && !menuItemRepository.existsByLocation(location)) {
             throw ResourceNotFoundException.of("error.menu.locationUnknown", location);
         }
     }

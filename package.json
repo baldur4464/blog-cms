@@ -1,0 +1,16 @@
+{
+  "name": "blog-cms-workspace",
+  "private": true,
+  "description": "npm workspaces for the theme kit and themes (ADR-023). The admin (frontend/) and backend are built separately.",
+  "workspaces": [
+    "packages/*",
+    "themes/*"
+  ],
+  "scripts": {
+    "dev:theme": "npm run dev -w @blog-cms/theme-default",
+    "package:theme": "npm run package -w @blog-cms/theme-default",
+    "lint:themes": "npm run lint --workspaces --if-present",
+    "typecheck:kit": "npm run typecheck -w @blog-cms/theme-kit",
+    "bundle:theme": "npm run package -w @blog-cms/theme-default -- --out ../../backend/src/main/resources/bundled-themes"
+  }
+}

@@ -24,8 +24,9 @@ spring:
 
   servlet:
     multipart:
-      max-file-size: 10MB
-      max-request-size: 12MB
+      # Obergrenze aller Uploads; Medien begrenzt app.storage.max-file-size, Themes app.themes.max-upload-size
+      max-file-size: 20MB
+      max-request-size: 21MB
 
   messages:
     basename: messages
@@ -44,6 +45,11 @@ app:
     cookie:
       secure: true
       same-site: Strict
+      # leer = nur der Host des Admins erhält das Refresh-Cookie (empfohlen, ADR-023 Kapitel 10)
+      domain: ${COOKIE_DOMAIN:}
+    # Nur für einen Admin, der die API über eine andere Origin aufruft (VITE_API_URL)
+    cors:
+      allowed-origins: ${CORS_ALLOWED_ORIGINS:}
 
   storage:
     backend: ${STORAGE_BACKEND:local}
@@ -77,8 +83,24 @@ app:
 
   pages:
     max-sections: 50
-    reserved-slugs: [blog, category, tag, admin, api, login, home, search, feed, sitemap]
+    reserved-slugs: [blog, category, tag, admin, api, media, themes, login, home, search, feed, sitemap]
 
+  # ADR-023: themed = das CMS hostet die Website (aktives Theme unter /), headless = nur API & Admin
+  site:
+    mode: ${SITE_MODE:themed}
+
+  themes:
+    max-upload-size: 20MB
+    max-unpacked-size: 100MB
+    max-files: 2000
+    bundled-location: classpath*:bundled-themes/*.zip
+    fallback-theme: default
+    # Zusätzliche CSP-Quellen für Themes (ADR-023 Kapitel 10); das Default-Theme nutzt Google Fonts
+    csp:
+      style-src: [https://fonts.googleapis.com]
+      font-src: [https://fonts.gstatic.com]
+
+  # Menüpositionen im Modus headless; im Modus themed kommen sie aus dem aktiven Theme (ADR-023)
   menus:
     locations:
       - header

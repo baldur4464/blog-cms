@@ -35,6 +35,14 @@ public class MediaUsageService {
         usages.addAll(query(
                 "SELECT id, title, locale FROM posts WHERE content LIKE :value ESCAPE '\\' ORDER BY title",
                 "%" + MediaSearch.escapeLike(baseUrl(media.getUrl())) + "%", Type.POST, Kind.CONTENT));
+        // Site-Logo (ADR-022 Kapitel 3)
+        Integer logo = jdbc.sql("SELECT count(*) FROM site_setting WHERE key = 'site.logo_media_id' AND value = :value")
+                .param("value", media.getId().toString())
+                .query(Integer.class)
+                .single();
+        if (logo > 0) {
+            usages.add(new MediaUsageResponse(Type.SITE, null, null, null, Kind.LOGO));
+        }
         return usages;
     }
 

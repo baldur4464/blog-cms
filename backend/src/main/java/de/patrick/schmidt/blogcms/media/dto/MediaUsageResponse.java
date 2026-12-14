@@ -10,7 +10,8 @@ public record MediaUsageResponse(
         String locale,
         Kind kind
 ) {
-    public enum Type { POST, PAGE }
+    /** {@code SITE}: installationsweite Einstellung (ADR-022), {@code id} ist dann {@code null}. */
+    public enum Type { POST, PAGE, SITE }
 
-    public enum Kind { COVER, CONTENT, SECTION }
+    public enum Kind { COVER, CONTENT, SECTION, LOGO }
 }

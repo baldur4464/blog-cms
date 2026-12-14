@@ -14,6 +14,12 @@ public interface MenuItemRepository extends JpaRepository<MenuItem, UUID> {
     @EntityGraph(attributePaths = "translations")
     List<MenuItem> findByLocationOrderByPositionAsc(String location);
 
+    boolean existsByLocation(String location);
+
+    /** Positionen mit mindestens einem Eintrag. */
+    @Query("SELECT DISTINCT m.location FROM MenuItem m")
+    List<String> findDistinctLocations();
+
     /** Ein SQL-Statement; Unterpunkte und Labels entfernt die DB per ON DELETE CASCADE (V19). */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("DELETE FROM MenuItem m WHERE m.location = :location")

@@ -1,12 +1,32 @@
+# Build-Kontext: Repository-Wurzel (docker build -f backend/Dockerfile .)
+
+# ── 1. Mitgeliefertes Default-Theme bauen (ADR-023 Kapitel 6) ──────────────
+FROM node:22-alpine AS theme
+WORKDIR /src
+
+COPY package.json package-lock.json ./
+COPY packages/theme-kit/package.json packages/theme-kit/
+COPY themes/default/package.json themes/default/
+RUN npm ci --no-audit --no-fund
+
+COPY packages ./packages
+COPY themes ./themes
+RUN npm run package -w @blog-cms/theme-default -- --out /out
+
+# ── 2. Backend bauen, Theme-ZIP als Ressource ─────────────────────────────
 FROM eclipse-temurin:21-jdk-alpine AS builder
 WORKDIR /build
 
-COPY pom.xml .
-COPY src ./src
+RUN apk add --no-cache maven
 
-RUN apk add --no-cache maven && \
-    mvn -q -B package -DskipTests
+COPY backend/pom.xml .
+RUN mvn -q -B dependency:go-offline
 
+COPY backend/src ./src
+COPY --from=theme /out/*.zip src/main/resources/bundled-themes/
+RUN mvn -q -B package -DskipTests
+
+# ── 3. Laufzeit ────────────────────────────────────────────────────────────
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
@@ -14,6 +34,7 @@ RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
 COPY --from=builder /build/target/*.jar app.jar
 
+# storage/ enthält Medien und installierte Themes (Volume)
 RUN mkdir -p /app/storage && chown -R appuser:appgroup /app
 
 USER appuser

@@ -37,6 +37,9 @@ application-secret.properties
 node_modules/
 dist/
 dist-ssr/
+release/
+# Mitgelieferte Themes (npm run bundle:theme, ADR-023 Kapitel 6)
+backend/src/main/resources/bundled-themes/
 *.local
 yarn.lock
 

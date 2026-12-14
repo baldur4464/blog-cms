@@ -52,11 +52,12 @@ export interface UpdateMediaRequest {
 }
 
 export interface MediaUsage {
-  type: 'POST' | 'PAGE';
-  id: string;
-  title: string;
-  locale: string;
-  kind: 'COVER' | 'CONTENT' | 'SECTION';
+  /** SITE: installationsweite Einstellung (ADR-022), dann ohne id/title/locale. */
+  type: 'POST' | 'PAGE' | 'SITE';
+  id: string | null;
+  title: string | null;
+  locale: string | null;
+  kind: 'COVER' | 'CONTENT' | 'SECTION' | 'LOGO';
 }
 
 export const isImage = (m: MediaResponse) => m.mimeType.startsWith('image/');
