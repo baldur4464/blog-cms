@@ -1,28 +1,10 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import axios from 'axios';
 import { authApi } from '../api/auth';
 import { setAccessToken, API_ORIGIN } from '../api/client';
 import i18n from '../i18n';
+import { AuthContext, type AuthUser } from './useAuth';
 
-interface AuthUser {
-  userId: string;
-  username: string;
-  role: string;
-  preferredLocale: string | null;
-  /** ADR-009 Patch: Passwortwechsel erzwungen (Claim "pwdChange"). */
-  passwordChangeRequired: boolean;
-}
-
-interface AuthContextValue {
-  user: AuthUser | null;
-  isLoading: boolean;
-  login: (username: string, password: string) => Promise<void>;
-  logout: () => Promise<void>;
-  /** Holt ein neues Access Token, z. B. nach einem Passwortwechsel. */
-  refreshSession: () => Promise<void>;
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null);
 
 function decodeToken(token: string): AuthUser {
   const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
@@ -98,10 +80,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth(): AuthContextValue {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
-  return ctx;
 }

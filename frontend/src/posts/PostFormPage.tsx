@@ -1,12 +1,12 @@
-import { type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { postsApi, type PostStatus, type UpdatePostRequest } from '../api/posts';
+import { postsApi, type PostDetail, type PostStatus, type UpdatePostRequest } from '../api/posts';
 import { categoriesApi } from '../api/categories';
 import { tagsApi } from '../api/tags';
-import { useAuth } from '../auth/AuthContext';
-import { useToast } from '../components/Toast';
+import { useAuth } from '../auth/useAuth';
+import { useToast } from '../components/useToast';
 import { SUPPORTED_LOCALES } from '../i18n';
 import MarkdownEditor from '../components/editor/MarkdownEditor';
 import MediaSelect from '../components/MediaSelect';
@@ -33,30 +33,42 @@ function allowedTransitions(current: PostStatus, role: string): PostStatus[] {
 
 export default function PostFormPage() {
   const { id } = useParams<{ id: string }>();
-  const isEdit = !!id;
+  const { t } = useTranslation();
+
+  const { data: post } = useQuery({
+    queryKey: ['post', id],
+    queryFn: () => postsApi.get(id!),
+    enabled: !!id,
+  });
+
+  if (id && !post) {
+    return <div className="p-8 text-gray-500 text-sm">{t('common.loading')}</div>;
+  }
+  // Formularwerte starten mit dem geladenen Post; ein anderer Post ergibt einen neuen Editor
+  return <PostEditor key={id ?? 'new'} post={post} />;
+}
+
+/** @param post bestehender Post (Bearbeiten); aktualisiert sich nach Speichern/Statuswechsel */
+function PostEditor({ post }: { post?: PostDetail }) {
+  const id = post?.id;
+  const isEdit = !!post;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const { showToast } = useToast();
   const { t, i18n } = useTranslation();
 
-  const [title, setTitle] = useState('');
-  const [slug, setSlug] = useState('');
-  const [excerpt, setExcerpt] = useState('');
-  const [content, setContent] = useState('');
+  const [title, setTitle] = useState(post?.title ?? '');
+  const [slug, setSlug] = useState(post?.slug ?? '');
+  const [excerpt, setExcerpt] = useState(post?.excerpt ?? '');
+  const [content, setContent] = useState(post?.content ?? '');
   const [locale, setLocale] = useState(i18n.resolvedLanguage ?? 'de');
-  const [categoryId, setCategoryId] = useState('');
-  const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
-  const [coverMediaId, setCoverMediaId] = useState('');
-  const [seo, setSeo] = useState<SeoValue>(emptySeo());
+  const [categoryId, setCategoryId] = useState(post?.categoryId ?? '');
+  const [selectedTagIds, setSelectedTagIds] = useState<string[]>(post?.tagIds ?? []);
+  const [coverMediaId, setCoverMediaId] = useState(post?.coverMediaId ?? '');
+  const [seo, setSeo] = useState<SeoValue>(emptySeo(post));
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Map<string, string>>(new Map());
-
-  const { data: post } = useQuery({
-    queryKey: ['post', id],
-    queryFn: () => postsApi.get(id!),
-    enabled: isEdit,
-  });
 
   const { data: categories = [] } = useQuery({
     queryKey: ['categories-public'],
@@ -67,19 +79,6 @@ export default function PostFormPage() {
     queryKey: ['tags-public'],
     queryFn: tagsApi.listPublic,
   });
-
-  useEffect(() => {
-    if (post) {
-      setTitle(post.title);
-      setSlug(post.slug);
-      setExcerpt(post.excerpt ?? '');
-      setContent(post.content);
-      setCategoryId(post.categoryId ?? '');
-      setSelectedTagIds(post.tagIds ?? []);
-      setCoverMediaId(post.coverMediaId ?? '');
-      setSeo(emptySeo(post));
-    }
-  }, [post]);
 
   const createMutation = useMutation({
     mutationFn: postsApi.create,
@@ -98,9 +97,11 @@ export default function PostFormPage() {
   const updateMutation = useMutation({
     mutationFn: ({ postId, data }: { postId: string; data: UpdatePostRequest }) =>
       postsApi.update(postId, data),
-    onSuccess: () => {
+    onSuccess: (saved) => {
+      // Das Backend kann den Slug eindeutig machen (z. B. „-2“): Feld angleichen
+      setSlug(saved.slug);
+      queryClient.setQueryData(['post', id], saved);
       queryClient.invalidateQueries({ queryKey: ['posts'] });
-      queryClient.invalidateQueries({ queryKey: ['post', id] });
       queryClient.invalidateQueries({ queryKey: ['redirects', 'posts', id] });
       showToast(t('postForm.saved'));
     },

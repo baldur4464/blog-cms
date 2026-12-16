@@ -4,8 +4,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { themesApi, statusOf, type Theme, type ThemeCompatibility } from '../api/themes';
 import { errorMessageOf, fieldErrorsOf, type FieldError } from '../api/pages';
 import { SITE_URL, useSystemInfo } from '../api/system';
-import { useAuth } from '../auth/AuthContext';
-import { useToast } from '../components/Toast';
+import { useAuth } from '../auth/useAuth';
+import { useToast } from '../components/useToast';
 
 /** Darstellung → Themes (ADR-023 Kapitel 9). Nur ADMIN, nur im Modus „themed". */
 export default function ThemesPage() {

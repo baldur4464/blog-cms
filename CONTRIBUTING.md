@@ -50,21 +50,25 @@ Each module contains its own:
 
 ## Branching Strategy
 
-We use a simple Git workflow:
-
 | Branch | Purpose |
 |--------|---------|
-| `main` | Stable, production-ready code |
-| `feature/*` | New features |
-| `fix/*` | Bug fixes |
+| `develop` | Integration branch; target of all feature and fix PRs |
+| `main` | Releases only; updated by a PR from `develop` ([ADR-025](docs/adr/ADR-025.md)) |
+| `feature/*` | New features, branched from `develop` |
+| `fix/*` | Bug fixes, branched from `develop` |
+| `hotfix/*` | Urgent fixes for a release, branched from `main`, merged back into `develop` |
 
 **Examples:**
 
 ```
 feature/post-editor
-feature/auth-jwt
 fix/slug-generation
+hotfix/login-redirect
 ```
+
+PRs into `develop` and `main` need a green CI run (`.github/workflows/ci.yml`).
+Versions and changelog are generated from the commit messages, so keep to the
+commit convention below.
 
 ---
 
@@ -87,9 +91,9 @@ chore: update dependencies
 ### Backend
 
 **Requirements:**
-- Java 21+
-- Maven or Gradle
-- PostgreSQL
+- Java 21+ (Maven comes with the wrapper `./mvnw`)
+- PostgreSQL (e.g. `docker compose up -d db`)
+- Docker for the integration tests (Testcontainers starts its own PostgreSQL)
 
 **Run locally:**
 
@@ -100,7 +104,7 @@ chore: update dependencies
 ### Frontend
 
 **Requirements:**
-- Node.js 18+
+- Node.js 22
 
 **Run locally:**
 
@@ -114,7 +118,8 @@ npm run dev
 ## Testing Guidelines
 
 - Write unit tests for service layer logic
-- Use integration tests for API endpoints
+- Use integration tests for API endpoints; they run against PostgreSQL via
+  Testcontainers (`TestcontainersConfiguration`), never against your local database
 - Avoid testing framework internals
 - Prefer meaningful tests over high coverage
 
@@ -187,8 +192,10 @@ When opening an issue, please include:
 1. Create a feature branch
 2. Implement changes
 3. Add tests if applicable
-4. Ensure code compiles and passes tests
-5. Submit a pull request
+4. Ensure code compiles and passes tests locally:
+   `./mvnw verify` (backend), `npm run lint && npm run build` (admin),
+   `npm run lint:themes && npm run typecheck:kit` (themes)
+5. Submit a pull request against `develop`; CI must be green
 6. Describe **what** and **why**, not just how
 
 ---

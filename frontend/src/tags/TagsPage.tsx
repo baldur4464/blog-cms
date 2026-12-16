@@ -2,7 +2,7 @@ import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { tagsApi, type TagInput, type TagResponse } from '../api/tags';
-import { useToast } from '../components/Toast';
+import { useToast } from '../components/useToast';
 
 export default function TagsPage() {
   const queryClient = useQueryClient();

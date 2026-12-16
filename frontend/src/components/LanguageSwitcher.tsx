@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../auth/AuthContext';
+import { useAuth } from '../auth/useAuth';
 import { usersApi } from '../api/users';
 import { SUPPORTED_LOCALES } from '../i18n';
 

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { pagesApi, type PageStatus } from '../api/pages';
-import { useToast } from '../components/Toast';
+import { useToast } from '../components/useToast';
 import { SUPPORTED_LOCALES } from '../i18n';
 import { PAGE_STATUS_COLORS } from './sectionUtils';
 

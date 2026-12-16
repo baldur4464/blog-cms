@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { siteApi, type SiteSettings } from '../api/site';
 import { errorMessageOf, fieldErrorsOf } from '../api/pages';
-import { useAuth } from '../auth/AuthContext';
+import { useAuth } from '../auth/useAuth';
 import MediaSelect from '../components/MediaSelect';
-import { useToast } from '../components/Toast';
+import { useToast } from '../components/useToast';
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '../i18n';
 import SeoSettingsSection from './SeoSettingsForm';
 

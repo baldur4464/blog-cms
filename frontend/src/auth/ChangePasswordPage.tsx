@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import { usersApi } from '../api/users';
-import { useAuth } from './AuthContext';
-import { useToast } from '../components/Toast';
+import { useAuth } from './useAuth';
+import { useToast } from '../components/useToast';
 
 const MIN_LENGTH = 8;
 

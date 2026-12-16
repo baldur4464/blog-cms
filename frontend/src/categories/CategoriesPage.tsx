@@ -2,7 +2,7 @@ import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { categoriesApi, type CategoryInput, type CategoryResponse } from '../api/categories';
-import { useToast } from '../components/Toast';
+import { useToast } from '../components/useToast';
 import SlugRedirects from '../components/SlugRedirects';
 
 interface FormState {

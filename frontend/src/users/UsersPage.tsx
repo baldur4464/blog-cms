@@ -2,8 +2,8 @@ import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { usersApi, type UserResponse, type UserRole } from '../api/users';
-import { useAuth } from '../auth/AuthContext';
-import { useToast } from '../components/Toast';
+import { useAuth } from '../auth/useAuth';
+import { useToast } from '../components/useToast';
 
 interface CreateForm {
   username: string;

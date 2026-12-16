@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../auth/AuthContext';
+import { useAuth } from '../auth/useAuth';
 import { SITE_URL, useSystemInfo } from '../api/system';
 
 // editorOnly: Seiten & Menüs nur für EDITOR/ADMIN (ADR-020 Kapitel 9)
