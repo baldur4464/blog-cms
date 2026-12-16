@@ -11,7 +11,7 @@ import {
   type MediaUsage,
   type UpdateMediaRequest,
 } from '../api/media';
-import { useToast } from '../components/Toast';
+import { useToast } from '../components/useToast';
 
 type Field = keyof UpdateMediaRequest;
 

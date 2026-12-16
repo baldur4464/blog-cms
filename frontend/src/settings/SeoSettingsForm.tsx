@@ -5,7 +5,7 @@ import { errorMessageOf, fieldErrorsOf } from '../api/pages';
 import { seoApi, type SeoSettings } from '../api/seo';
 import { useSystemInfo } from '../api/system';
 import MediaSelect from '../components/MediaSelect';
-import { useToast } from '../components/Toast';
+import { useToast } from '../components/useToast';
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '../i18n';
 
 const inputClass =

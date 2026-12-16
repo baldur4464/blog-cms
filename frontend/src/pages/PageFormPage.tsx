@@ -12,7 +12,7 @@ import {
   type PageStatus,
   type SectionTypeSchema,
 } from '../api/pages';
-import { useToast } from '../components/Toast';
+import { useToast } from '../components/useToast';
 import SeoPanel from '../components/SeoPanel';
 import SlugRedirects from '../components/SlugRedirects';
 import { emptySeo, seoPayload, type SeoValue } from '../components/seoValue';

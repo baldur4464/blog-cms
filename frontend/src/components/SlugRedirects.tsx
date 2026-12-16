@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { redirectsApi, type RedirectKind } from '../api/redirects';
 import { routePath, useSystemInfo, type RouteKey } from '../api/system';
-import { useToast } from './Toast';
+import { useToast } from './useToast';
 
 interface Props {
   kind: RedirectKind;

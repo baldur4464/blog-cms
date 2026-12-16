@@ -4,7 +4,7 @@ import { EditorContent, useEditor } from '@tiptap/react';
 import type { EditorView } from '@tiptap/pm/view';
 import { TextSelection } from '@tiptap/pm/state';
 import { isImage, mediaApi, type MediaResponse } from '../../api/media';
-import { useToast } from '../Toast';
+import { useToast } from '../useToast';
 import { markdownExtensions } from './extensions';
 import EditorToolbar from './EditorToolbar';
 import MediaLibraryDialog from '../../media/MediaLibraryDialog';

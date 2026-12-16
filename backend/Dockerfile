@@ -6,6 +6,8 @@ WORKDIR /src
 
 COPY package.json package-lock.json ./
 COPY packages/theme-kit/package.json packages/theme-kit/
+# Ziel des Kommandos blog-cms-theme: muss bei npm ci existieren, sonst wird es nicht verlinkt
+COPY packages/theme-kit/bin packages/theme-kit/bin
 COPY themes/default/package.json themes/default/
 RUN npm ci --no-audit --no-fund
 

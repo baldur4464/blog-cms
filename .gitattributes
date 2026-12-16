@@ -1,0 +1,8 @@
+# Skripte, die unter Linux laufen (Docker, CI): immer LF, auch bei core.autocrlf=true
+*.sh text eol=lf
+*.mjs text eol=lf
+backend/mvnw text eol=lf
+docker/**/*.conf text eol=lf
+
+# Windows-Skripte
+*.cmd text eol=crlf

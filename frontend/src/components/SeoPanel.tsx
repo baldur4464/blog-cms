@@ -4,7 +4,7 @@ import { mediaApi, previewUrl } from '../api/media';
 import { seoApi } from '../api/seo';
 import { siteApi } from '../api/site';
 import { routePath, siteBase, useSystemInfo, type RouteKey } from '../api/system';
-import { useAuth } from '../auth/AuthContext';
+import { useAuth } from '../auth/useAuth';
 import { DEFAULT_LOCALE } from '../i18n';
 import MediaSelect from './MediaSelect';
 import type { SeoValue } from './seoValue';

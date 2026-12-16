@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { postsApi, type PostStatus } from '../api/posts';
-import { useToast } from '../components/Toast';
-import { useAuth } from '../auth/AuthContext';
+import { useToast } from '../components/useToast';
+import { useAuth } from '../auth/useAuth';
 import { SUPPORTED_LOCALES } from '../i18n';
 
 const STATUS_COLORS: Record<PostStatus, string> = {

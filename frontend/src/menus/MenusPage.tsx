@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { menusApi, type MenuItem } from '../api/menus';
 import { errorMessageOf, fieldErrorsOf, type LinkType } from '../api/pages';
 import LinkTargetInput from '../components/LinkTargetInput';
-import { useToast } from '../components/Toast';
+import { useToast } from '../components/useToast';
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '../i18n';
 
 /** Erlaubte Ziele in Menüs (ADR-020: NONE ja, ANCHOR nein). */
