@@ -32,6 +32,8 @@
 		<thumbnailator.version>0.4.20</thumbnailator.version>
 		<twelvemonkeys.version>3.12.0</twelvemonkeys.version>
 		<commonmark.version>0.24.0</commonmark.version>
+		<!-- Version im JAR-Manifest (CmsVersion); edge-Builds überschreiben sie, z. B. -Dcms.version=0.1.0-edge.abc1234 (ADR-025) -->
+		<cms.version>${project.version}</cms.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -165,6 +167,17 @@
 
 	<build>
 		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<configuration>
+					<archive>
+						<manifestEntries>
+							<Implementation-Version>${cms.version}</Implementation-Version>
+						</manifestEntries>
+					</archive>
+				</configuration>
+			</plugin>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>

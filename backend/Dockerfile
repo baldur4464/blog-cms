@@ -1,7 +1,8 @@
 # Build-Kontext: Repository-Wurzel (docker build -f backend/Dockerfile .)
 
 # ── 1. Mitgeliefertes Default-Theme bauen (ADR-023 Kapitel 6) ──────────────
-FROM node:22-alpine AS theme
+# Build-Stufen laufen auf der Plattform des Build-Rechners (keine Emulation, ADR-025 Kapitel 6)
+FROM --platform=$BUILDPLATFORM node:22-alpine AS theme
 WORKDIR /src
 
 COPY package.json package-lock.json ./
@@ -16,7 +17,7 @@ COPY themes ./themes
 RUN npm run package -w @blog-cms/theme-default -- --out /out
 
 # ── 2. Backend bauen, Theme-ZIP als Ressource ─────────────────────────────
-FROM eclipse-temurin:21-jdk-alpine AS builder
+FROM --platform=$BUILDPLATFORM eclipse-temurin:21-jdk-alpine AS builder
 WORKDIR /build
 
 RUN apk add --no-cache maven
@@ -26,7 +27,9 @@ RUN mvn -q -B dependency:go-offline
 
 COPY backend/src ./src
 COPY --from=theme /out/*.zip src/main/resources/bundled-themes/
-RUN mvn -q -B package -DskipTests
+# Version für das Manifest; leer = Version aus der pom.xml
+ARG VERSION=""
+RUN mvn -q -B package -DskipTests ${VERSION:+-Dcms.version=$VERSION}
 
 # ── 3. Laufzeit ────────────────────────────────────────────────────────────
 FROM eclipse-temurin:21-jre-alpine
