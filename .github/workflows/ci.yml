@@ -94,3 +94,28 @@ jobs:
           push: false
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+  # ADR-025 Kapitel 7: grüner Stand von develop → Images mit Tag edge
+  edge-version:
+    name: Edge version
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    needs: [backend, admin, themes, docker]
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      # Version des letzten Releases + Build-Metadaten; zählt bei requires.cms wie das Release
+      - id: version
+        run: echo "version=$(jq -r '.["."]' .release-please-manifest.json)+edge.${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+  edge:
+    name: Edge images
+    needs: edge-version
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/images.yml
+    with:
+      version: ${{ needs.edge-version.outputs.version }}
+      release: false

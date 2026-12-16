@@ -1,0 +1,85 @@
+# ADR-025 Kapitel 6/7: Multi-Arch-Images in die GitHub Container Registry (ghcr.io).
+# Wird von release-please.yml (Release) und ci.yml (edge aus develop) aufgerufen.
+name: Images
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Version im Image, z. B. 0.1.0 oder 0.1.0+edge.abc1234
+        required: true
+        type: string
+      release:
+        description: true = Release-Tags (X.Y.Z, X.Y, X, latest), false = edge
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    name: Publish ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: blog-cms
+            dockerfile: backend/Dockerfile
+            title: blog-cms
+            description: blog-cms backend with the bundled default theme
+          - name: blog-cms-admin
+            dockerfile: frontend/Dockerfile
+            title: blog-cms admin
+            description: blog-cms admin (nginx)
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Short SHA
+        id: sha
+        run: echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/metadata-action@v5
+        id: meta
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}
+          flavor: latest=false
+          tags: |
+            type=semver,pattern={{version}},value=v${{ inputs.version }},enable=${{ inputs.release }}
+            type=semver,pattern={{major}}.{{minor}},value=v${{ inputs.version }},enable=${{ inputs.release }}
+            type=semver,pattern={{major}},value=v${{ inputs.version }},enable=${{ inputs.release && !startsWith(inputs.version, '0.') }}
+            type=raw,value=latest,enable=${{ inputs.release }}
+            type=raw,value=edge,enable=${{ !inputs.release }}
+            type=raw,value=edge-${{ steps.sha.outputs.short }},enable=${{ !inputs.release }}
+          labels: |
+            org.opencontainers.image.title=${{ matrix.title }}
+            org.opencontainers.image.description=${{ matrix.description }}
+            org.opencontainers.image.version=${{ inputs.version }}
+            org.opencontainers.image.licenses=Apache-2.0
+
+      # Laufzeit-Stufen für arm64 laufen emuliert; die Build-Stufen nativ (--platform=$BUILDPLATFORM)
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          build-args: VERSION=${{ inputs.version }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          annotations: ${{ steps.meta.outputs.annotations }}
+          provenance: mode=max
+          sbom: true
+          cache-from: type=gha,scope=publish-${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=publish-${{ matrix.name }}
