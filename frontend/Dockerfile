@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM node:22-alpine AS builder
+FROM --platform=$BUILDPLATFORM node:25-alpine AS builder
 WORKDIR /app
 
 ARG VITE_API_URL=""
@@ -10,7 +10,7 @@ RUN npm ci
 COPY frontend/ .
 RUN npm run build
 
-FROM nginx:1.27-alpine
+FROM nginx:1.29-alpine
 # Admin unter /admin (vite base), die Website liefert das Backend (ADR-023)
 COPY --from=builder /app/dist /usr/share/nginx/html/admin
 COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
