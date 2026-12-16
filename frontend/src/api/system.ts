@@ -1,14 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiClient } from './client';
+import { SITE_URL } from '../runtimeConfig';
+
+/** Adresse der Website (aktives Theme), aus der Laufzeit-Konfiguration. */
+export { SITE_URL };
 
 // ADR-023 Kapitel 8: Betriebsart der Installation.
-
-/**
- * Adresse der Website (aktives Theme). Im Betrieb liegt sie auf derselben Origin unter „/";
- * im Dev-Server läuft nur der Admin, die Website liefert das Backend aus.
- */
-export const SITE_URL: string =
-  import.meta.env.VITE_SITE_URL ?? (import.meta.env.DEV ? 'http://localhost:8080/' : '/');
 
 export interface SystemInfo {
   siteMode: 'themed' | 'headless';

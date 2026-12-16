@@ -1,15 +1,17 @@
 # Deployment
 
 This guide covers running blog-cms with Docker Compose (`docker-compose.prod.yml`).
-Background: ADR-023 (themes, site modes, admin under `/admin`).
+Background: ADR-023 (themes, site modes, admin under `/admin`), ADR-026 (installation).
 
 ## Images
 
-| Service    | Image contents                                                     | Build context |
-|------------|--------------------------------------------------------------------|---------------|
-| `backend`  | Spring Boot app **plus the bundled default theme** (`themes/default`) | repository root, `backend/Dockerfile` |
-| `frontend` | nginx with the admin SPA under `/admin` and the reverse proxy       | repository root, `frontend/Dockerfile` |
-| `db`       | PostgreSQL                                                         | –             |
+| Image                              | Contents                                                              | Build context |
+|------------------------------------|-----------------------------------------------------------------------|---------------|
+| `ghcr.io/baldur4464/blog-cms`       | Spring Boot app **plus the admin** (`frontend`) **and the bundled default theme** (`themes/default`) | repository root, `backend/Dockerfile` |
+| `ghcr.io/baldur4464/blog-cms-admin` | Optional: nginx with only the admin, to host it apart from the backend | repository root, `frontend/Dockerfile` |
+| `postgres:17-alpine`               | Database                                                              | –             |
+
+`docker-compose.prod.yml` runs two containers: `backend` (image `blog-cms`) and `db`.
 
 The backend image runs `npm run package` for the default theme and adds the ZIP as
 `bundled-themes/*.zip`. On startup the backend installs it, or updates it when the image
@@ -31,9 +33,9 @@ https://example.com/media/…    → media files
 https://example.com/themes/…   → theme assets
 ```
 
-nginx (`docker/nginx/default.conf`) serves the admin itself and proxies everything else to
-the backend. The backend sets the cache headers and the Content-Security-Policy for the
-website.
+The backend serves all of it on port 8080, the admin included. Compose publishes it on
+`PORT` (default 80). Put a reverse proxy with TLS in front of it. The backend sets the cache
+headers and the Content-Security-Policy for the website, and compresses text responses.
 
 ## Public URL
 
@@ -62,8 +64,8 @@ example.com        → website + Public API
 admin.example.com  → admin + Admin API
 ```
 
-1. Use [`docker/nginx/split-domains.conf.example`](../docker/nginx/split-domains.conf.example)
-   as the nginx config in the `frontend` image (copy or mount it instead of `default.conf`).
+1. Put a reverse proxy in front of the backend that routes both domains to it, for example
+   nginx with [`docker/nginx/split-domains.conf.example`](../docker/nginx/split-domains.conf.example).
    On the website domain it blocks `/admin`, `/api/admin/` and `/api/auth/`.
 2. Leave `COOKIE_DOMAIN` **empty**. The refresh cookie is then host-only and is only ever
    sent to `admin.example.com`.
@@ -71,13 +73,15 @@ admin.example.com  → admin + Admin API
 
 ### Admin calling the API on another origin (advanced)
 
-The admin can also run on a separate origin that does not proxy the API:
+The admin can also run on a separate origin that does not proxy the API, with the image
+`blog-cms-admin`. It reads its settings at startup and writes them to `/admin/config.js`:
 
-| Setting                 | Where                   | Example                        |
-|-------------------------|-------------------------|--------------------------------|
-| `VITE_API_URL`          | build arg of `frontend` | `https://api.example.com`      |
-| `CORS_ALLOWED_ORIGINS`  | backend                 | `https://admin.example.com`    |
-| `COOKIE_DOMAIN`         | backend (optional)      | only if the cookie has to be shared across subdomains |
+| Setting                 | Where                          | Example                        |
+|-------------------------|--------------------------------|--------------------------------|
+| `API_URL`               | `blog-cms-admin` (environment) | `https://api.example.com`      |
+| `SITE_URL`              | `blog-cms-admin` (environment) | `https://example.com/`         |
+| `CORS_ALLOWED_ORIGINS`  | backend                        | `https://admin.example.com`    |
+| `COOKIE_DOMAIN`         | backend (optional)             | only if the cookie has to be shared across subdomains |
 
 Media previews in the admin use relative `/media/…` URLs, so in this setup the admin domain
 still has to proxy `/media/` to the backend. The refresh cookie is `SameSite=Strict`.
@@ -88,7 +92,8 @@ This works across subdomains of the same site, such as `admin.example.com` and
 
 * Install, update, activate and delete themes in the admin under *Appearance → Themes*.
   Only users with the ADMIN role can do this.
-* Upload limit: 20 MB (`app.themes.max-upload-size`); nginx allows 21 MB request bodies.
+* Upload limit: 20 MB (`app.themes.max-upload-size`). A reverse proxy in front must allow
+  request bodies of 21 MB (nginx: `client_max_body_size 21m`).
 * Extra CSP sources for themes (e.g. web fonts) go in `app.themes.csp`. The default config
   allows Google Fonts for the default theme.
 * If no theme is usable, the website returns `503` with a short notice page.
