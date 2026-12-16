@@ -86,6 +86,23 @@ chore: update dependencies
 
 ---
 
+## Releases
+
+Versions follow SemVer and are derived from the commit messages by
+[release-please](https://github.com/googleapis/release-please) ([ADR-025](docs/adr/ADR-025.md)):
+
+1. Open a PR `develop` → `main` and merge it once CI is green.
+2. release-please opens or updates the release PR (`chore: release X.Y.Z`) with
+   the new version and `CHANGELOG.md`.
+3. Review the changelog, add upgrade notes if needed, merge the release PR.
+4. The tag `vX.Y.Z` and the GitHub release are created automatically.
+5. Merge `main` back into `develop`, so both carry the new version.
+
+`feat:` raises the minor version, `fix:` the patch version; while the version
+is `0.x`, breaking changes (`feat!:`) raise the minor version.
+
+---
+
 ## Getting Started
 
 ### Backend
