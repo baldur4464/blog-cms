@@ -73,7 +73,7 @@ jobs:
       - run: npm run package:theme
 
   docker:
-    name: Docker images
+    name: Docker image (${{ matrix.image }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
