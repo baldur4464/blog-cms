@@ -208,6 +208,8 @@ All significant design decisions are documented as Architecture Decision Records
 | [ADR-022](docs/adr/ADR-022.md) | Site settings: title, tagline, logo & locales |
 | [ADR-023](docs/adr/ADR-023.md) | Theme system: site modes, theme packages & hosting *(proposed)* |
 | [ADR-024](docs/adr/ADR-024.md) | SEO: metadata, head injection, sitemap, feeds & redirects *(proposed)* |
+| [ADR-025](docs/adr/ADR-025.md) | CI/CD, releases & updates *(proposed)* |
+| [ADR-026](docs/adr/ADR-026.md) | Installation & first-run setup *(proposed)* |
 
 ---
 
