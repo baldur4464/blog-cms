@@ -7,6 +7,9 @@
 #   Node      nur LTS (gerade Hauptversionen), Images und @types/node gemeinsam
 #   Java      LTS, passend zu <java.version> in backend/pom.xml
 #   nginx     nur stabile Versionen (gerade Minor-Version, z. B. 1.30); ungerade = Mainline
+#
+# TypeScript 7 erst, wenn typescript-eslint es unterstützt (8.76: peer typescript <6.1.0).
+# Dann die Regel für typescript in beiden npm-Einträgen entfernen.
 version: 2
 updates:
   - package-ecosystem: maven
@@ -29,6 +32,8 @@ updates:
     ignore:
       - dependency-name: '@types/node'
         update-types: [version-update:semver-major]
+      - dependency-name: typescript
+        versions: ['>=7']
 
   - package-ecosystem: npm
     directory: /
@@ -41,6 +46,8 @@ updates:
     ignore:
       - dependency-name: '@types/node'
         update-types: [version-update:semver-major]
+      - dependency-name: typescript
+        versions: ['>=7']
 
   - package-ecosystem: docker
     directories: [/backend, /frontend]
