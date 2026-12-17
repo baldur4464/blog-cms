@@ -4,7 +4,7 @@
 
 # ── 1. Mitgeliefertes Default-Theme bauen (ADR-023 Kapitel 6) ──────────────
 # Build-Stufen laufen auf der Plattform des Build-Rechners (keine Emulation, ADR-025 Kapitel 6)
-FROM --platform=$BUILDPLATFORM node:25-alpine AS theme
+FROM --platform=$BUILDPLATFORM node:22-alpine AS theme
 WORKDIR /src
 
 COPY package.json package-lock.json ./
@@ -19,7 +19,7 @@ COPY themes ./themes
 RUN npm run package -w @blog-cms/theme-default -- --out /out
 
 # ── 2. Admin bauen (vite base /admin/) ─────────────────────────────────────
-FROM --platform=$BUILDPLATFORM node:25-alpine AS admin
+FROM --platform=$BUILDPLATFORM node:22-alpine AS admin
 WORKDIR /src
 
 COPY frontend/package.json frontend/package-lock.json ./
@@ -29,7 +29,7 @@ COPY frontend/ .
 RUN npm run build
 
 # ── 3. Backend bauen, Theme-ZIP und Admin als Ressourcen ──────────────────
-FROM --platform=$BUILDPLATFORM eclipse-temurin:25-jdk-alpine AS builder
+FROM --platform=$BUILDPLATFORM eclipse-temurin:21-jdk-alpine AS builder
 WORKDIR /build
 
 RUN apk add --no-cache maven
@@ -47,7 +47,7 @@ ARG VERSION=""
 RUN mvn -q -B package -DskipTests ${VERSION:+-Dcms.version=$VERSION}
 
 # ── 4. Laufzeit ────────────────────────────────────────────────────────────
-FROM eclipse-temurin:25-jre-alpine
+FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
