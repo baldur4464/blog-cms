@@ -38,10 +38,14 @@ services:
       # Nur für einen Admin auf eigener Origin (Image blog-cms-admin, docs/deployment.md)
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
       COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
+      # Erster Admin über den Einrichtungsassistenten /admin/setup (ADR-026); Token aus SETUP_TOKEN,
+      # sonst steht ein zufälliger Token im Log (docker compose logs backend)
+      SETUP_TOKEN: ${SETUP_TOKEN:-}
+      # Nur für automatisierte Installationen: Admin ohne Assistent anlegen (ADR-009)
       BOOTSTRAP_ENABLED: ${BOOTSTRAP_ENABLED:-true}
       BOOTSTRAP_ADMIN_USERNAME: ${BOOTSTRAP_ADMIN_USERNAME:-admin}
       BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-admin@example.com}
-      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:?BOOTSTRAP_ADMIN_PASSWORD is required}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
     volumes:
       # Medien und installierte Themes
       - media_storage:/app/storage

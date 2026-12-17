@@ -16,6 +16,8 @@ export interface AuthContextValue {
   isLoading: boolean;
   login: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  /** Übernimmt ein Access Token, z. B. nach der Einrichtung (ADR-026). */
+  startSession: (accessToken: string) => void;
   /** Holt ein neues Access Token, z. B. nach einem Passwortwechsel. */
   refreshSession: () => Promise<void>;
 }

@@ -18,7 +18,7 @@ app:
 
   bootstrap:
     admin:
-      password: ${BOOTSTRAP_ADMIN_PASSWORD}
+      password: ${BOOTSTRAP_ADMIN_PASSWORD:}
 
   storage:
     location: ${STORAGE_LOCATION:/app/storage}

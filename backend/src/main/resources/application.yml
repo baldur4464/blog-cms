@@ -78,7 +78,12 @@ app:
     admin:
       username: ${BOOTSTRAP_ADMIN_USERNAME:admin}
       email: ${BOOTSTRAP_ADMIN_EMAIL:admin@example.com}
-      password: ${BOOTSTRAP_ADMIN_PASSWORD:changeme}
+      # Leer = Einrichtungsassistent unter /admin/setup (ADR-026); gesetzt = Admin wie bisher (ADR-009)
+      password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+
+  setup:
+    # Token für den Einrichtungsassistenten; leer = zufällig beim Start, steht im Log
+    token: ${SETUP_TOKEN:}
 
   i18n:
     default-locale: de

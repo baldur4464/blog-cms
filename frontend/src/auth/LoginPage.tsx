@@ -1,8 +1,9 @@
 import { type FormEvent, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './useAuth';
 import Footer from '../layout/Footer';
+import { useSetupStatus } from '../api/setup';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -12,6 +13,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const setup = useSetupStatus();
+  const location = useLocation();
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -26,6 +29,11 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
+
+  // Noch nicht eingerichtet: Assistent statt Anmeldung (ADR-026 Kapitel 6)
+  if (setup.data?.required) {
+    return <Navigate to={`/setup${location.search}`} replace />;
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
