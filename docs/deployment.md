@@ -19,9 +19,27 @@ contains a higher version. Installed themes and media live in the `media_storage
 (`/app/storage`), so uploaded themes survive image updates.
 
 ```bash
-cp .env.example .env    # DB_PASSWORD, JWT_SECRET, BOOTSTRAP_ADMIN_PASSWORD, …
+cp .env.example .env    # DB_PASSWORD, JWT_SECRET, SITE_PUBLIC_URL, …
 docker compose -f docker-compose.prod.yml up -d --build
 ```
+
+## First admin (setup wizard)
+
+On the first start there is no user yet. Open `https://example.com/admin/` and the admin
+leads you to the setup wizard (`/admin/setup`): setup token, admin account, website title.
+After that you are signed in. The wizard closes for good as soon as the first user exists.
+
+The wizard asks for a **setup token**, so nobody else can take over a fresh instance:
+
+* Set `SETUP_TOKEN` in `.env` to a random value, e.g. `openssl rand -base64 24`, or
+* leave it empty: the backend then creates a new token on every start and prints the full
+  link in its log (`docker compose -f docker-compose.prod.yml logs backend`).
+
+After 10 wrong tokens per minute and IP address the wizard answers `429`.
+
+For automated installations, set `BOOTSTRAP_ADMIN_PASSWORD` instead (plus
+`BOOTSTRAP_ADMIN_USERNAME`/`BOOTSTRAP_ADMIN_EMAIL`). The backend then creates the admin on
+startup, the wizard does not appear, and the password must be changed at the first login.
 
 ## URLs (single domain, default)
 

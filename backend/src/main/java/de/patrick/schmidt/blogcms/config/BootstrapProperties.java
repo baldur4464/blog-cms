@@ -19,6 +19,7 @@ public class BootstrapProperties {
     public static class Admin {
         private String username = "admin";
         private String email = "admin@example.com";
-        private String password = "changeme";
+        /** Leer = kein Bootstrap-Admin, stattdessen Einrichtungsassistent (ADR-026 Kapitel 6). */
+        private String password = "";
     }
 }

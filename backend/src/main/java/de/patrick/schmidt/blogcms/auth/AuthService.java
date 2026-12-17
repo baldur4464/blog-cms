@@ -56,6 +56,11 @@ public class AuthService {
             throw AuthenticationFailedException.of("error.auth.accountInactive");
         }
 
+        return issueTokens(user, response);
+    }
+
+    /** Meldet einen Benutzer an: Access Token und Refresh-Cookie, z. B. nach der Einrichtung (ADR-026). */
+    public LoginResponse issueTokens(User user, HttpServletResponse response) {
         String accessToken = jwtTokenProvider.generateAccessToken(user);
         String refreshToken = refreshTokenService.createToken(user);
 

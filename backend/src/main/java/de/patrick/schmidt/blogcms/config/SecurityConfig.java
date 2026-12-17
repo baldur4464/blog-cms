@@ -43,6 +43,8 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
+                // Einrichtungsassistent: Token-geschützt, nach der Einrichtung 404 (ADR-026 Kapitel 6)
+                .requestMatchers("/api/setup/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/public/**").permitAll()
                 .requestMatchers("/media/**").permitAll()
                 .requestMatchers("/actuator/health").permitAll()

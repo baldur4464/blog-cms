@@ -5,6 +5,7 @@ import { ToastProvider } from './components/Toast';
 import AppLayout from './layout/AppLayout';
 import LoginPage from './auth/LoginPage';
 import ChangePasswordPage from './auth/ChangePasswordPage';
+import SetupPage from './setup/SetupPage';
 import PostListPage from './posts/PostListPage';
 import PostFormPage from './posts/PostFormPage';
 import CategoriesPage from './categories/CategoriesPage';
@@ -31,6 +32,7 @@ export default function App() {
         <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/setup" element={<SetupPage />} />
             <Route element={<AppLayout />}>
               <Route index element={<Navigate to="/posts" replace />} />
               <Route path="/posts" element={<PostListPage />} />

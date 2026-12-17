@@ -24,6 +24,12 @@ public class BootstrapRunner implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         if (!properties.isEnabled()) return;
+        String password = properties.getAdmin().getPassword();
+        if (password == null || password.isBlank()) {
+            // Ohne Passwort richtet der Assistent den ersten Admin ein (ADR-026 Kapitel 6)
+            log.debug("Bootstrap: no BOOTSTRAP_ADMIN_PASSWORD set, skipping.");
+            return;
+        }
         if (userRepository.existsByRole(Role.ADMIN)) {
             flagAdminsStillUsingBootstrapPassword();
             log.debug("Bootstrap: Admin already exists, skipping.");
@@ -33,7 +39,7 @@ public class BootstrapRunner implements ApplicationRunner {
         User admin = User.builder()
                 .username(properties.getAdmin().getUsername())
                 .email(properties.getAdmin().getEmail())
-                .password(passwordEncoder.encode(properties.getAdmin().getPassword()))
+                .password(passwordEncoder.encode(password))
                 .role(Role.ADMIN)
                 .status(UserStatus.ACTIVE)
                 .mustChangePassword(true)   // ADR-009 Patch: erzwungener Passwortwechsel

@@ -60,6 +60,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(decodeToken(res.accessToken));
   };
 
+  const startSession = (accessToken: string) => {
+    setAccessToken(accessToken);
+    setUser(decodeToken(accessToken));
+  };
+
   const refreshSession = async () => {
     const res = await axios.post<{ accessToken: string }>(`${API_ORIGIN}/api/auth/refresh`, {}, { withCredentials: true });
     setAccessToken(res.data.accessToken);
@@ -76,7 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, logout, refreshSession }}>
+    <AuthContext.Provider value={{ user, isLoading, login, logout, startSession, refreshSession }}>
       {children}
     </AuthContext.Provider>
   );

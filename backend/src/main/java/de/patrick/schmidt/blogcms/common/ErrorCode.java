@@ -14,5 +14,7 @@ public enum ErrorCode {
     PASSWORD_CHANGE_REQUIRED,
     PAYLOAD_TOO_LARGE,
     UNSUPPORTED_MEDIA_TYPE,
+    /** 429: zu viele Fehlversuche, z. B. Setup-Token (ADR-026 Kapitel 6). */
+    TOO_MANY_REQUESTS,
     INTERNAL_ERROR
 }
