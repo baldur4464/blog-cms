@@ -15,3 +15,4 @@ demo-frontend
 **/.env.*
 !**/.env.example
 **/application-local.yml
+backend/src/main/resources/admin

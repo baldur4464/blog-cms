@@ -40,6 +40,7 @@ dist-ssr/
 release/
 # Mitgelieferte Themes (npm run bundle:theme, ADR-023 Kapitel 6)
 backend/src/main/resources/bundled-themes/
+backend/src/main/resources/admin/
 *.local
 yarn.lock
 

@@ -1,5 +1,6 @@
 import axios from 'axios';
 import i18n from '../i18n';
+import { API_URL } from '../runtimeConfig';
 
 let accessToken: string | null = null;
 let refreshPromise: Promise<string> | null = null;
@@ -12,8 +13,8 @@ export function getAccessToken(): string | null {
   return accessToken;
 }
 
-/** Origin der API; leer = gleiche Origin (Admin hinter demselben Proxy wie die API). */
-export const API_ORIGIN = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
+/** Origin der API; leer = gleiche Origin (Admin und API auf derselben Adresse). */
+export const API_ORIGIN = API_URL;
 
 export const apiClient = axios.create({
   baseURL: `${API_ORIGIN}/api`,

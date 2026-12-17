@@ -29,11 +29,11 @@ jobs:
           - name: blog-cms
             dockerfile: backend/Dockerfile
             title: blog-cms
-            description: blog-cms backend with the bundled default theme
+            description: blog-cms (backend, admin and bundled default theme)
           - name: blog-cms-admin
             dockerfile: frontend/Dockerfile
             title: blog-cms admin
-            description: blog-cms admin (nginx)
+            description: blog-cms admin only (nginx), for hosting it apart from the backend
     steps:
       - uses: actions/checkout@v4
 
