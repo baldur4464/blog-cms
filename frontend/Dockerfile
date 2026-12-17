@@ -13,7 +13,7 @@ RUN npm ci --no-audit --no-fund
 COPY frontend/ .
 RUN npm run build
 
-FROM nginx:1.27-alpine
+FROM nginx:1.30-alpine
 COPY --from=builder /app/dist /usr/share/nginx/html/admin
 COPY docker/nginx/admin.conf /etc/nginx/conf.d/default.conf
 # Schreibt /admin/config.js aus API_URL und SITE_URL beim Start

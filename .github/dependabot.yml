@@ -1,4 +1,12 @@
-# ADR-025 Kapitel 3: wöchentliche Update-PRs, je Ökosystem gruppiert, gegen develop
+# ADR-025 Kapitel 3: wöchentliche Update-PRs gegen develop.
+#
+# Minor- und Patch-Updates kommen je Ökosystem gesammelt in einem PR. Major-Updates kommen
+# einzeln, damit ein Breaking Change (z. B. TypeScript 7) nicht alle anderen Updates blockiert.
+#
+# Laufzeiten wechseln wir bewusst von Hand, nicht über Dependabot:
+#   Node      nur LTS (gerade Hauptversionen), Images und @types/node gemeinsam
+#   Java      LTS, passend zu <java.version> in backend/pom.xml
+#   nginx     nur stabile Versionen (gerade Minor-Version, z. B. 1.30); ungerade = Mainline
 version: 2
 updates:
   - package-ecosystem: maven
@@ -8,7 +16,7 @@ updates:
       interval: weekly
     groups:
       maven:
-        patterns: ['*']
+        update-types: [minor, patch]
 
   - package-ecosystem: npm
     directory: /frontend
@@ -17,7 +25,10 @@ updates:
       interval: weekly
     groups:
       admin:
-        patterns: ['*']
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: npm
     directory: /
@@ -26,7 +37,10 @@ updates:
       interval: weekly
     groups:
       themes:
-        patterns: ['*']
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: docker
     directories: [/backend, /frontend]
@@ -35,7 +49,14 @@ updates:
       interval: weekly
     groups:
       docker:
-        patterns: ['*']
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+      - dependency-name: eclipse-temurin
+        update-types: [version-update:semver-major]
+      - dependency-name: nginx
+        update-types: [version-update:semver-major, version-update:semver-minor]
 
   - package-ecosystem: github-actions
     directory: /
