@@ -4,7 +4,7 @@
 #   API_URL   Origin der API, z. B. https://cms.example.com (im Backend CORS_ALLOWED_ORIGINS setzen)
 #   SITE_URL  Adresse der Website für „Website ansehen“, z. B. https://example.com/
 
-FROM --platform=$BUILDPLATFORM node:22-alpine AS builder
+FROM --platform=$BUILDPLATFORM node:25-alpine AS builder
 WORKDIR /app
 
 COPY frontend/package*.json ./
@@ -13,7 +13,7 @@ RUN npm ci --no-audit --no-fund
 COPY frontend/ .
 RUN npm run build
 
-FROM nginx:1.27-alpine
+FROM nginx:1.31-alpine
 COPY --from=builder /app/dist /usr/share/nginx/html/admin
 COPY docker/nginx/admin.conf /etc/nginx/conf.d/default.conf
 # Schreibt /admin/config.js aus API_URL und SITE_URL beim Start
