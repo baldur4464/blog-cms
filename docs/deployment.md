@@ -11,17 +11,79 @@ Background: ADR-023 (themes, site modes, admin under `/admin`), ADR-026 (install
 | `ghcr.io/baldur4464/blog-cms-admin` | Optional: nginx with only the admin, to host it apart from the backend | repository root, `frontend/Dockerfile` |
 | `postgres:17-alpine`               | Database                                                              | –             |
 
-`docker-compose.prod.yml` runs two containers: `backend` (image `blog-cms`) and `db`.
+`docker-compose.prod.yml` runs two containers, `app` (image `blog-cms`) and `db`, plus
+`caddy` for HTTPS when the `https` profile is on.
 
 The backend image runs `npm run package` for the default theme and adds the ZIP as
 `bundled-themes/*.zip`. On startup the backend installs it, or updates it when the image
 contains a higher version. Installed themes and media live in the `media_storage` volume
 (`/app/storage`), so uploaded themes survive image updates.
 
+## Installation
+
+You need Docker with the Compose plugin. Get `docker-compose.prod.yml` and `.env.example`
+from the repository (or a release), then:
+
 ```bash
-cp .env.example .env    # DB_PASSWORD, JWT_SECRET, SITE_PUBLIC_URL, …
-docker compose -f docker-compose.prod.yml up -d --build
+cp .env.example .env    # DB_PASSWORD, JWT_SECRET (e.g. openssl rand -base64 32), SITE_PUBLIC_URL, …
 ```
+
+**With HTTPS** (a server with a domain): set `DOMAIN=example.com`,
+`SITE_PUBLIC_URL=https://example.com` and `PORT=127.0.0.1:8080` in `.env`. The DNS record
+must point to the server and ports 80 and 443 must be reachable. Caddy then gets and
+renews the certificate itself.
+
+```bash
+docker compose -f docker-compose.prod.yml --profile https up -d
+```
+
+**Without HTTPS** (local, or behind your own reverse proxy): the app listens on `PORT`
+(default 80).
+
+```bash
+docker compose -f docker-compose.prod.yml up -d
+```
+
+The refresh cookie is `Secure`, so browsers only keep it over HTTPS (and on `localhost`).
+To try blog-cms over plain HTTP from another machine, e.g. `http://192.168.1.10`, set
+`COOKIE_SECURE=false`. Otherwise you are signed out on every reload. Never do this on the
+internet.
+
+Then open `/admin/` and follow the setup wizard (next section).
+
+### Versions
+
+`BLOGCMS_VERSION` selects the image tag (ADR-025):
+
+| Value    | Meaning                                                          |
+|----------|------------------------------------------------------------------|
+| `0.1`    | newest `0.1.x`; `docker compose … pull && docker compose … up -d` installs bug fixes |
+| `0.1.2`  | exactly this version                                             |
+| `edge`   | current state of `develop`, for testing only                     |
+
+### Building from source
+
+To run your own changes, build the image instead of pulling it:
+
+```bash
+docker compose -f docker-compose.prod.yml -f docker-compose.build.yml up -d --build
+```
+
+### Moving from the build-based setup
+
+Older versions of `docker-compose.prod.yml` built the images locally and named the
+services `backend` and `frontend`. The data stays in the volumes `blog-cms_pgdata` and
+`blog-cms_media_storage`. The project name is now fixed to `blog-cms`, so if your checkout
+lives in a directory called `blog-cms`, these volumes are picked up as before.
+
+```bash
+docker compose -f docker-compose.prod.yml up -d --remove-orphans
+```
+
+`--remove-orphans` removes the old `backend` and `frontend` containers. If your
+directory had another name, the old volumes are called `<directory>_pgdata` and
+`<directory>_media_storage`; check with `docker volume ls` and copy them before
+switching.
 
 ## First admin (setup wizard)
 
@@ -33,7 +95,7 @@ The wizard asks for a **setup token**, so nobody else can take over a fresh inst
 
 * Set `SETUP_TOKEN` in `.env` to a random value, e.g. `openssl rand -base64 24`, or
 * leave it empty: the backend then creates a new token on every start and prints the full
-  link in its log (`docker compose -f docker-compose.prod.yml logs backend`).
+  link in its log (`docker compose -f docker-compose.prod.yml logs app`).
 
 After 10 wrong tokens per minute and IP address the wizard answers `429`.
 
@@ -51,9 +113,19 @@ https://example.com/media/…    → media files
 https://example.com/themes/…   → theme assets
 ```
 
-The backend serves all of it on port 8080, the admin included. Compose publishes it on
-`PORT` (default 80). Put a reverse proxy with TLS in front of it. The backend sets the cache
+The app serves all of it on port 8080, the admin included. The backend sets the cache
 headers and the Content-Security-Policy for the website, and compresses text responses.
+
+## Reverse proxy
+
+Behind Caddy, nginx or a load balancer, the backend reads `X-Forwarded-For` and
+`X-Forwarded-Proto` (`server.forward-headers-strategy: native`). It trusts them only from
+private networks (Docker networks, `localhost`, `10.x`, `172.16–31.x`, `192.168.x`).
+Your proxy must send both headers; Caddy does this by itself. Without them, links and
+redirects would use `http` and the setup wizard would see the proxy's address instead of
+the client's.
+
+Allow request bodies of at least 21 MB for theme uploads (nginx: `client_max_body_size 21m`).
 
 ## Public URL
 

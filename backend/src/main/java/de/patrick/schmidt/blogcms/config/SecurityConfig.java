@@ -41,6 +41,9 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            // HSTS nur für den eigenen Host (hinter HTTPS-Proxy, ADR-026): includeSubDomains würde
+            // Browser zwingen, auch fremde Dienste auf anderen Subdomains nur noch per HTTPS aufzurufen
+            .headers(h -> h.httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(false)))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
                 // Einrichtungsassistent: Token-geschützt, nach der Einrichtung 404 (ADR-026 Kapitel 6)

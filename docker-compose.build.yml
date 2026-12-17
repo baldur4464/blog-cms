@@ -1,0 +1,14 @@
+# Image aus dem Quellcode bauen statt von GHCR laden (z. B. für eigene Änderungen):
+#
+#   docker compose -f docker-compose.prod.yml -f docker-compose.build.yml up -d --build
+#
+# Kontext ist die Repository-Wurzel: das Image enthält Admin und Default-Theme (ADR-026).
+services:
+  app:
+    image: blog-cms:local
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        VERSION: ${BLOGCMS_BUILD_VERSION:-0.0.0+local}
