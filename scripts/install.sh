@@ -18,7 +18,7 @@
 #                     (default: the assets of this release)
 set -eu
 
-RELEASE="0.2.0" # x-release-please-version
+RELEASE="0.2.1" # x-release-please-version
 REPO="baldur4464/blog-cms"
 
 # ── Output ───────────────────────────────────────────────────────────────────

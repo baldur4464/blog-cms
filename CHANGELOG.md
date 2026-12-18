@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/baldur4464/blog-cms/compare/v0.2.0...v0.2.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **admin:** accessible names for all form fields ([#40](https://github.com/baldur4464/blog-cms/issues/40)) ([ad2e2b4](https://github.com/baldur4464/blog-cms/commit/ad2e2b4f88d1ca84a5162b7114d638d896746df3))
+
 ## [0.2.0](https://github.com/baldur4464/blog-cms/compare/v0.1.0...v0.2.0) (2026-12-18)
 
 
