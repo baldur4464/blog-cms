@@ -2,6 +2,7 @@ package de.patrick.schmidt.blogcms.config;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
@@ -30,6 +31,10 @@ public class SecurityProperties {
     public static class Jwt {
         @NotBlank
         @Size(min = 32, message = "JWT secret must be at least 32 characters (256 bits)")
+        // Platzhalter aus .env.example verweigern (ADR-026 Kapitel 8): sonst kennt jeder das Secret
+        @Pattern(regexp = "(?s)(?!.*CHANGE_ME).*",
+                message = "JWT secret still contains the placeholder CHANGE_ME from .env.example; "
+                        + "set a random value, e.g. openssl rand -base64 48")
         private String secret;
         private Duration accessTokenTtl = Duration.ofMinutes(15);
         private Duration refreshTokenTtl = Duration.ofDays(14);

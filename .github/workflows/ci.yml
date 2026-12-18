@@ -85,6 +85,14 @@ jobs:
             dockerfile: frontend/Dockerfile
     steps:
       - uses: actions/checkout@v7
+      # Installer, Skripte im Image und Compose-Datei (ADR-026): POSIX-sh, auch für dash und BusyBox
+      - name: Shell scripts and compose file
+        if: matrix.image == 'backend'
+        run: |
+          shellcheck -s sh scripts/*.sh docker/nginx/*.sh
+          docker compose -f docker-compose.prod.yml --env-file .env.example config --quiet
+          COMPOSE_PROFILES=https DOMAIN=example.com \
+            docker compose -f docker-compose.prod.yml --env-file .env.example config --quiet
       - uses: docker/setup-buildx-action@v4
       # Nur bauen, nicht pushen: die Dockerfiles sollen nicht unbemerkt brechen
       - uses: docker/build-push-action@v7

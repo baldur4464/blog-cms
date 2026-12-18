@@ -122,12 +122,14 @@ npm run package:theme   # themes/default/release/default-<version>.zip
 
 ### Deployment
 
+On a server with Docker:
+
 ```bash
-cp .env.example .env    # passwords, SITE_PUBLIC_URL; for HTTPS also DOMAIN and PORT=127.0.0.1:8080
-docker compose -f docker-compose.prod.yml --profile https up -d   # or without --profile https
+curl -fsSL https://github.com/baldur4464/blog-cms/releases/latest/download/install.sh -o install.sh
+sh install.sh
 ```
 
-Then open `/admin/` and follow the setup wizard. The image `ghcr.io/baldur4464/blog-cms` contains the admin (`/admin/`) and the default theme; Caddy gets the HTTPS certificate. For site modes (`SITE_MODE`), running the admin on its own domain (recommended) and cross-origin setups, see [`docs/deployment.md`](docs/deployment.md).
+The installer asks for your domain, sets up HTTPS with Caddy, generates the secrets and prints the link to the setup wizard. Manual installation, versions, updates, site modes (`SITE_MODE`) and running the admin on its own domain (recommended): [`docs/deployment.md`](docs/deployment.md).
 
 ---
 

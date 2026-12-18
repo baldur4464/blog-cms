@@ -1,6 +1,7 @@
 # Deployment
 
-This guide covers running blog-cms with Docker Compose (`docker-compose.prod.yml`).
+This guide covers running blog-cms with Docker Compose: `docker-compose.yml` from a release
+(installer or by hand), `docker-compose.prod.yml` in the repository.
 Background: ADR-023 (themes, site modes, admin under `/admin`), ADR-026 (installation).
 
 ## Images
@@ -21,33 +22,72 @@ contains a higher version. Installed themes and media live in the `media_storage
 
 ## Installation
 
-You need Docker with the Compose plugin. Get `docker-compose.prod.yml` and `.env.example`
-from the repository (or a release), then:
+You need a Linux server (or any machine) with Docker and the Compose plugin. For HTTPS, the
+DNS record of your domain must point to the server and ports 80 and 443 must be reachable.
+
+### With the installer
 
 ```bash
-cp .env.example .env    # DB_PASSWORD, JWT_SECRET (e.g. openssl rand -base64 32), SITE_PUBLIC_URL, …
+curl -fsSL https://github.com/baldur4464/blog-cms/releases/latest/download/install.sh -o install.sh
+sh install.sh
 ```
 
-**With HTTPS** (a server with a domain): set `DOMAIN=example.com`,
-`SITE_PUBLIC_URL=https://example.com` and `PORT=127.0.0.1:8080` in `.env`. The DNS record
-must point to the server and ports 80 and 443 must be reachable. Caddy then gets and
-renews the certificate itself.
+The installer is a release asset, so it always matches its release. It:
+
+1. checks Docker and the Compose plugin,
+2. creates `./blog-cms` (it never touches an existing `.env`),
+3. downloads `docker-compose.yml` and `.env.example` of the same release,
+4. asks for the domain (or address) and whether to use HTTPS via Caddy,
+5. writes `.env` with random `DB_PASSWORD`, `JWT_SECRET` and `SETUP_TOKEN` (permissions `600`),
+6. starts the containers and waits until the app is healthy,
+7. prints the link to the setup wizard: `https://example.com/admin/setup?token=…`.
+
+You can read the script before running it; it is short. For automation, answer the
+questions with environment variables:
 
 ```bash
-docker compose -f docker-compose.prod.yml --profile https up -d
+BLOGCMS_DOMAIN=example.com BLOGCMS_HTTPS=yes sh install.sh
 ```
+
+| Variable          | Meaning                                                                  |
+|-------------------|--------------------------------------------------------------------------|
+| `BLOGCMS_DOMAIN`  | domain for HTTPS (`example.com`) or address without HTTPS (`http://192.168.1.10`) |
+| `BLOGCMS_HTTPS`   | `yes`: Caddy with a certificate for the domain, `no`: plain port          |
+| `BLOGCMS_PORT`    | port without HTTPS (default `80`)                                        |
+| `BLOGCMS_DIR`     | installation directory (default `./blog-cms`)                            |
+| `BLOGCMS_VERSION` | image tag (default: minor version of the release, e.g. `0.1`)            |
+
+In the installation directory, plain `docker compose …` commands work: the compose file is
+called `docker-compose.yml`, and `.env` turns Caddy on via `COMPOSE_PROFILES=https`.
+
+### By hand
+
+If you prefer not to run a script from the internet, or on Windows with Docker Desktop:
+download `docker-compose.yml` and `env.example` from the
+[latest release](https://github.com/baldur4464/blog-cms/releases/latest) into a new
+directory and rename `env.example` to `.env` (the repository has the same files as
+`docker-compose.prod.yml` and `.env.example`). Then fill in `.env`:
+
+* `DB_PASSWORD`, `JWT_SECRET`: long random values, e.g. `openssl rand -base64 48`. The
+  backend refuses to start while `JWT_SECRET` still contains `CHANGE_ME`.
+* `SETUP_TOKEN`: a random value for the setup wizard (optional, see below).
+* `SITE_PUBLIC_URL`: the address of the website.
+
+**With HTTPS**: also set `COMPOSE_PROFILES=https`, `DOMAIN=example.com`,
+`SITE_PUBLIC_URL=https://example.com` and `PORT=127.0.0.1:8080`. Caddy then gets and renews
+the certificate itself.
 
 **Without HTTPS** (local, or behind your own reverse proxy): the app listens on `PORT`
 (default 80).
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d
+docker compose up -d
 ```
 
 The refresh cookie is `Secure`, so browsers only keep it over HTTPS (and on `localhost`).
 To try blog-cms over plain HTTP from another machine, e.g. `http://192.168.1.10`, set
-`COOKIE_SECURE=false`. Otherwise you are signed out on every reload. Never do this on the
-internet.
+`COOKIE_SECURE=false` (the installer does this for `http://` addresses). Otherwise you are
+signed out on every reload. Never do this on the internet.
 
 Then open `/admin/` and follow the setup wizard (next section).
 
@@ -57,7 +97,7 @@ Then open `/admin/` and follow the setup wizard (next section).
 
 | Value    | Meaning                                                          |
 |----------|------------------------------------------------------------------|
-| `0.1`    | newest `0.1.x`; `docker compose … pull && docker compose … up -d` installs bug fixes |
+| `0.1`    | newest `0.1.x`; `docker compose pull && docker compose up -d` installs bug fixes |
 | `0.1.2`  | exactly this version                                             |
 | `edge`   | current state of `develop`, for testing only                     |
 
@@ -95,7 +135,7 @@ The wizard asks for a **setup token**, so nobody else can take over a fresh inst
 
 * Set `SETUP_TOKEN` in `.env` to a random value, e.g. `openssl rand -base64 24`, or
 * leave it empty: the backend then creates a new token on every start and prints the full
-  link in its log (`docker compose -f docker-compose.prod.yml logs app`).
+  link in its log (`docker compose logs app`).
 
 After 10 wrong tokens per minute and IP address the wizard answers `429`.
 
