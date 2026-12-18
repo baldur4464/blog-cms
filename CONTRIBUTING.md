@@ -98,6 +98,16 @@ Versions follow SemVer and are derived from the commit messages by
 4. The tag `vX.Y.Z` and the GitHub release are created automatically.
 5. Merge `main` back into `develop`, so both carry the new version.
 
+Merge methods:
+
+| Pull request | Method | Why |
+|---|---|---|
+| feature/fix → `develop` | **Squash** | the PR title becomes the single changelog entry |
+| `develop` → `main`, release PR, `main` → `develop` | **Merge commit** | keeps the conventional commits visible to release-please and the branches in sync |
+
+`main` only allows merge commits (repository ruleset). A squash merge of `develop` → `main`
+would hide all commits behind the PR title, and release-please would find nothing to release.
+
 `feat:` raises the minor version, `fix:` the patch version; while the version
 is `0.x`, breaking changes (`feat!:`) raise the minor version.
 
