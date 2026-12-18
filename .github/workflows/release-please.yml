@@ -57,7 +57,20 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci --no-audit --no-fund
       - run: npm run package -w @blog-cms/theme-default -- --out "$RUNNER_TEMP/assets"
+      # Installer und Compose-Dateien dieser Version (ADR-026 Kapitel 5); im Installationsverzeichnis
+      # heißt die Compose-Datei docker-compose.yml, damit docker compose sie ohne -f findet
+      - name: Installer files
+        run: |
+          cp scripts/install.sh "$RUNNER_TEMP/assets/install.sh"
+          cp docker-compose.prod.yml "$RUNNER_TEMP/assets/docker-compose.yml"
+          cp .env.example "$RUNNER_TEMP/assets/env.example"   # GitHub benennt Assets mit führendem Punkt um
+          grep -q "RELEASE=\"${TAG#v}\"" "$RUNNER_TEMP/assets/install.sh" || { echo "install.sh does not carry version ${TAG#v}"; exit 1; }
+        env:
+          TAG: ${{ needs.release-please.outputs.tag_name }}
       - name: Upload to release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ needs.release-please.outputs.tag_name }}" "$RUNNER_TEMP"/assets/*.zip --clobber
+        run: |
+          cd "$RUNNER_TEMP/assets"
+          gh release upload "${{ needs.release-please.outputs.tag_name }}" *.zip install.sh docker-compose.yml env.example \
+            --clobber --repo "${{ github.repository }}"
