@@ -1,0 +1,129 @@
+# ADR-025 Kapitel 3: jeder PR und jeder Push auf develop/main wird gebaut, getestet und gelintet.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      # Integrationstests starten PostgreSQL per Testcontainers (Docker ist auf dem Runner vorhanden)
+      - name: Build and test
+        run: ./mvnw -B -ntp verify
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: surefire-reports
+          path: backend/target/surefire-reports/
+          retention-days: 7
+
+  admin:
+    name: Admin
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      # build = tsc -b && vite build
+      - run: npm run build
+
+  themes:
+    name: Theme kit & themes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck:kit
+      - run: npm run lint:themes
+      - run: npm run package:theme
+
+  docker:
+    name: Docker image (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: backend
+            dockerfile: backend/Dockerfile
+          - image: frontend
+            dockerfile: frontend/Dockerfile
+    steps:
+      - uses: actions/checkout@v7
+      # Installer, Skripte im Image und Compose-Datei (ADR-026): POSIX-sh, auch für dash und BusyBox
+      - name: Shell scripts and compose file
+        if: matrix.image == 'backend'
+        run: |
+          shellcheck -s sh scripts/*.sh docker/nginx/*.sh
+          docker compose -f docker-compose.prod.yml --env-file .env.example config --quiet
+          COMPOSE_PROFILES=https DOMAIN=example.com \
+            docker compose -f docker-compose.prod.yml --env-file .env.example config --quiet
+      - uses: docker/setup-buildx-action@v4
+      # Nur bauen, nicht pushen: die Dockerfiles sollen nicht unbemerkt brechen
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: false
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+  # ADR-025 Kapitel 7: grüner Stand von develop → Images mit Tag edge
+  edge-version:
+    name: Edge version
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    needs: [backend, admin, themes, docker]
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      # Version des letzten Releases + Build-Metadaten; zählt bei requires.cms wie das Release
+      - id: version
+        run: echo "version=$(jq -r '.["."]' .release-please-manifest.json)+edge.${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+  edge:
+    name: Edge images
+    needs: edge-version
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/images.yml
+    with:
+      version: ${{ needs.edge-version.outputs.version }}
+      release: false

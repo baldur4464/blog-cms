@@ -1,0 +1,45 @@
+{
+  "id": "default",
+  "name": "Default",
+  "version": "1.1.0",
+  "description": "Schlichtes Standard-Theme: Seiten aus Sektionen, Blog, Hell/Dunkel. Mit Hero liegt das Menü oben, sonst links.",
+  "author": {
+    "name": "blog-cms"
+  },
+  "license": "MIT",
+  "requires": {
+    "api": "v1"
+  },
+  "menuLocations": [
+    {
+      "key": "header",
+      "label": {
+        "de": "Kopfzeile",
+        "en": "Header"
+      }
+    },
+    {
+      "key": "footer",
+      "label": {
+        "de": "Fußzeile",
+        "en": "Footer"
+      }
+    }
+  ],
+  "sectionTypes": [
+    "hero",
+    "text",
+    "image_text",
+    "features",
+    "cta",
+    "gallery",
+    "post_list"
+  ],
+  "routes": {
+    "home": "/{locale}/",
+    "page": "/{locale}/{slug}",
+    "blog": "/{locale}/blog",
+    "post": "/{locale}/blog/{slug}",
+    "category": "/{locale}/category/{slug}"
+  }
+}

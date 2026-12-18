@@ -1,13 +1,16 @@
 import { type FormEvent, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { tagsApi, type TagResponse } from '../api/tags';
-import { useToast } from '../components/Toast';
+import { tagsApi, type TagInput, type TagResponse } from '../api/tags';
+import { useToast } from '../components/useToast';
 
 export default function TagsPage() {
   const queryClient = useQueryClient();
   const { showToast } = useToast();
+  const { t, i18n } = useTranslation();
   const [editing, setEditing] = useState<TagResponse | null>(null);
   const [name, setName] = useState('');
+  const [slug, setSlug] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState('');
 
@@ -20,26 +23,26 @@ export default function TagsPage() {
     mutationFn: tagsApi.create,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tags-public'] });
-      showToast('Tag erstellt.');
+      showToast(t('tags.created'));
       reset();
     },
     onError: () => {
-      showToast('Name bereits vergeben.', 'error');
-      setError('Name bereits vergeben.');
+      showToast(t('tags.nameTaken'), 'error');
+      setError(t('tags.nameTaken'));
     },
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, name }: { id: string; name: string }) =>
-      tagsApi.update(id, { name }),
+    mutationFn: ({ id, data }: { id: string; data: TagInput }) =>
+      tagsApi.upsertTranslation(id, i18n.resolvedLanguage ?? 'de', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tags-public'] });
-      showToast('Tag gespeichert.');
+      showToast(t('tags.saved'));
       reset();
     },
     onError: () => {
-      showToast('Fehler beim Speichern.', 'error');
-      setError('Fehler beim Speichern.');
+      showToast(t('tags.saveError'), 'error');
+      setError(t('tags.saveError'));
     },
   });
 
@@ -47,14 +50,15 @@ export default function TagsPage() {
     mutationFn: tagsApi.delete,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tags-public'] });
-      showToast('Tag gelöscht.');
+      showToast(t('tags.deleted'));
     },
-    onError: () => showToast('Tag konnte nicht gelöscht werden.', 'error'),
+    onError: () => showToast(t('tags.deleteError'), 'error'),
   });
 
   const reset = () => {
     setEditing(null);
     setName('');
+    setSlug('');
     setShowForm(false);
     setError('');
   };
@@ -62,6 +66,8 @@ export default function TagsPage() {
   const handleEdit = (tag: TagResponse) => {
     setEditing(tag);
     setName(tag.name);
+    // Slug nur vorbelegen, wenn er zur aktuellen Sprache gehört (sonst Default-Locale-Fallback)
+    setSlug(tag.translated ? tag.slug : '');
     setShowForm(true);
     setError('');
   };
@@ -70,7 +76,9 @@ export default function TagsPage() {
     e.preventDefault();
     setError('');
     if (editing) {
-      updateMutation.mutate({ id: editing.id, name });
+      // Slug bleibt stabil und wird nur bei bewusster Änderung mitgeschickt (ADR-011 Kapitel 6)
+      const slugChanged = slug.trim() !== '' && !(editing.translated && slug === editing.slug);
+      updateMutation.mutate({ id: editing.id, data: { name, slug: slugChanged ? slug : undefined } });
     } else {
       createMutation.mutate({ name });
     }
@@ -81,13 +89,13 @@ export default function TagsPage() {
   return (
     <div className="p-8">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-xl font-semibold text-gray-900">Tags</h1>
+        <h1 className="text-xl font-semibold text-gray-900">{t('tags.title')}</h1>
         {!showForm && (
           <button
             onClick={() => setShowForm(true)}
             className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
           >
-            Neuer Tag
+            {t('tags.new')}
           </button>
         )}
       </div>
@@ -98,32 +106,45 @@ export default function TagsPage() {
           className="bg-white rounded-xl border border-gray-200 p-5 mb-6 shadow-sm"
         >
           <h2 className="text-sm font-medium text-gray-700 mb-3">
-            {editing ? 'Tag bearbeiten' : 'Neuer Tag'}
+            {editing ? t('tags.editTitle') : t('tags.new')}
           </h2>
           {error && <p className="text-red-500 text-sm mb-2">{error}</p>}
           <input
             type="text"
-            placeholder="Name *"
+            placeholder={t('tags.name')}
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
             autoFocus
             className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 mb-3"
           />
+          {editing && (
+            <div className="mb-3">
+              <input
+                type="text"
+                placeholder={t('tags.slug')}
+                value={slug}
+                onChange={(e) => setSlug(e.target.value)}
+                maxLength={90}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <p className="text-xs text-gray-500 mt-1">{t('tags.slugHint')}</p>
+            </div>
+          )}
           <div className="flex gap-2">
             <button
               type="submit"
               disabled={isSaving}
               className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-medium px-4 py-2 rounded-lg"
             >
-              {isSaving ? 'Speichern…' : 'Speichern'}
+              {isSaving ? t('common.saving') : t('common.save')}
             </button>
             <button
               type="button"
               onClick={reset}
               className="text-sm text-gray-500 hover:text-gray-700 px-3 py-2"
             >
-              Abbrechen
+              {t('common.cancel')}
             </button>
           </div>
         </form>
@@ -131,9 +152,9 @@ export default function TagsPage() {
 
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
         {isLoading ? (
-          <p className="p-4 text-sm text-gray-400">Laden…</p>
+          <p className="p-4 text-sm text-gray-400">{t('common.loading')}</p>
         ) : tags.length === 0 ? (
-          <p className="p-8 text-center text-sm text-gray-400">Keine Tags vorhanden.</p>
+          <p className="p-8 text-center text-sm text-gray-400">{t('tags.empty')}</p>
         ) : (
           <ul className="divide-y divide-gray-100">
             {tags.map((tag) => (
@@ -147,17 +168,17 @@ export default function TagsPage() {
                     onClick={() => handleEdit(tag)}
                     className="text-xs text-blue-600 hover:text-blue-800"
                   >
-                    Bearbeiten
+                    {t('common.edit')}
                   </button>
                   <button
                     onClick={() => {
-                      if (confirm(`Tag "${tag.name}" löschen?`)) {
+                      if (confirm(t('tags.confirmDelete', { name: tag.name }))) {
                         deleteMutation.mutate(tag.id);
                       }
                     }}
                     className="text-xs text-red-500 hover:text-red-700"
                   >
-                    Löschen
+                    {t('common.delete')}
                   </button>
                 </div>
               </li>

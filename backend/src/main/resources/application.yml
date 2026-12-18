@@ -24,40 +24,118 @@ spring:
 
   servlet:
     multipart:
-      max-file-size: 10MB
-      max-request-size: 12MB
+      # Obergrenze aller Uploads; Medien begrenzt app.storage.max-file-size, Themes app.themes.max-upload-size
+      max-file-size: 20MB
+      max-request-size: 21MB
+
+  messages:
+    basename: messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
 
 server:
   port: 8080
+  # Hinter Caddy/nginx: X-Forwarded-For/-Proto auswerten (Tomcat RemoteIpValve). Vertraut nur
+  # Proxys aus privaten Netzen (Docker, localhost), Clientadresse und https kommen vom Proxy (ADR-026)
+  forward-headers-strategy: native
+  # Bisher übernahm nginx die Kompression; das Backend liefert Admin, Theme und API selbst aus (ADR-026)
+  compression:
+    enabled: true
+    min-response-size: 1KB
+    mime-types: text/html,text/css,text/plain,text/javascript,application/javascript,application/json,application/xml,application/rss+xml,image/svg+xml
 
 app:
   security:
     jwt:
-      secret: ${JWT_SECRET:changeme-this-is-a-dev-only-secret-key-min-256-bits!!}
+      secret: ${JWT_SECRET}   # kein Default: Start bricht ohne Secret ab (ADR-014 Kapitel 3)
       access-token-ttl: 15m
       refresh-token-ttl: 14d
     cookie:
-      secure: true
+      # false nur für Tests ohne HTTPS (Browser verwerfen Secure-Cookies über http, außer localhost)
+      secure: ${COOKIE_SECURE:true}
       same-site: Strict
+      # leer = nur der Host des Admins erhält das Refresh-Cookie (empfohlen, ADR-023 Kapitel 10)
+      domain: ${COOKIE_DOMAIN:}
+    # Nur für einen Admin, der die API über eine andere Origin aufruft (VITE_API_URL)
+    cors:
+      allowed-origins: ${CORS_ALLOWED_ORIGINS:}
 
   storage:
+    backend: ${STORAGE_BACKEND:local}
     location: ${STORAGE_LOCATION:./storage}
+    max-file-size: 10MB
     allowed-types:
       - image/jpeg
       - image/png
       - image/webp
       - image/gif
       - application/pdf
+    # Bildgrößen: Name → max. Kantenlänge in px (ADR-021 Kapitel 3)
+    image-sizes:
+      thumbnail: 400
+      medium: 800
+      large: 1600
+    max-image-pixels: 50000000
 
   bootstrap:
     enabled: ${BOOTSTRAP_ENABLED:true}
     admin:
       username: ${BOOTSTRAP_ADMIN_USERNAME:admin}
       email: ${BOOTSTRAP_ADMIN_EMAIL:admin@example.com}
-      password: ${BOOTSTRAP_ADMIN_PASSWORD:changeme}
+      # Leer = Einrichtungsassistent unter /admin/setup (ADR-026); gesetzt = Admin wie bisher (ADR-009)
+      password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+
+  setup:
+    # Token für den Einrichtungsassistenten; leer = zufällig beim Start, steht im Log
+    token: ${SETUP_TOKEN:}
+
+  i18n:
+    default-locale: de
+    supported-locales:
+      - de
+      - en
+
+  pages:
+    max-sections: 50
+    reserved-slugs: [blog, category, tag, admin, api, media, themes, login, home, search, feed, sitemap]
+
+  # ADR-023: themed = das CMS hostet die Website (aktives Theme unter /), headless = nur API & Admin
+  site:
+    mode: ${SITE_MODE:themed}
+    # ADR-024: öffentliche Adresse der Website, Pflicht für Sitemap, Feeds und absolute URLs
+    public-url: ${SITE_PUBLIC_URL:}
+    # Routen der Website, wenn kein Theme sie deklariert (headless). Default: ADR-020 Kapitel 10
+    # routes:
+    #   home: /{locale}/
+    #   page: /{locale}/{slug}
+    #   blog: /{locale}/blog
+    #   post: /{locale}/blog/{slug}
+    #   category: /{locale}/category/{slug}
+
+  themes:
+    max-upload-size: 20MB
+    max-unpacked-size: 100MB
+    max-files: 2000
+    bundled-location: classpath*:bundled-themes/*.zip
+    fallback-theme: default
+    # Zusätzliche CSP-Quellen für Themes (ADR-023 Kapitel 10); das Default-Theme nutzt Google Fonts
+    csp:
+      style-src: [https://fonts.googleapis.com]
+      font-src: [https://fonts.gstatic.com]
+
+  # Menüpositionen im Modus headless; im Modus themed kommen sie aus dem aktiven Theme (ADR-023)
+  menus:
+    locations:
+      - header
+      - footer
+    max-depth: 2
+    max-items: 50
 
 springdoc:
   api-docs:
     path: /api-docs
   swagger-ui:
     path: /swagger-ui.html
+    persist-authorization: true   # Token bleibt beim Neuladen der UI erhalten
+    tags-sorter: alpha
+    display-request-duration: true

@@ -1,0 +1,75 @@
+# ADR-025 Kapitel 3: wöchentliche Update-PRs gegen develop.
+#
+# Minor- und Patch-Updates kommen je Ökosystem gesammelt in einem PR. Major-Updates kommen
+# einzeln, damit ein Breaking Change (z. B. TypeScript 7) nicht alle anderen Updates blockiert.
+#
+# Laufzeiten wechseln wir bewusst von Hand, nicht über Dependabot:
+#   Node      nur LTS (gerade Hauptversionen), Images und @types/node gemeinsam
+#   Java      LTS, passend zu <java.version> in backend/pom.xml
+#   nginx     nur stabile Versionen (gerade Minor-Version, z. B. 1.30); ungerade = Mainline
+#
+# TypeScript 7 erst, wenn typescript-eslint es unterstützt (8.76: peer typescript <6.1.0).
+# Dann die Regel für typescript in beiden npm-Einträgen entfernen.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /backend
+    target-branch: develop
+    schedule:
+      interval: weekly
+    groups:
+      maven:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    target-branch: develop
+    schedule:
+      interval: weekly
+    groups:
+      admin:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+      - dependency-name: typescript
+        versions: ['>=7']
+
+  - package-ecosystem: npm
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    groups:
+      themes:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+      - dependency-name: typescript
+        versions: ['>=7']
+
+  - package-ecosystem: docker
+    directories: [/backend, /frontend]
+    target-branch: develop
+    schedule:
+      interval: weekly
+    groups:
+      docker:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+      - dependency-name: eclipse-temurin
+        update-types: [version-update:semver-major]
+      - dependency-name: nginx
+        update-types: [version-update:semver-major, version-update:semver-minor]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']

@@ -1,1 +1,21 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* Tiptap-Editor (ADR-019) */
+.ProseMirror img {
+  max-width: 100%;
+  height: auto;
+}
+.ProseMirror img.ProseMirror-selectednode {
+  outline: 3px solid var(--color-blue-500);
+  outline-offset: 2px;
+}
+.ProseMirror table .selectedCell {
+  background: var(--color-blue-50);
+}
+.ProseMirror td,
+.ProseMirror th {
+  border: 1px solid var(--color-gray-200);
+  padding: 0.25rem 0.5rem;
+  min-width: 3rem;
+}

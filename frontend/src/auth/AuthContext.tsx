@@ -1,28 +1,23 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import axios from 'axios';
 import { authApi } from '../api/auth';
-import { setAccessToken } from '../api/client';
+import { setAccessToken, API_ORIGIN } from '../api/client';
+import i18n from '../i18n';
+import { AuthContext, type AuthUser } from './useAuth';
 
-interface AuthUser {
-  userId: string;
-  username: string;
-  role: string;
-}
-
-interface AuthContextValue {
-  user: AuthUser | null;
-  isLoading: boolean;
-  login: (username: string, password: string) => Promise<void>;
-  logout: () => Promise<void>;
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null);
 
 function decodeToken(token: string): AuthUser {
   const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
   const roles: string[] = payload.roles ?? [];
   const role = roles[0]?.replace('ROLE_', '') ?? 'AUTHOR';
-  return { userId: payload.userId, username: payload.sub, role };
+  // ADR-014: sub = User-UUID, username als eigener Claim
+  return {
+    userId: payload.sub,
+    username: payload.username,
+    role,
+    preferredLocale: payload.preferredLocale ?? null,
+    passwordChangeRequired: payload.pwdChange === true,
+  };
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -32,7 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Try to restore session via refresh token cookie on page load
     axios
-      .post<{ accessToken: string }>('/api/auth/refresh', {}, { withCredentials: true })
+      .post<{ accessToken: string }>(`${API_ORIGIN}/api/auth/refresh`, {}, { withCredentials: true })
       .then((res) => {
         setAccessToken(res.data.accessToken);
         setUser(decodeToken(res.data.accessToken));
@@ -52,10 +47,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('auth:expired', handleExpired);
   }, []);
 
+  // UI-Sprache aus dem Konto anwenden (ADR-018 Kapitel 3): preferredLocale gewinnt nach Login/Refresh.
+  useEffect(() => {
+    if (user?.preferredLocale && user.preferredLocale !== i18n.resolvedLanguage) {
+      i18n.changeLanguage(user.preferredLocale);
+    }
+  }, [user?.preferredLocale]);
+
   const login = async (username: string, password: string) => {
     const res = await authApi.login({ username, password });
     setAccessToken(res.accessToken);
     setUser(decodeToken(res.accessToken));
+  };
+
+  const startSession = (accessToken: string) => {
+    setAccessToken(accessToken);
+    setUser(decodeToken(accessToken));
+  };
+
+  const refreshSession = async () => {
+    const res = await axios.post<{ accessToken: string }>(`${API_ORIGIN}/api/auth/refresh`, {}, { withCredentials: true });
+    setAccessToken(res.data.accessToken);
+    setUser(decodeToken(res.data.accessToken));
   };
 
   const logout = async () => {
@@ -68,14 +81,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, login, logout, startSession, refreshSession }}>
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth(): AuthContextValue {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
-  return ctx;
 }

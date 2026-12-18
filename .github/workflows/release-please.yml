@@ -1,0 +1,76 @@
+# ADR-025 Kapitel 5: release-please pflegt auf main einen Release-PR (Version, CHANGELOG.md).
+# Wird er gemergt, entstehen Tag vX.Y.Z und das GitHub-Release.
+name: Release Please
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    name: Release PR
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@v5
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  # Tags, die mit GITHUB_TOKEN entstehen, starten keine Workflows: Release-Build daher hier
+  images:
+    name: Release images
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/images.yml
+    with:
+      version: ${{ needs.release-please.outputs.version }}
+      release: true
+
+  assets:
+    name: Release assets
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run package -w @blog-cms/theme-default -- --out "$RUNNER_TEMP/assets"
+      # Installer und Compose-Dateien dieser Version (ADR-026 Kapitel 5); im Installationsverzeichnis
+      # heißt die Compose-Datei docker-compose.yml, damit docker compose sie ohne -f findet
+      - name: Installer files
+        run: |
+          cp scripts/install.sh scripts/backup.sh scripts/restore.sh "$RUNNER_TEMP/assets/"
+          cp docker-compose.prod.yml "$RUNNER_TEMP/assets/docker-compose.yml"
+          cp .env.example "$RUNNER_TEMP/assets/env.example"   # GitHub benennt Assets mit führendem Punkt um
+          grep -q "RELEASE=\"${TAG#v}\"" "$RUNNER_TEMP/assets/install.sh" || { echo "install.sh does not carry version ${TAG#v}"; exit 1; }
+        env:
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/assets"
+          gh release upload "${{ needs.release-please.outputs.tag_name }}" *.zip install.sh backup.sh restore.sh docker-compose.yml env.example \
+            --clobber --repo "${{ github.repository }}"

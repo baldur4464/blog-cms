@@ -24,7 +24,7 @@ Designed to work as a classic blog platform or as a headless CMS — clean REST 
 
 **Backend**
 - Java 21
-- Spring Boot 3
+- Spring Boot 4
 - Spring Security
 - Spring Data JPA
 - PostgreSQL
@@ -37,6 +37,8 @@ Designed to work as a classic blog platform or as a headless CMS — clean REST 
 - Vite
 - React Router
 - TanStack Query
+- Tiptap (rich-text editor, Markdown storage)
+- react-i18next
 
 ---
 
@@ -84,11 +86,13 @@ app:
       password: changeme
 ```
 
-4. Start the backend
+4. Start the backend with the `local` profile
 
 ```bash
-./mvnw spring-boot:run
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local
 ```
+
+Without a profile providing `app.security.jwt.secret` (or the `JWT_SECRET` environment variable), the application refuses to start.
 
 The API is available at `http://localhost:8080`.
 An initial admin user will be created automatically on first start.
@@ -103,7 +107,29 @@ npm install
 npm run dev
 ```
 
-The frontend is available at `http://localhost:5173`.
+The admin is available at `http://localhost:5173/admin/`. In production it is served under `/admin`, while `/` shows the website (active theme, ADR-023). Set `VITE_SITE_URL` to change where "View website" points (dev default: `http://localhost:8080/`).
+
+### Default theme (website)
+
+The public website is a theme (ADR-023): a single-page app built only on the Public API – pages from sections, menus, blog and language switching. Themes and the shared [`@blog-cms/theme-kit`](packages/theme-kit/README.md) live in an npm workspace at the repository root. See [`themes/default/README.md`](themes/default/README.md).
+
+```bash
+cd blog-cms
+npm install
+npm run dev:theme       # http://localhost:5174 – proxies /api and /media to :8080
+npm run package:theme   # themes/default/release/default-<version>.zip
+```
+
+### Deployment
+
+On a server with Docker:
+
+```bash
+curl -fsSL https://github.com/baldur4464/blog-cms/releases/latest/download/install.sh -o install.sh
+sh install.sh
+```
+
+The installer asks for your domain, sets up HTTPS with Caddy, generates the secrets and prints the link to the setup wizard. Manual installation, versions, backups (`backup.sh`/`restore.sh`), updates, site modes (`SITE_MODE`) and running the admin on its own domain (recommended): [`docs/deployment.md`](docs/deployment.md).
 
 ---
 
@@ -121,8 +147,12 @@ blog-cms/
 │       ├── media/
 │       ├── common/
 │       └── config/
-├── frontend/
+├── frontend/             # Admin UI
 │   └── src/
+├── packages/
+│   └── theme-kit/        # @blog-cms/theme-kit – SDK for themes and headless frontends
+├── themes/
+│   └── default/          # Default theme (website, Public API only)
 ├── docs/
 │   └── adr/              # Architecture Decision Records
 └── CONTRIBUTING.md
@@ -145,6 +175,8 @@ Full API documentation is available via the Swagger UI at:
 ```
 http://localhost:8080/swagger-ui.html
 ```
+
+The raw OpenAPI 3.1 document is served at `/api-docs`. To call Admin API endpoints from the Swagger UI, log in via `POST /api/auth/login`, copy the `accessToken` and enter it under **Authorize**.
 
 ---
 
@@ -170,6 +202,16 @@ All significant design decisions are documented as Architecture Decision Records
 | [ADR-014](docs/adr/ADR-014.md) | JWT details & refresh token persistence |
 | [ADR-015](docs/adr/ADR-015.md) | Error & validation catalog |
 | [ADR-016](docs/adr/ADR-016.md) | Configuration & Spring profiles |
+| [ADR-017](docs/adr/ADR-017.md) | Package structure: package by feature |
+| [ADR-018](docs/adr/ADR-018.md) | Internationalization (content, API & UI) |
+| [ADR-019](docs/adr/ADR-019.md) | Rich-text editor with Markdown storage |
+| [ADR-020](docs/adr/ADR-020.md) | Pages (one-pagers), home page & menus |
+| [ADR-021](docs/adr/ADR-021.md) | Media library: metadata, image sizes & picker |
+| [ADR-022](docs/adr/ADR-022.md) | Site settings: title, tagline, logo & locales |
+| [ADR-023](docs/adr/ADR-023.md) | Theme system: site modes, theme packages & hosting *(proposed)* |
+| [ADR-024](docs/adr/ADR-024.md) | SEO: metadata, head injection, sitemap, feeds & redirects *(proposed)* |
+| [ADR-025](docs/adr/ADR-025.md) | CI/CD, releases & updates *(proposed)* |
+| [ADR-026](docs/adr/ADR-026.md) | Installation & first-run setup *(proposed)* |
 
 ---
 

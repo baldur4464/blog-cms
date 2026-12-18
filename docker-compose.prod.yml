@@ -1,7 +1,18 @@
+# blog-cms in Produktion (ADR-026 Kapitel 4): zwei Container, optional Caddy für HTTPS.
+#
+#   cp .env.example .env               # Werte eintragen
+#   docker compose -f docker-compose.prod.yml up -d                    # ohne HTTPS, Port PORT
+#   docker compose -f docker-compose.prod.yml --profile https up -d    # mit HTTPS über Caddy
+#
+# Aus dem Quellcode bauen statt fertige Images laden: docker-compose.build.yml (docs/deployment.md).
+
+# Fester Projektname: Volumes heißen immer blog-cms_pgdata und blog-cms_media_storage,
+# unabhängig vom Verzeichnis, in dem die Datei liegt.
+name: blog-cms
+
 services:
   db:
     image: postgres:17-alpine
-    container_name: blogcms-db
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${DB_NAME:-blogcms}
@@ -15,11 +26,10 @@ services:
       timeout: 5s
       retries: 5
 
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: blogcms-backend
+  app:
+    # Website, API und Admin (/admin) mit dem Default-Theme. BLOGCMS_VERSION: 0.1 = neueste 0.1.x,
+    # 0.1.2 = genau diese Version, edge = Stand von develop (ADR-025 Kapitel 5 und 7)
+    image: ghcr.io/baldur4464/blog-cms:${BLOGCMS_VERSION:-0.1}
     restart: unless-stopped
     depends_on:
       db:
@@ -30,28 +40,58 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${DB_NAME:-blogcms}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       STORAGE_LOCATION: /app/storage
+      # Öffentliche Adresse der Website, z. B. https://example.com (Sitemap, Feeds, Link-Vorschauen)
+      SITE_PUBLIC_URL: ${SITE_PUBLIC_URL:-}
+      # themed = Website (aktives Theme) unter /, headless = nur API & Admin (ADR-023)
+      SITE_MODE: ${SITE_MODE:-themed}
+      # Erster Admin über den Einrichtungsassistenten /admin/setup (ADR-026); leer = zufälliger
+      # Token bei jedem Start, steht im Log (docker compose -f docker-compose.prod.yml logs app)
+      SETUP_TOKEN: ${SETUP_TOKEN:-}
+      # Refresh-Cookie nur über HTTPS. false nur für Tests ohne HTTPS, z. B. im LAN über die IP
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      # Nur für einen Admin auf eigener Origin (Image blog-cms-admin, docs/deployment.md)
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
+      # Nur für automatisierte Installationen: Admin ohne Assistent anlegen (ADR-009)
       BOOTSTRAP_ENABLED: ${BOOTSTRAP_ENABLED:-true}
       BOOTSTRAP_ADMIN_USERNAME: ${BOOTSTRAP_ADMIN_USERNAME:-admin}
       BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-admin@example.com}
-      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:?BOOTSTRAP_ADMIN_PASSWORD is required}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      JAVA_OPTS: ${JAVA_OPTS:-}
     volumes:
+      # Medien und installierte Themes
       - media_storage:/app/storage
-    expose:
-      - "8080"
+    # Ohne HTTPS: Port 80 (PORT). Mit Profil https: PORT=127.0.0.1:8080, damit Caddy die
+    # Ports 80 und 443 erhält und die App nur lokal erreichbar ist.
+    ports:
+      - "${PORT:-80}:8080"
 
-  frontend:
-    build:
-      context: .
-      dockerfile: frontend/Dockerfile
-      args:
-        VITE_API_URL: ""
-    container_name: blogcms-frontend
+  # HTTPS mit automatischem Zertifikat (Let's Encrypt) für DOMAIN; nur mit --profile https
+  caddy:
+    image: caddy:2-alpine
+    profiles: [https]
     restart: unless-stopped
     depends_on:
-      - backend
+      - app
+    environment:
+      DOMAIN: ${DOMAIN:-}
+    # DOMAIN wird hier geprüft: ${DOMAIN:?} würde auch Starts ohne Profil https verhindern
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        if [ -z "$$DOMAIN" ]; then echo "blog-cms: set DOMAIN in .env for the https profile" >&2; exit 1; fi;
+        exec caddy reverse-proxy --from "$$DOMAIN" --to app:8080
     ports:
-      - "${PORT:-80}:80"
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      # Zertifikate und Schlüssel – nicht löschen, sonst neue Zertifikate (Rate-Limits)
+      - caddy_data:/data
+      - caddy_config:/config
 
 volumes:
   pgdata:
   media_storage:
+  caddy_data:
+  caddy_config:

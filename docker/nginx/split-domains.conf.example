@@ -1,0 +1,55 @@
+# Admin auf eigener Domain (empfohlen, ADR-023 Kapitel 9 und 10, ADR-026)
+#
+#   example.com        → Website (aktives Theme) + Public API
+#   admin.example.com  → Admin + Admin-API
+#
+# Das Image blog-cms liefert Website, API und Admin aus; dieser Reverse Proxy verteilt nur
+# nach Domain. Das Refresh-Cookie wird nur für admin.example.com gesetzt (host-only,
+# COOKIE_DOMAIN leer). JavaScript eines Themes auf example.com erreicht es damit nie.
+#
+# Verwendung: als Konfiguration eines eigenen nginx vor dem Container blog-cms (Port 8080).
+# TLS terminiert hier oder davor – X-Forwarded-Proto muss beim Backend ankommen.
+
+# ── Website ────────────────────────────────────────────────────────────────
+server {
+    listen 80;
+    server_name example.com www.example.com;
+
+    # Admin und Anmeldung gehören nicht auf die Website-Domain
+    location /admin { return 404; }
+    location /api/admin/ { return 404; }
+    location /api/auth/ { return 404; }
+
+    # Website, Theme-Dateien, Medien und Public API
+    location / {
+        proxy_pass http://blog-cms:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
+# ── Admin ──────────────────────────────────────────────────────────────────
+server {
+    listen 80;
+    server_name admin.example.com;
+
+    # Uploads (Medien bis 10 MB, Themes bis 20 MB) – nginx erlaubt sonst nur 1 MB
+    client_max_body_size 21m;
+
+    location = / { return 302 /admin/; }
+
+    # Admin, API (inkl. Anmeldung) und Medienvorschau im Admin
+    location ~ ^/(admin|api|media)(/|$) {
+        proxy_pass http://blog-cms:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 60s;
+    }
+
+    # Die Website gehört nicht auf die Admin-Domain
+    location / { return 404; }
+}

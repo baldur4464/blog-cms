@@ -33,9 +33,7 @@ public class LocalStorageService implements StorageService {
     }
 
     @Override
-    public String store(MultipartFile file) {
-        validateFile(file);
-        String extension = getExtension(file.getOriginalFilename());
+    public String store(MultipartFile file, String extension) {
         LocalDate now = LocalDate.now();
         String relativePath = "media/%d/%02d/%s.%s"
                 .formatted(now.getYear(), now.getMonthValue(), UUID.randomUUID(), extension);
@@ -44,46 +42,51 @@ public class LocalStorageService implements StorageService {
             Files.createDirectories(target.getParent());
             file.transferTo(target);
         } catch (IOException e) {
-            throw new BusinessException("Failed to store file: " + e.getMessage());
+            throw BusinessException.of("error.media.storeFailed", e.getMessage());
         }
         return relativePath;
     }
 
     @Override
+    public void write(String relativePath, byte[] content) {
+        Path target = resolveInsideRoot(relativePath);
+        try {
+            Files.createDirectories(target.getParent());
+            Files.write(target, content);
+        } catch (IOException e) {
+            throw BusinessException.of("error.media.storeFailed", e.getMessage());
+        }
+    }
+
+    @Override
     public Resource load(String relativePath) {
         try {
-            Path file = rootLocation.resolve(relativePath).normalize();
+            Path file = resolveInsideRoot(relativePath);
             Resource resource = new UrlResource(file.toUri());
             if (resource.exists() && resource.isReadable()) {
                 return resource;
             }
-            throw new BusinessException("File not found: " + relativePath);
+            throw BusinessException.of("error.media.fileNotFound", relativePath);
         } catch (MalformedURLException e) {
-            throw new BusinessException("Invalid file path: " + relativePath);
+            throw BusinessException.of("error.media.invalidPath", relativePath);
         }
     }
 
     @Override
     public void delete(String relativePath) {
         try {
-            Files.deleteIfExists(rootLocation.resolve(relativePath).normalize());
+            Files.deleteIfExists(resolveInsideRoot(relativePath));
         } catch (IOException e) {
             log.warn("Could not delete file: {}", relativePath, e);
         }
     }
 
-    private void validateFile(MultipartFile file) {
-        if (file.isEmpty()) {
-            throw new BusinessException("Cannot store empty file.");
+    /** Verhindert Path-Traversal aus dem Storage-Verzeichnis heraus (ADR-008 Kapitel 7). */
+    private Path resolveInsideRoot(String relativePath) {
+        Path path = rootLocation.resolve(relativePath).normalize();
+        if (!path.startsWith(rootLocation)) {
+            throw BusinessException.of("error.media.invalidPath", relativePath);
         }
-        String contentType = file.getContentType();
-        if (contentType == null || !properties.getAllowedTypes().contains(contentType)) {
-            throw new BusinessException("File type not allowed: " + contentType);
-        }
-    }
-
-    private String getExtension(String filename) {
-        if (filename == null || !filename.contains(".")) return "bin";
-        return filename.substring(filename.lastIndexOf('.') + 1).toLowerCase();
+        return path;
     }
 }

@@ -2,12 +2,13 @@ package de.patrick.schmidt.blogcms.auth;
 
 import de.patrick.schmidt.blogcms.auth.dto.LoginRequest;
 import de.patrick.schmidt.blogcms.auth.dto.LoginResponse;
-import de.patrick.schmidt.blogcms.common.exception.BusinessException;
+import de.patrick.schmidt.blogcms.common.exception.AuthenticationFailedException;
 import de.patrick.schmidt.blogcms.config.SecurityProperties;
 import de.patrick.schmidt.blogcms.security.JwtTokenProvider;
 import de.patrick.schmidt.blogcms.user.User;
 import de.patrick.schmidt.blogcms.user.UserRepository;
 import de.patrick.schmidt.blogcms.user.UserStatus;
+import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.util.Arrays;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -32,39 +34,53 @@ public class AuthService {
     private final RefreshTokenService refreshTokenService;
     private final SecurityProperties securityProperties;
 
+    /** Vergleichswert für unbekannte Benutzer, damit der Login gleich lange dauert. */
+    private String dummyHash;
+
+    @PostConstruct
+    void initDummyHash() {
+        dummyHash = passwordEncoder.encode(UUID.randomUUID().toString());
+    }
+
     public LoginResponse login(LoginRequest request, HttpServletResponse response) {
-        User user = userRepository.findByUsername(request.username())
-                .orElseThrow(() -> new BusinessException("Invalid credentials"));
+        User user = userRepository.findByUsername(request.username()).orElse(null);
 
+        // Unbekannter User und falsches Passwort sind nicht unterscheidbar (ADR-015 Kapitel 7),
+        // auch nicht über die Antwortzeit: der BCrypt-Vergleich läuft in beiden Fällen.
+        String hash = user != null ? user.getPassword() : dummyHash;
+        if (!passwordEncoder.matches(request.password(), hash) || user == null) {
+            throw AuthenticationFailedException.of("error.auth.invalidCredentials");
+        }
+        // Erst nach korrektem Passwort, damit der Kontostatus nicht ohne Zugangsdaten abfragbar ist
         if (user.getStatus() == UserStatus.INACTIVE) {
-            throw new BusinessException("Account is inactive");
-        }
-        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
-            throw new BusinessException("Invalid credentials");
+            throw AuthenticationFailedException.of("error.auth.accountInactive");
         }
 
-        String accessToken = jwtTokenProvider.generateAccessToken(
-                user.getId(), user.getUsername(), user.getRole().name());
+        return issueTokens(user, response);
+    }
+
+    /** Meldet einen Benutzer an: Access Token und Refresh-Cookie, z. B. nach der Einrichtung (ADR-026). */
+    public LoginResponse issueTokens(User user, HttpServletResponse response) {
+        String accessToken = jwtTokenProvider.generateAccessToken(user);
         String refreshToken = refreshTokenService.createToken(user);
 
         addRefreshCookie(response, refreshToken);
-        return new LoginResponse(accessToken);
+        return new LoginResponse(accessToken, user.isMustChangePassword());
     }
 
     public LoginResponse refresh(HttpServletRequest request, HttpServletResponse response) {
         String oldToken = extractRefreshToken(request);
         if (oldToken == null) {
-            throw new BusinessException("Missing refresh token");
+            throw AuthenticationFailedException.of("error.auth.missingRefreshToken");
         }
 
         String newPlaintext = generateNewPlaintext();
         User user = refreshTokenService.validateAndRotate(oldToken, newPlaintext);
 
-        String accessToken = jwtTokenProvider.generateAccessToken(
-                user.getId(), user.getUsername(), user.getRole().name());
+        String accessToken = jwtTokenProvider.generateAccessToken(user);
 
         addRefreshCookie(response, newPlaintext);
-        return new LoginResponse(accessToken);
+        return new LoginResponse(accessToken, user.isMustChangePassword());
     }
 
     public void logout(HttpServletRequest request, HttpServletResponse response) {
@@ -82,6 +98,7 @@ public class AuthService {
                 .secure(securityProperties.getCookie().isSecure())
                 .sameSite(securityProperties.getCookie().getSameSite())
                 .path(COOKIE_PATH)
+                .domain(cookieDomain())
                 .maxAge(ttl)
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
@@ -93,6 +110,7 @@ public class AuthService {
                 .secure(securityProperties.getCookie().isSecure())
                 .sameSite(securityProperties.getCookie().getSameSite())
                 .path(COOKIE_PATH)
+                .domain(cookieDomain())
                 .maxAge(0)
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
@@ -115,5 +133,11 @@ public class AuthService {
         byte[] bytes = new byte[32];
         new java.security.SecureRandom().nextBytes(bytes);
         return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
+    /** {@code null} = host-only (Default, ADR-023 Kapitel 10). */
+    private String cookieDomain() {
+        String domain = securityProperties.getCookie().getDomain();
+        return domain == null || domain.isBlank() ? null : domain;
     }
 }

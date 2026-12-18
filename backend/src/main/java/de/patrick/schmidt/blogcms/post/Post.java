@@ -2,6 +2,7 @@ package de.patrick.schmidt.blogcms.post;
 
 import de.patrick.schmidt.blogcms.category.Category;
 import de.patrick.schmidt.blogcms.common.BaseEntity;
+import de.patrick.schmidt.blogcms.media.Media;
 import de.patrick.schmidt.blogcms.tag.Tag;
 import de.patrick.schmidt.blogcms.user.User;
 import jakarta.persistence.*;
@@ -10,6 +11,7 @@ import lombok.*;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Table(name = "posts")
@@ -20,10 +22,16 @@ import java.util.List;
 @Builder
 public class Post extends BaseEntity {
 
+    @Column(nullable = false, length = 35)
+    private String locale;
+
+    @Column(name = "translation_group_id", nullable = false)
+    private UUID translationGroupId;
+
     @Column(nullable = false, length = 255)
     private String title;
 
-    @Column(nullable = false, unique = true, length = 280)
+    @Column(nullable = false, length = 280)
     private String slug;
 
     @Column(length = 500)
@@ -46,6 +54,26 @@ public class Post extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")
     private Category category;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cover_media_id")
+    private Media coverMedia;
+
+    /** SEO-Felder (ADR-024 Kapitel 4); leer = Fallback auf Titel bzw. Auszug. */
+    @Column(length = 255)
+    private String seoTitle;
+
+    @Column(length = 500)
+    private String seoDescription;
+
+    /** Vorschaubild für Link-Vorschauen; leer = Titelbild, sonst Site-Default. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "og_image_media_id")
+    private Media ogImageMedia;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean noindex = false;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(

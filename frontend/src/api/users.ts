@@ -10,6 +10,7 @@ export interface UserResponse {
   email: string;
   role: UserRole;
   status: UserStatus;
+  preferredLocale?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -28,6 +29,11 @@ export interface UpdateUserRequest {
 }
 
 export interface ResetPasswordRequest {
+  newPassword: string;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
   newPassword: string;
 }
 
@@ -51,4 +57,12 @@ export const usersApi = {
 
   resetPassword: (id: string, data: ResetPasswordRequest) =>
     apiClient.post(`/admin/v1/users/${id}/reset-password`, data).then(() => undefined),
+
+  setPreferredLocale: (locale: string) =>
+    apiClient
+      .put<UserResponse>('/admin/v1/users/me/preferred-locale', { preferredLocale: locale })
+      .then((r) => r.data),
+
+  changePassword: (data: ChangePasswordRequest) =>
+    apiClient.put('/admin/v1/users/me/password', data).then(() => undefined),
 };

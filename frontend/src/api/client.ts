@@ -1,4 +1,6 @@
 import axios from 'axios';
+import i18n from '../i18n';
+import { API_URL } from '../runtimeConfig';
 
 let accessToken: string | null = null;
 let refreshPromise: Promise<string> | null = null;
@@ -11,8 +13,11 @@ export function getAccessToken(): string | null {
   return accessToken;
 }
 
+/** Origin der API; leer = gleiche Origin (Admin und API auf derselben Adresse). */
+export const API_ORIGIN = API_URL;
+
 export const apiClient = axios.create({
-  baseURL: '/api',
+  baseURL: `${API_ORIGIN}/api`,
   withCredentials: true,
 });
 
@@ -20,6 +25,8 @@ apiClient.interceptors.request.use((config) => {
   if (accessToken) {
     config.headers.Authorization = `Bearer ${accessToken}`;
   }
+  // Lokalisierte Server-Meldungen in der aktuellen UI-Sprache (ADR-018 Kapitel 8).
+  config.headers['Accept-Language'] = i18n.resolvedLanguage ?? i18n.language ?? 'de';
   return config;
 });
 
@@ -27,12 +34,14 @@ apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     const original = error.config as typeof error.config & { _retry?: boolean };
-    if (error.response?.status === 401 && !original._retry) {
+    // 401 von /auth/* (z. B. falsches Passwort) ist kein abgelaufenes Token – kein Refresh-Versuch
+    const isAuthEndpoint = original?.url?.startsWith('/auth/');
+    if (error.response?.status === 401 && !original._retry && !isAuthEndpoint) {
       original._retry = true;
       try {
         if (!refreshPromise) {
           refreshPromise = axios
-            .post<{ accessToken: string }>('/api/auth/refresh', {}, { withCredentials: true })
+            .post<{ accessToken: string }>(`${API_ORIGIN}/api/auth/refresh`, {}, { withCredentials: true })
             .then((res) => {
               accessToken = res.data.accessToken;
               refreshPromise = null;
