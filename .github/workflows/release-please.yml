@@ -25,6 +25,8 @@ jobs:
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+          # Default-Branch des Repositorys ist develop; Releases entstehen nur auf main (ADR-025 Kapitel 2)
+          target-branch: main
 
   # Tags, die mit GITHUB_TOKEN entstehen, starten keine Workflows: Release-Build daher hier
   images:
