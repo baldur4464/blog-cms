@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { mediaApi, previewUrl } from '../api/media';
@@ -45,6 +46,7 @@ export default function SeoPanel({
   errors,
 }: Props) {
   const { t } = useTranslation();
+  const fid = useId();
   const { user } = useAuth();
   const canReadSettings = user?.role === 'ADMIN' || user?.role === 'EDITOR';
 
@@ -100,10 +102,11 @@ export default function SeoPanel({
         <div className="space-y-4">
           <div>
             <div className="flex justify-between items-baseline mb-1">
-              <label className="block text-xs font-medium text-gray-600">{t('seo.title')}</label>
+              <label htmlFor={`${fid}-title`} className="block text-xs font-medium text-gray-600">{t('seo.title')}</label>
               {counter(pageTitle.length, TITLE_RECOMMENDED)}
             </div>
             <input
+              id={`${fid}-title`}
               type="text"
               value={value.seoTitle}
               onChange={(e) => onChange({ seoTitle: e.target.value })}
@@ -116,10 +119,11 @@ export default function SeoPanel({
 
           <div>
             <div className="flex justify-between items-baseline mb-1">
-              <label className="block text-xs font-medium text-gray-600">{t('seo.description')}</label>
+              <label htmlFor={`${fid}-description`} className="block text-xs font-medium text-gray-600">{t('seo.description')}</label>
               {counter(description.length, DESCRIPTION_RECOMMENDED)}
             </div>
             <textarea
+              id={`${fid}-description`}
               value={value.seoDescription}
               onChange={(e) => onChange({ seoDescription: e.target.value })}
               maxLength={500}
@@ -132,8 +136,8 @@ export default function SeoPanel({
             )}
           </div>
 
-          <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1">{t('seo.image')}</label>
+          <div role="group" aria-labelledby={`${fid}-image`}>
+            <span id={`${fid}-image`} className="block text-xs font-medium text-gray-600 mb-1">{t('seo.image')}</span>
             <p className="text-xs text-gray-400 mb-2">{t('seo.imageHint')}</p>
             <MediaSelect
               wide

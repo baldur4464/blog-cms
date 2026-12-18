@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { errorMessageOf, fieldErrorsOf } from '../api/pages';
@@ -38,6 +38,7 @@ export default function SeoSettingsSection({ canEdit }: { canEdit: boolean }) {
 
 function SeoSettingsForm({ initial, canEdit }: { initial: SeoSettings; canEdit: boolean }) {
   const { t } = useTranslation();
+  const fid = useId();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
 
@@ -74,11 +75,13 @@ function SeoSettingsForm({ initial, canEdit }: { initial: SeoSettings; canEdit: 
         </div>
         {SUPPORTED_LOCALES.map((loc) => (
           <div key={loc}>
-            <label className="block text-xs font-medium text-gray-600 mb-1">
+            <label htmlFor={`${fid}-template-${loc}`} className="block text-xs font-medium text-gray-600 mb-1">
+              <span className="sr-only">{t('seoSettings.titleTemplate')} </span>
               {loc.toUpperCase()}
               {loc === DEFAULT_LOCALE && <span className="ml-1 text-gray-400">({t('settings.default')})</span>}
             </label>
             <input
+              id={`${fid}-template-${loc}`}
               type="text"
               value={settings.titleTemplate[loc] ?? ''}
               onChange={(e) => update({ titleTemplate: { ...settings.titleTemplate, [loc]: e.target.value } })}
@@ -133,9 +136,10 @@ function SeoSettingsForm({ initial, canEdit }: { initial: SeoSettings; canEdit: 
           </span>
         </label>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">{t('seoSettings.robotsExtra')}</label>
+          <label htmlFor={`${fid}-robots`} className="block text-sm font-medium text-gray-700 mb-1">{t('seoSettings.robotsExtra')}</label>
           <p className="text-xs text-gray-400 mb-2">{t('seoSettings.robotsExtraHint')}</p>
           <textarea
+            id={`${fid}-robots`}
             value={settings.robotsExtra ?? ''}
             onChange={(e) => update({ robotsExtra: e.target.value })}
             maxLength={2000}

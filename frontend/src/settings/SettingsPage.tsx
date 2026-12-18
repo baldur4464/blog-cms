@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { siteApi, type SiteSettings } from '../api/site';
@@ -30,6 +30,7 @@ export default function SettingsPage() {
 
 function SettingsForm({ initial }: { initial: SiteSettings }) {
   const { t } = useTranslation();
+  const fid = useId();
   const { user } = useAuth();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
@@ -101,11 +102,12 @@ function SettingsForm({ initial }: { initial: SiteSettings }) {
 
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor={`${fid}-title`} className="block text-sm font-medium text-gray-700 mb-1">
               {t('settings.siteTitle')}
               {locale === DEFAULT_LOCALE ? ' *' : ` (${t('settings.optionalFallback')})`}
             </label>
             <input
+              id={`${fid}-title`}
               type="text"
               value={settings.title[locale] ?? ''}
               onChange={(e) => setTranslation('title', e.target.value)}
@@ -117,8 +119,9 @@ function SettingsForm({ initial }: { initial: SiteSettings }) {
             {errors.get(`title.${locale}`) && <p className="text-xs text-red-600 mt-1">{errors.get(`title.${locale}`)}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">{t('settings.tagline')}</label>
+            <label htmlFor={`${fid}-tagline`} className="block text-sm font-medium text-gray-700 mb-1">{t('settings.tagline')}</label>
             <input
+              id={`${fid}-tagline`}
               type="text"
               value={settings.tagline[locale] ?? ''}
               onChange={(e) => setTranslation('tagline', e.target.value)}

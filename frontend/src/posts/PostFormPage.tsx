@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useState, useId } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -57,6 +57,7 @@ function PostEditor({ post }: { post?: PostDetail }) {
   const { user } = useAuth();
   const { showToast } = useToast();
   const { t, i18n } = useTranslation();
+  const fid = useId();
 
   const [title, setTitle] = useState(post?.title ?? '');
   const [slug, setSlug] = useState(post?.slug ?? '');
@@ -191,8 +192,9 @@ function PostEditor({ post }: { post?: PostDetail }) {
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldTitle')}</label>
+          <label htmlFor={`${fid}-title`} className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldTitle')}</label>
           <input
+            id={`${fid}-title`}
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -204,8 +206,9 @@ function PostEditor({ post }: { post?: PostDetail }) {
 
         {isEdit && (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldSlug')}</label>
+            <label htmlFor={`${fid}-slug`} className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldSlug')}</label>
             <input
+              id={`${fid}-slug`}
               type="text"
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
@@ -217,8 +220,9 @@ function PostEditor({ post }: { post?: PostDetail }) {
         )}
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldExcerpt')}</label>
+          <label htmlFor={`${fid}-excerpt`} className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldExcerpt')}</label>
           <input
+            id={`${fid}-excerpt`}
             type="text"
             value={excerpt}
             onChange={(e) => setExcerpt(e.target.value)}
@@ -229,8 +233,9 @@ function PostEditor({ post }: { post?: PostDetail }) {
 
         {!isEdit && (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldLanguage')}</label>
+            <label htmlFor={`${fid}-locale`} className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldLanguage')}</label>
             <select
+              id={`${fid}-locale`}
               value={locale}
               onChange={(e) => setLocale(e.target.value)}
               className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -246,8 +251,9 @@ function PostEditor({ post }: { post?: PostDetail }) {
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldCategory')}</label>
+            <label htmlFor={`${fid}-category`} className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldCategory')}</label>
             <select
+              id={`${fid}-category`}
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
               className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -262,13 +268,14 @@ function PostEditor({ post }: { post?: PostDetail }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldTags')}</label>
-            <div className="border border-gray-300 rounded-lg px-3 py-2 flex flex-wrap gap-1.5 min-h-[38px]">
+            <span id={`${fid}-tags`} className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldTags')}</span>
+            <div role="group" aria-labelledby={`${fid}-tags`} className="border border-gray-300 rounded-lg px-3 py-2 flex flex-wrap gap-1.5 min-h-[38px]">
               {tags.map((tag) => (
                 <button
                   key={tag.id}
                   type="button"
                   onClick={() => toggleTag(tag.id)}
+                  aria-pressed={selectedTagIds.includes(tag.id)}
                   className={`text-xs px-2 py-0.5 rounded-full border transition-colors ${
                     selectedTagIds.includes(tag.id)
                       ? 'bg-blue-600 text-white border-blue-600'
@@ -282,8 +289,8 @@ function PostEditor({ post }: { post?: PostDetail }) {
           </div>
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldCoverImage')}</label>
+        <div role="group" aria-labelledby={`${fid}-cover`}>
+          <span id={`${fid}-cover`} className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldCoverImage')}</span>
           <p className="text-xs text-gray-500 mb-2">{t('postForm.coverHint')}</p>
           <MediaSelect
             wide
@@ -294,8 +301,8 @@ function PostEditor({ post }: { post?: PostDetail }) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldContent')}</label>
-          <MarkdownEditor value={content} onChange={setContent} />
+          <span id={`${fid}-content`} className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldContent')}</span>
+          <MarkdownEditor value={content} onChange={setContent} labelledBy={`${fid}-content`} />
         </div>
 
         <SeoPanel
@@ -322,6 +329,7 @@ function PostEditor({ post }: { post?: PostDetail }) {
 
           {isEdit && post && (
             <select
+              aria-label={t('postForm.changeStatus')}
               value=""
               disabled={statusMutation.isPending || transitions.length === 0}
               onChange={(e) => {
