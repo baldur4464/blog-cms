@@ -49,6 +49,8 @@ services:
       SETUP_TOKEN: ${SETUP_TOKEN:-}
       # Refresh-Cookie nur über HTTPS. false nur für Tests ohne HTTPS, z. B. im LAN über die IP
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      # Täglich bei GitHub nach einer neuen Version fragen, Hinweis im Admin (ADR-025)
+      UPDATE_CHECK_ENABLED: ${UPDATE_CHECK_ENABLED:-true}
       # Nur für einen Admin auf eigener Origin (Image blog-cms-admin, docs/deployment.md)
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
       COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
