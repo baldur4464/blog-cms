@@ -123,11 +123,11 @@ npm run package:theme   # themes/default/release/default-<version>.zip
 ### Deployment
 
 ```bash
-cp .env.example .env
-docker compose -f docker-compose.prod.yml up -d --build
+cp .env.example .env    # passwords, SITE_PUBLIC_URL; for HTTPS also DOMAIN and PORT=127.0.0.1:8080
+docker compose -f docker-compose.prod.yml --profile https up -d   # or without --profile https
 ```
 
-The backend image already contains the admin (`/admin/`) and the default theme. For site modes (`SITE_MODE`), running the admin on its own domain (recommended) and cross-origin setups, see [`docs/deployment.md`](docs/deployment.md).
+Then open `/admin/` and follow the setup wizard. The image `ghcr.io/baldur4464/blog-cms` contains the admin (`/admin/`) and the default theme; Caddy gets the HTTPS certificate. For site modes (`SITE_MODE`), running the admin on its own domain (recommended) and cross-origin setups, see [`docs/deployment.md`](docs/deployment.md).
 
 ---
 

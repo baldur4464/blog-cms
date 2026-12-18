@@ -35,6 +35,9 @@ spring:
 
 server:
   port: 8080
+  # Hinter Caddy/nginx: X-Forwarded-For/-Proto auswerten (Tomcat RemoteIpValve). Vertraut nur
+  # Proxys aus privaten Netzen (Docker, localhost), Clientadresse und https kommen vom Proxy (ADR-026)
+  forward-headers-strategy: native
   # Bisher übernahm nginx die Kompression; das Backend liefert Admin, Theme und API selbst aus (ADR-026)
   compression:
     enabled: true
@@ -48,7 +51,8 @@ app:
       access-token-ttl: 15m
       refresh-token-ttl: 14d
     cookie:
-      secure: true
+      # false nur für Tests ohne HTTPS (Browser verwerfen Secure-Cookies über http, außer localhost)
+      secure: ${COOKIE_SECURE:true}
       same-site: Strict
       # leer = nur der Host des Admins erhält das Refresh-Cookie (empfohlen, ADR-023 Kapitel 10)
       domain: ${COOKIE_DOMAIN:}
