@@ -129,7 +129,7 @@ curl -fsSL https://github.com/baldur4464/blog-cms/releases/latest/download/insta
 sh install.sh
 ```
 
-The installer asks for your domain, sets up HTTPS with Caddy, generates the secrets and prints the link to the setup wizard. Manual installation, versions, updates, site modes (`SITE_MODE`) and running the admin on its own domain (recommended): [`docs/deployment.md`](docs/deployment.md).
+The installer asks for your domain, sets up HTTPS with Caddy, generates the secrets and prints the link to the setup wizard. Manual installation, versions, backups (`backup.sh`/`restore.sh`), updates, site modes (`SITE_MODE`) and running the admin on its own domain (recommended): [`docs/deployment.md`](docs/deployment.md).
 
 ---
 

@@ -4,8 +4,8 @@
 #   curl -fsSL https://github.com/baldur4464/blog-cms/releases/latest/download/install.sh -o install.sh
 #   sh install.sh
 #
-# Creates ./blog-cms with docker-compose.yml and .env (random secrets), starts the
-# containers and prints the link to the setup wizard.
+# Creates ./blog-cms with docker-compose.yml, .env (random secrets), backup.sh and
+# restore.sh, starts the containers and prints the link to the setup wizard.
 #
 # Non-interactive (all optional, prompts are skipped for the ones that are set):
 #   BLOGCMS_DOMAIN    domain for HTTPS (example.com) or address of the site (http://192.168.1.10)
@@ -13,7 +13,8 @@
 #   BLOGCMS_PORT      port without HTTPS (default 80)
 #   BLOGCMS_DIR       installation directory (default ./blog-cms)
 #   BLOGCMS_VERSION   image tag (default: minor version of this release, e.g. 0.1)
-#   BLOGCMS_SOURCE    where to get docker-compose.yml and env.example: URL or local directory
+#   BLOGCMS_SOURCE    where to get docker-compose.yml, env.example, backup.sh and restore.sh:
+#                     URL or local directory
 #                     (default: the assets of this release)
 set -eu
 
@@ -198,6 +199,9 @@ step "Downloading files"
 mkdir -p "$DIR"
 cd "$DIR"
 fetch docker-compose.yml docker-compose.yml
+fetch backup.sh backup.sh
+fetch restore.sh restore.sh
+chmod +x backup.sh restore.sh
 umask 077
 # Release asset without the leading dot: GitHub renames such assets
 fetch env.example .env
@@ -253,4 +257,6 @@ if [ -n "$PROFILES" ]; then
   info "  The certificate is requested on the first visit; DNS for $DOMAIN must point to this server."
 fi
 info "  Configuration: $(pwd)/.env"
-info "  Commands (in $(pwd)): docker compose ps | docker compose logs app | docker compose pull && docker compose up -d"
+info "  Commands (in $(pwd)):"
+info "    docker compose ps | docker compose logs app"
+info "    Update:  ./backup.sh && docker compose pull && docker compose up -d"
