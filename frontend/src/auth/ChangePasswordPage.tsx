@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
@@ -14,6 +14,7 @@ export default function ChangePasswordPage() {
   const navigate = useNavigate();
   const { showToast } = useToast();
   const { t } = useTranslation();
+  const formId = useId();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -59,10 +60,11 @@ export default function ChangePasswordPage() {
       )}
 
       <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm space-y-4">
-        {error && <p className="text-red-500 text-sm">{error}</p>}
+        {error && <p className="text-red-500 text-sm" role="alert">{error}</p>}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">{t('changePassword.current')}</label>
+          <label htmlFor={`${formId}-current`} className="block text-sm font-medium text-gray-700 mb-1">{t('changePassword.current')}</label>
           <input
+            id={`${formId}-current`}
             type="password"
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
@@ -73,8 +75,9 @@ export default function ChangePasswordPage() {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">{t('changePassword.new')}</label>
+          <label htmlFor={`${formId}-new`} className="block text-sm font-medium text-gray-700 mb-1">{t('changePassword.new')}</label>
           <input
+            id={`${formId}-new`}
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
@@ -85,8 +88,9 @@ export default function ChangePasswordPage() {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">{t('changePassword.confirm')}</label>
+          <label htmlFor={`${formId}-confirm`} className="block text-sm font-medium text-gray-700 mb-1">{t('changePassword.confirm')}</label>
           <input
+            id={`${formId}-confirm`}
             type="password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
