@@ -134,4 +134,18 @@ class ThemePackageReaderTest {
         assertThat(ThemePackageReader.checkPath("dist/.htaccess")).isNotNull();
         assertThat(ThemePackageReader.checkPath("dist/LICENSE")).isNotNull();
     }
+
+    @Test
+    void recognisesJunkFiles() {
+        assertThat(ThemePackageReader.isJunk("__MACOSX/my-theme/._theme.json")).isTrue();
+        assertThat(ThemePackageReader.isJunk("my-theme/__MACOSX/x")).isTrue();
+        assertThat(ThemePackageReader.isJunk(".DS_Store")).isTrue();
+        assertThat(ThemePackageReader.isJunk("my-theme/dist/Thumbs.db")).isTrue();
+        assertThat(ThemePackageReader.isJunk("my-theme/desktop.ini")).isTrue();
+        assertThat(ThemePackageReader.isJunk("my-theme/dist/index.html")).isFalse();
+        assertThat(ThemePackageReader.isJunk("my-theme/__MACOSX")).isFalse();
+        assertThat(ThemePackageReader.isJunk("my-theme/x.DS_Store")).isFalse();
+        assertThat(ThemePackageReader.isJunk("__MACOSX/".repeat(20_000) + "x")).isTrue();
+        assertThat(ThemePackageReader.isJunk("a/".repeat(50_000) + "x")).isFalse();
+    }
 }

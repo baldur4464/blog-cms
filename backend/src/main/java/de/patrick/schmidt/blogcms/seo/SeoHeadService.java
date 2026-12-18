@@ -392,7 +392,7 @@ public class SeoHeadService {
 
     /** Erstes Pfadsegment als Sprache der 404-Seite, sonst Default-Locale. */
     private String guessLocale(String path) {
-        String clean = path.replaceFirst("[?#].*$", "");
+        String clean = pathOnly(path);
         String first = Arrays.stream(clean.split("/")).filter(s -> !s.isEmpty()).findFirst().orElse("");
         return localeService.getSupportedLocales().stream()
                 .map(Locale::toLanguageTag)
@@ -410,13 +410,24 @@ public class SeoHeadService {
         if (q < 0) {
             return 1;
         }
-        String query = path.substring(q + 1).replaceFirst("#.*$", "");
+        String query = cutAt(path.substring(q + 1), '#');
         Matcher m = PAGE_PARAM.matcher(query);
         return m.find() ? Math.max(1, Integer.parseInt(m.group(1))) : 1;
     }
 
     private static boolean isRoot(String path) {
-        return path.replaceFirst("[?#].*$", "").replaceAll("/+", "/").equals("/");
+        String clean = pathOnly(path);
+        return !clean.isEmpty() && clean.chars().allMatch(c -> c == '/');
+    }
+
+    /** Pfad ohne Query und Fragment (indexOf statt Regex: kein Backtracking bei Eingaben wie {@code ####…}). */
+    static String pathOnly(String path) {
+        return cutAt(cutAt(path, '?'), '#');
+    }
+
+    private static String cutAt(String s, char c) {
+        int i = s.indexOf(c);
+        return i < 0 ? s : s.substring(0, i);
     }
 
     /** OG-Locale-Format {@code de_DE}; ohne Region nur die Sprache. */
