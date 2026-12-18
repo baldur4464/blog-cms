@@ -61,7 +61,7 @@ jobs:
       # heißt die Compose-Datei docker-compose.yml, damit docker compose sie ohne -f findet
       - name: Installer files
         run: |
-          cp scripts/install.sh "$RUNNER_TEMP/assets/install.sh"
+          cp scripts/install.sh scripts/backup.sh scripts/restore.sh "$RUNNER_TEMP/assets/"
           cp docker-compose.prod.yml "$RUNNER_TEMP/assets/docker-compose.yml"
           cp .env.example "$RUNNER_TEMP/assets/env.example"   # GitHub benennt Assets mit führendem Punkt um
           grep -q "RELEASE=\"${TAG#v}\"" "$RUNNER_TEMP/assets/install.sh" || { echo "install.sh does not carry version ${TAG#v}"; exit 1; }
@@ -72,5 +72,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd "$RUNNER_TEMP/assets"
-          gh release upload "${{ needs.release-please.outputs.tag_name }}" *.zip install.sh docker-compose.yml env.example \
+          gh release upload "${{ needs.release-please.outputs.tag_name }}" *.zip install.sh backup.sh restore.sh docker-compose.yml env.example \
             --clobber --repo "${{ github.repository }}"

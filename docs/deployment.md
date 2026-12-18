@@ -227,3 +227,87 @@ This works across subdomains of the same site, such as `admin.example.com` and
 * Extra CSP sources for themes (e.g. web fonts) go in `app.themes.csp`. The default config
   allows Google Fonts for the default theme.
 * If no theme is usable, the website returns `503` with a short notice page.
+
+## Backups
+
+The installer puts `backup.sh` and `restore.sh` next to `docker-compose.yml` (they are also
+release assets). Run them in the installation directory:
+
+```bash
+./backup.sh
+```
+
+This writes `backups/<date>/` with
+
+* `db.dump`: the database (`pg_dump` custom format),
+* `storage.tar.gz`: media and installed themes,
+* `version.txt`: the blog-cms version the backup was taken with.
+
+The app keeps running during the backup. The directory is only readable by its owner
+because the dump contains password hashes. `.env` (your secrets and settings) is not part
+of the backup: keep a copy of it in a safe place.
+
+| Variable      | Meaning                                                              |
+|---------------|----------------------------------------------------------------------|
+| `BACKUP_KEEP` | keep only the newest N backups, e.g. `BACKUP_KEEP=14`                |
+| `BACKUP_DIR`  | target directory (default `backups` in the installation directory)   |
+| `BLOGCMS_DIR` | installation directory, if the script lives somewhere else           |
+
+Daily backups with cron (`crontab -e`), keeping two weeks:
+
+```cron
+30 3 * * * cd /opt/blog-cms && BACKUP_KEEP=14 ./backup.sh >/dev/null
+```
+
+Backups on the same disk do not help if the server is lost: copy `backups/` and `.env`
+elsewhere, e.g. with `rsync` or `restic`.
+
+### Restore
+
+```bash
+./restore.sh backups/2026-12-18T03-30-00Z
+```
+
+`restore.sh` asks you to type `restore` (or pass `--yes`), stops the app, replaces the
+database and all media and themes with the backup and starts the app again. Everything
+created after the backup is lost.
+
+* A backup from an older version is fine: the app migrates the database on start.
+* A backup from a newer version needs that version: set `BLOGCMS_VERSION` in `.env` first
+  (the script warns about this).
+* On a new server: copy `docker-compose.yml`, `.env` and the scripts (or run the
+  installer), start blog-cms with `docker compose up -d`, then restore. A different
+  `DB_PASSWORD` does not matter; a different `JWT_SECRET` only signs everyone out.
+
+In a repository checkout, name the compose file:
+
+```bash
+COMPOSE_FILE=docker-compose.prod.yml scripts/backup.sh
+```
+
+## Updates
+
+```bash
+./backup.sh
+docker compose pull
+docker compose up -d
+```
+
+* `BLOGCMS_VERSION` in `.env` decides what `pull` fetches (see [Versions](#versions)). With
+  `0.1` you get bug fixes of 0.1; for 0.2, change it to `0.2` and run the commands above.
+  Read the [release notes](https://github.com/baldur4464/blog-cms/releases) first, especially
+  "Upgrade notes".
+* Database migrations run when the app starts. Skipping versions is fine (e.g. 0.1 → 0.3),
+  unless the release notes say otherwise.
+* There is no downgrade: once a newer version has migrated the database, an older one does
+  not start with it. To go back, set the old `BLOGCMS_VERSION` and restore the backup taken
+  before the update.
+* The default theme comes with the image and is updated with it; uploaded themes stay as
+  they are.
+* Don't use automatic updaters such as Watchtower: an update should happen after a backup,
+  when you can check the result.
+* `docker compose pull` also fetches updates of PostgreSQL 17 and Caddy 2. A new
+  PostgreSQL major version (e.g. 18) needs a dump and restore; a release will say so if
+  that becomes necessary.
+* Newer releases may change `docker-compose.yml`; the release notes say when you should
+  download it again (keep your `.env`).
