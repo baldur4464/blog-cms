@@ -89,6 +89,10 @@ app:
     # Token für den Einrichtungsassistenten; leer = zufällig beim Start, steht im Log
     token: ${SETUP_TOKEN:}
 
+  # ADR-025 Kapitel 8: täglich das neueste Release bei GitHub abfragen, Hinweis im Admin
+  update-check:
+    enabled: ${UPDATE_CHECK_ENABLED:true}
+
   i18n:
     default-locale: de
     supported-locales:

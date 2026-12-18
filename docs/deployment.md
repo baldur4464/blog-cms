@@ -293,6 +293,11 @@ docker compose pull
 docker compose up -d
 ```
 
+* **Update notice:** once a day, blog-cms asks the GitHub API for the latest release. If it
+  is newer than the installed version, admins see a notice with a link to the release notes
+  at the top of the admin. Only the request itself is sent, no data about your installation.
+  Turn it off with `UPDATE_CHECK_ENABLED=false` in `.env`. Development and `edge` builds
+  don't check.
 * `BLOGCMS_VERSION` in `.env` decides what `pull` fetches (see [Versions](#versions)). With
   `0.1` you get bug fixes of 0.1; for 0.2, change it to `0.2` and run the commands above.
   Read the [release notes](https://github.com/baldur4464/blog-cms/releases) first, especially

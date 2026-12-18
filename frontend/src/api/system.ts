@@ -14,6 +14,10 @@ export interface SystemInfo {
   publicUrl: string | null;
   /** Gültige Routen-Muster der Website, z. B. { post: '/{locale}/blog/{slug}' }. */
   routes: Record<string, string>;
+  /** Neuere Release-Version, null wenn keine bekannt oder der Update-Check aus ist (ADR-025 Kapitel 8). */
+  latestVersion: string | null;
+  /** Release-Notes zu latestVersion. */
+  releaseUrl: string | null;
 }
 
 export type RouteKey = 'home' | 'page' | 'blog' | 'post' | 'category';

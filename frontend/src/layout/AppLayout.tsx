@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/useAuth';
 import Sidebar from './Sidebar';
 import Footer from './Footer';
+import UpdateNotice from './UpdateNotice';
 
 export default function AppLayout() {
   const { user, isLoading } = useAuth();
@@ -30,6 +31,7 @@ export default function AppLayout() {
     <div className="flex min-h-screen bg-gray-50">
       <Sidebar />
       <div className="flex-1 flex flex-col min-h-screen">
+        <UpdateNotice />
         <main className="flex-1 overflow-auto">
           <Outlet />
         </main>
