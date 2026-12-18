@@ -2,6 +2,7 @@ package de.patrick.schmidt.blogcms.seo;
 
 import de.patrick.schmidt.blogcms.seo.dto.SeoHead;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -31,5 +32,21 @@ class SeoHeadServiceTest {
         assertThat(SeoHeadService.withQuery(moved, "/de/blog/alt?utm=x&page=2").location()).isEqualTo("/de/blog/neu?utm=x&page=2");
         assertThat(SeoHeadService.withQuery(moved, "/de/blog/alt?utm=x#top").location()).isEqualTo("/de/blog/neu?utm=x");
         assertThat(SeoHeadService.withQuery(moved, "/de/blog/alt?").location()).isEqualTo("/de/blog/neu");
+    }
+
+    @Test
+    void stripsQueryAndFragmentFromPath() {
+        assertThat(SeoHeadService.pathOnly("/de/blog")).isEqualTo("/de/blog");
+        assertThat(SeoHeadService.pathOnly("/de/blog?page=2#top")).isEqualTo("/de/blog");
+        assertThat(SeoHeadService.pathOnly("/de/blog#top?x")).isEqualTo("/de/blog");
+        assertThat(SeoHeadService.pathOnly("?x")).isEmpty();
+    }
+
+    @Test
+    @Timeout(2)
+    void handlesLongCraftedPathsQuickly() {
+        String hashes = "#".repeat(200_000) + "\nx";
+        assertThat(SeoHeadService.pathOnly(hashes)).isEmpty();
+        assertThat(SeoHeadService.pageParam("/?" + hashes)).isEqualTo(1);
     }
 }

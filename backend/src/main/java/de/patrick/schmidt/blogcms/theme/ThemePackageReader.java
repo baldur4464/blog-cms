@@ -39,7 +39,7 @@ public class ThemePackageReader {
 
     private static final Pattern SAFE_SEGMENT = Pattern.compile("[A-Za-z0-9._@+~-]{1,255}");
     /** Von ZIP-Programmen erzeugter Ballast – wird übersprungen. */
-    private static final Pattern JUNK = Pattern.compile("(^|.*/)(__MACOSX/.*|\\.DS_Store|Thumbs\\.db|desktop\\.ini)$");
+    private static final Set<String> JUNK_FILES = Set.of(".DS_Store", "Thumbs.db", "desktop.ini");
     private static final int MAX_REPORTED = 10;
 
     private final ThemeProperties properties;
@@ -62,7 +62,7 @@ public class ThemePackageReader {
             ZipEntry entry;
             while ((entry = in.getNextEntry()) != null) {
                 String name = entry.getName();
-                if (entry.isDirectory() || JUNK.matcher(name).matches()) {
+                if (entry.isDirectory() || isJunk(name)) {
                     continue;
                 }
                 if (++files > properties.getMaxFiles()) {
@@ -149,6 +149,21 @@ public class ThemePackageReader {
             }
         }
         return null;
+    }
+
+    /**
+     * Systemdateien, die Packprogramme mit einpacken: alles unter {@code __MACOSX/} sowie
+     * {@code .DS_Store}, {@code Thumbs.db}, {@code desktop.ini} in beliebiger Tiefe.
+     * Segmentweise statt per Regex, damit lange Namen kein Backtracking auslösen.
+     */
+    static boolean isJunk(String name) {
+        String[] segments = name.split("/", -1);
+        for (int i = 0; i < segments.length - 1; i++) {
+            if (segments[i].equals("__MACOSX")) {
+                return true;
+            }
+        }
+        return JUNK_FILES.contains(segments[segments.length - 1]);
     }
 
     /** @return Message-Key des Problems oder {@code null}, wenn der Pfad zulässig ist. */
