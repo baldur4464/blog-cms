@@ -3,15 +3,18 @@
 ## [0.2.0](https://github.com/baldur4464/blog-cms/compare/v0.1.0...v0.2.0) (2026-12-18)
 
 
+### Upgrade notes
+
+* `BLOGCMS_VERSION=0.1` in `.env` stays on 0.1.x. To update: run `./backup.sh`, set `BLOGCMS_VERSION=0.2` in `.env`, then `docker compose pull && docker compose up -d`.
+* New setting `UPDATE_CHECK_ENABLED` (default `true`): once a day the app asks the GitHub API for the latest release and shows admins a notice. Only the request itself is sent. To turn it off, set `UPDATE_CHECK_ENABLED=false` in `.env` and use the `docker-compose.yml` of this release (keep your `.env`); older compose files do not pass the variable to the app.
+
 ### Features
 
-* notice about new versions in the admin (ADR-025 step 6) ([a8a42e2](https://github.com/baldur4464/blog-cms/commit/a8a42e26d8e3be143d12c0f3fe9bb0bf2523b60a))
 * notice about new versions in the admin (ADR-025 step 6) ([f17a8ce](https://github.com/baldur4464/blog-cms/commit/f17a8ce5181a2a6d0aa5b426fa48ad289343058d))
 
 
 ### Bug Fixes
 
-* **admin:** link login and change-password labels to their inputs ([acbbedd](https://github.com/baldur4464/blog-cms/commit/acbbedd38e2e0cb9eb1de35a9a670af7ee8b2d62))
 * **admin:** link login and change-password labels to their inputs ([8b3a13f](https://github.com/baldur4464/blog-cms/commit/8b3a13f742767af6a430268fdc181a1fb4894a92))
 
 ## 0.1.0 (2026-12-18)
