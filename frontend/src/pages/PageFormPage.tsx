@@ -1,4 +1,4 @@
-import { type FormEvent, useMemo, useState } from 'react';
+import { type FormEvent, useMemo, useState, useId } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -79,6 +79,7 @@ function PageEditor({ page, source, translationOf, initialLocale }: EditorProps)
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const { t, i18n } = useTranslation();
+  const fid = useId();
 
   const initial = page ?? source;
   const [title, setTitle] = useState(initial?.title ?? '');
@@ -268,13 +269,14 @@ function PageEditor({ page, source, translationOf, initialLocale }: EditorProps)
       <form onSubmit={handleSubmit} className="space-y-5">
         <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldTitle')}</label>
-            <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200} className={inputClass} />
+            <label htmlFor={`${fid}-title`} className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldTitle')}</label>
+            <input id={`${fid}-title`} type="text" value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200} className={inputClass} />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldSlug')}</label>
+              <label htmlFor={`${fid}-slug`} className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldSlug')}</label>
               <input
+                id={`${fid}-slug`}
                 type="text"
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
@@ -285,8 +287,8 @@ function PageEditor({ page, source, translationOf, initialLocale }: EditorProps)
             </div>
             {!isEdit && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldLanguage')}</label>
-                <select value={locale} onChange={(e) => setLocale(e.target.value)} className={inputClass}>
+                <label htmlFor={`${fid}-locale`} className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldLanguage')}</label>
+                <select id={`${fid}-locale`} value={locale} onChange={(e) => setLocale(e.target.value)} className={inputClass}>
                   {SUPPORTED_LOCALES.map((loc) => (
                     <option key={loc} value={loc}>
                       {loc.toUpperCase()}
@@ -339,6 +341,7 @@ function PageEditor({ page, source, translationOf, initialLocale }: EditorProps)
                       value={section.anchor ?? ''}
                       onChange={(e) => updateSection(i, { anchor: e.target.value || null })}
                       placeholder={t('pageForm.anchor')}
+                      aria-label={t('links.anchor')}
                       className="text-xs font-mono border border-gray-200 rounded px-2 py-1 w-36"
                     />
                     {errors.get(`${path}.anchor`) && <span className="text-xs text-red-600">{errors.get(`${path}.anchor`)}</span>}
@@ -387,7 +390,7 @@ function PageEditor({ page, source, translationOf, initialLocale }: EditorProps)
           </div>
 
           <div className="flex items-center gap-2 mt-3">
-            <select value={newType} onChange={(e) => setNewType(e.target.value)} className="text-sm border border-gray-300 rounded-lg px-3 py-2 bg-white">
+            <select aria-label={t('pageForm.sectionType')} value={newType} onChange={(e) => setNewType(e.target.value)} className="text-sm border border-gray-300 rounded-lg px-3 py-2 bg-white">
               <option value="">{t('pageForm.chooseSectionType')}</option>
               {sectionTypes.map((s) => (
                 <option key={s.type} value={s.type}>
@@ -417,6 +420,7 @@ function PageEditor({ page, source, translationOf, initialLocale }: EditorProps)
 
           {page && (
             <select
+              aria-label={t('postForm.changeStatus')}
               value=""
               disabled={statusMutation.isPending}
               onChange={(e) => {

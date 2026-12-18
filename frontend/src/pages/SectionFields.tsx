@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import type { FieldSpec, LinkTarget, SectionData } from '../api/pages';
@@ -51,6 +52,8 @@ export function ObjectFields({ specs, value, onChange, path, errors, anchors }: 
 
 interface FieldProps {
   spec: FieldSpec;
+  /** id des Eingabefelds (einfache Felder) bzw. des Labels (Editor). */
+  id?: string;
   value: unknown;
   onChange: (value: unknown) => void;
   path: string;
@@ -58,8 +61,12 @@ interface FieldProps {
   anchors: string[];
 }
 
+/** Arten mit genau einem Eingabefeld: Label per htmlFor; alle anderen sind Gruppen. */
+const SINGLE_CONTROL = new Set(['TEXT', 'ENUM', 'INTEGER', 'CATEGORY']);
+
 function FieldInput({ spec, value, onChange, path, errors, anchors }: FieldProps) {
   const { t } = useTranslation();
+  const id = useId();
   const label = t(`sections.fields.${spec.name}`, { defaultValue: spec.name });
   // Fehler direkt am Feld oder an einem Unterfeld (z. B. link.url)
   const ownErrors = [...errors.entries()].filter(
@@ -68,11 +75,26 @@ function FieldInput({ spec, value, onChange, path, errors, anchors }: FieldProps
 
   return (
     <div>
-      <label className="block text-xs font-medium text-gray-600 mb-1">
-        {label}
-        {spec.required && <span className="text-red-500"> *</span>}
-      </label>
-      <Control spec={spec} value={value} onChange={onChange} path={path} errors={errors} anchors={anchors} />
+      {SINGLE_CONTROL.has(spec.kind) ? (
+        <label htmlFor={id} className="block text-xs font-medium text-gray-600 mb-1">
+          {label}
+          {spec.required && <span className="text-red-500"> *</span>}
+        </label>
+      ) : (
+        <span id={`${id}-label`} className="block text-xs font-medium text-gray-600 mb-1">
+          {label}
+          {spec.required && <span className="text-red-500"> *</span>}
+        </span>
+      )}
+      {SINGLE_CONTROL.has(spec.kind) ? (
+        <Control spec={spec} id={id} value={value} onChange={onChange} path={path} errors={errors} anchors={anchors} />
+      ) : spec.kind === 'MARKDOWN' ? (
+        <Control spec={spec} id={`${id}-label`} value={value} onChange={onChange} path={path} errors={errors} anchors={anchors} />
+      ) : (
+        <div role="group" aria-labelledby={`${id}-label`}>
+          <Control spec={spec} value={value} onChange={onChange} path={path} errors={errors} anchors={anchors} />
+        </div>
+      )}
       {ownErrors.map(([p, msg]) => (
         <p key={p} className="text-xs text-red-600 mt-1">
           {msg}
@@ -87,7 +109,7 @@ function isNested(spec: FieldSpec) {
   return spec.kind === 'OBJECT' || spec.kind === 'LIST';
 }
 
-function Control({ spec, value, onChange, path, errors, anchors }: FieldProps) {
+function Control({ spec, id, value, onChange, path, errors, anchors }: FieldProps) {
   const { t } = useTranslation();
   const { data: categories = [] } = useQuery({
     queryKey: ['categories-public'],
@@ -99,6 +121,7 @@ function Control({ spec, value, onChange, path, errors, anchors }: FieldProps) {
     case 'TEXT':
       return (
         <input
+          id={id}
           type="text"
           value={(value as string) ?? ''}
           maxLength={spec.max}
@@ -108,7 +131,7 @@ function Control({ spec, value, onChange, path, errors, anchors }: FieldProps) {
       );
     case 'MARKDOWN':
       return (
-        <MarkdownEditor compact value={(value as string) ?? ''} maxLength={spec.max} onChange={(v) => onChange(v.trim() ? v : '')} />
+        <MarkdownEditor compact labelledBy={id} value={(value as string) ?? ''} maxLength={spec.max} onChange={(v) => onChange(v.trim() ? v : '')} />
       );
     case 'MEDIA':
       return <MediaSelect value={value ? [value as string] : []} onChange={(ids) => onChange(ids[0])} />;
@@ -125,7 +148,7 @@ function Control({ spec, value, onChange, path, errors, anchors }: FieldProps) {
       );
     case 'ENUM':
       return (
-        <select value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} className={inputClass}>
+        <select id={id} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} className={inputClass}>
           {!spec.required && <option value="">{t('common.none')}</option>}
           {spec.values?.map((v) => (
             <option key={v} value={v}>
@@ -137,6 +160,7 @@ function Control({ spec, value, onChange, path, errors, anchors }: FieldProps) {
     case 'INTEGER':
       return (
         <input
+          id={id}
           type="number"
           value={(value as number) ?? ''}
           min={spec.min}
@@ -147,7 +171,7 @@ function Control({ spec, value, onChange, path, errors, anchors }: FieldProps) {
       );
     case 'CATEGORY':
       return (
-        <select value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} className={inputClass}>
+        <select id={id} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} className={inputClass}>
           <option value="">{t('sections.allCategories')}</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>

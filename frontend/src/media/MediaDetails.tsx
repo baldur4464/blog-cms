@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -30,6 +30,7 @@ const inputClass =
 /** Detail-Panel: Vorschau, Infos, Metadaten (speichern beim Verlassen des Feldes), Verwendung, Löschen (ADR-021 Kapitel 9). */
 export default function MediaDetails({ media: initial, fields = ALL_FIELDS, onDeleted, onClose }: Props) {
   const { t, i18n } = useTranslation();
+  const urlId = useId();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
 
@@ -121,9 +122,9 @@ export default function MediaDetails({ media: initial, fields = ALL_FIELDS, onDe
       <MetadataForm key={media.id} media={media} fields={fields} />
 
       <div>
-        <label className="block text-xs font-medium text-gray-600 mb-1">{t('media.url')}</label>
+        <label htmlFor={urlId} className="block text-xs font-medium text-gray-600 mb-1">{t('media.url')}</label>
         <div className="flex gap-1">
-          <input readOnly value={media.url} className={`${inputClass} bg-gray-50 text-gray-600`} onFocus={(e) => e.target.select()} />
+          <input id={urlId} readOnly value={media.url} className={`${inputClass} bg-gray-50 text-gray-600`} onFocus={(e) => e.target.select()} />
           <button
             type="button"
             onClick={copyUrl}
