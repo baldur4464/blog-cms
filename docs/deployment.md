@@ -3,6 +3,7 @@
 This guide covers running blog-cms with Docker Compose: `docker-compose.yml` from a release
 (installer or by hand), `docker-compose.prod.yml` in the repository.
 Background: ADR-023 (themes, site modes, admin under `/admin`), ADR-026 (installation).
+New to blog-cms? Start with the step-by-step [installation guide](installation.md).
 
 ## Images
 
