@@ -60,6 +60,7 @@ export default function LinkTargetInput({ value, onChange, allowedTypes, anchors
             value={value?.anchor ?? ''}
             onChange={(e) => onChange({ ...value, type, anchor: e.target.value || undefined })}
             placeholder={t('links.anchorOptional')}
+            aria-label={t('links.anchor')}
             className={`${inputClass} w-40 font-mono`}
           />
         </>
@@ -87,6 +88,7 @@ export default function LinkTargetInput({ value, onChange, allowedTypes, anchors
           value={value?.url ?? ''}
           onChange={(e) => onChange({ type, url: e.target.value })}
           placeholder="https://…"
+          aria-label={t('links.types.URL')}
           className={`${inputClass} flex-1 min-w-64`}
         />
       )}

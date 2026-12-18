@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import EditorDialog from './EditorDialog';
 
@@ -16,6 +16,7 @@ const inputClass =
 
 export default function LinkDialog({ initialUrl, askText, onClose, onSubmit, onRemove }: Props) {
   const { t } = useTranslation();
+  const fid = useId();
   const [url, setUrl] = useState(initialUrl);
   const [text, setText] = useState('');
 
@@ -28,13 +29,13 @@ export default function LinkDialog({ initialUrl, askText, onClose, onSubmit, onR
       onSubmit={() => onSubmit(url.trim(), text.trim())}
     >
       <div>
-        <label className="block text-xs font-medium text-gray-600 mb-1">{t('editor.linkUrl')}</label>
-        <input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://… / /blog/…" className={inputClass} />
+        <label htmlFor={`${fid}-url`} className="block text-xs font-medium text-gray-600 mb-1">{t('editor.linkUrl')}</label>
+        <input id={`${fid}-url`} autoFocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://… / /blog/…" className={inputClass} />
       </div>
       {askText && (
         <div>
-          <label className="block text-xs font-medium text-gray-600 mb-1">{t('editor.linkText')}</label>
-          <input value={text} onChange={(e) => setText(e.target.value)} className={inputClass} />
+          <label htmlFor={`${fid}-text`} className="block text-xs font-medium text-gray-600 mb-1">{t('editor.linkText')}</label>
+          <input id={`${fid}-text`} value={text} onChange={(e) => setText(e.target.value)} className={inputClass} />
         </div>
       )}
       {onRemove && (

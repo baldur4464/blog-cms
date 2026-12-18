@@ -18,13 +18,15 @@ interface Props {
   /** Kompakte Variante, z. B. für Sektionsfelder. */
   compact?: boolean;
   maxLength?: number;
+  /** id des sichtbaren Labels; benennt Editor und Quelltext-Ansicht für Screenreader. */
+  labelledBy?: string;
 }
 
 /**
  * WYSIWYG-Editor auf Basis von Tiptap, der Markdown liest und schreibt (ADR-019).
  * Umschaltbar auf die Markdown-Quelltext-Ansicht.
  */
-export default function MarkdownEditor({ value, onChange, compact = false, maxLength }: Props) {
+export default function MarkdownEditor({ value, onChange, compact = false, maxLength, labelledBy }: Props) {
   const { t } = useTranslation();
   const { showToast } = useToast();
   const [mode, setMode] = useState<EditorMode>('wysiwyg');
@@ -59,6 +61,9 @@ export default function MarkdownEditor({ value, onChange, compact = false, maxLe
     editorProps: {
       attributes: {
         class: `prose ${compact ? 'prose-sm min-h-32' : 'min-h-96'} max-w-none px-4 py-3 focus:outline-none`,
+        role: 'textbox',
+        'aria-multiline': 'true',
+        ...(labelledBy ? { 'aria-labelledby': labelledBy } : {}),
       },
       handlePaste: (_view, event) => handleFiles(event.clipboardData?.files),
       handleDrop: (view, event, _slice, moved) => {
@@ -139,7 +144,8 @@ export default function MarkdownEditor({ value, onChange, compact = false, maxLe
           onChange={(e) => onChange(e.target.value)}
           spellCheck={false}
           className={`block w-full ${compact ? 'min-h-32' : 'min-h-96'} px-4 py-3 text-sm font-mono resize-y rounded-b-lg focus:outline-none`}
-          aria-label={t('editor.sourceView')}
+          aria-label={labelledBy ? undefined : t('editor.sourceView')}
+          aria-labelledby={labelledBy}
         />
       )}
 
