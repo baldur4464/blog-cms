@@ -477,6 +477,12 @@ const de = {
     submitting: 'Anmelden…',
     invalid: 'Ungültige Anmeldedaten.',
   },
+  update: {
+    available: 'blog-cms {{version}} ist verfügbar (installiert: {{current}}).',
+    notes: 'Release-Notes',
+    howTo: 'Vor dem Update ein Backup anlegen: ./backup.sh && docker compose pull && docker compose up -d',
+    dismiss: 'Ausblenden',
+  },
   setup: {
     progress: 'Fortschritt der Einrichtung',
     step: { token: 'Willkommen', account: 'Admin-Konto', site: 'Website', done: 'Fertig' },
@@ -990,6 +996,12 @@ const en: typeof de = {
     submit: 'Sign in',
     submitting: 'Signing in…',
     invalid: 'Invalid credentials.',
+  },
+  update: {
+    available: 'blog-cms {{version}} is available (installed: {{current}}).',
+    notes: 'Release notes',
+    howTo: 'Take a backup before updating: ./backup.sh && docker compose pull && docker compose up -d',
+    dismiss: 'Dismiss',
   },
   setup: {
     progress: 'Setup progress',

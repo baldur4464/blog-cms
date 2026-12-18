@@ -32,4 +32,14 @@ public class CmsVersion {
     public Optional<SemVer> semVer() {
         return SemVer.parse(version);
     }
+
+    /**
+     * Nur für Release-Builds ({@code X.Y.Z}): {@code dev}, Vorabversionen und edge-Builds
+     * ({@code 0.0.0+edge.<sha>}) sind leer.
+     */
+    public Optional<SemVer> release() {
+        return version != null && !version.contains("+")
+                ? semVer().filter(v -> v.preRelease() == null)
+                : Optional.empty();
+    }
 }
