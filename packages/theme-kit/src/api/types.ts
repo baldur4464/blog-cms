@@ -91,24 +91,24 @@ export type HeroSection = SectionBase<'hero', {
 
 export type TextSection = SectionBase<'text', {
   title?: string | null
-  markdown: string
+  html: string
 }>
 
 export type ImageTextSection = SectionBase<'image_text', {
   title?: string | null
-  markdown: string
+  html: string
   image?: Media | null
   imagePosition: 'LEFT' | 'RIGHT'
 }>
 
 export type FeaturesSection = SectionBase<'features', {
   title?: string | null
-  items: { title: string; markdown?: string | null; image?: Media | null }[]
+  items: { title: string; html?: string | null; image?: Media | null }[]
 }>
 
 export type CtaSection = SectionBase<'cta', {
   title: string
-  markdown?: string | null
+  html?: string | null
   button: Cta
 }>
 

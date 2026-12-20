@@ -11,7 +11,7 @@ ausgelegt.
 | Links       | `linkHref`, `<SmartLink>` – Link-Ziele aus dem CMS → URL-Schema (ADR-020 Kap. 10)   |
 | Sprachen    | `useLocale`, `isSupportedLocale`, `detectLocale`, `localeMap`, `formatDate`         |
 | Medien      | `<Img>` mit `srcset` aus den Varianten (ADR-021), `mediaUrl`                        |
-| Markdown    | `<Markdown>` mit Router-Links und Medien-URLs (ADR-019)                             |
+| Fließtext   | `<RichText>` – HTML aus dem CMS mit Router-Links und Medien-URLs (ADR-027)          |
 | SEO         | `useSeoHead(path)`, `applySeoHead` – Titel, Canonical, hreflang, Open Graph (ADR-024) |
 | Packaging   | CLI `blog-cms-theme package` – Theme-ZIP nach ADR-023 Kapitel 4                     |
 
@@ -36,6 +36,23 @@ function Header() {
 ```
 
 Die Hooks erwarten einen `QueryClientProvider` und einen React Router mit `/:locale/…`.
+
+### Fließtext
+
+Beiträge (`content`) und Sektionsfelder (`html`) enthalten HTML mit festem Vokabular ohne
+Klassen und Inline-Styles. Das Theme gestaltet es unterhalb von `.prose`:
+
+```tsx
+<RichText>{post.content}</RichText>
+```
+
+```text
+p br h2 h3 h4 strong em s code  pre > code.language-*  a  ul ol li
+blockquote hr img  table thead tbody tr th td
+```
+
+Listenpunkte und Tabellenzellen enthalten in der Regel Absätze (`li > p`, `td > p`).
+Das Vokabular gehört zum Theme-Vertrag und steht in ADR-027 Kapitel 3.
 
 ### Metadaten im `<head>`
 

@@ -8,7 +8,7 @@ import { tagsApi } from '../api/tags';
 import { useAuth } from '../auth/useAuth';
 import { useToast } from '../components/useToast';
 import { SUPPORTED_LOCALES } from '../i18n';
-import MarkdownEditor from '../components/editor/MarkdownEditor';
+import RichTextEditor from '../components/editor/RichTextEditor';
 import MediaSelect from '../components/MediaSelect';
 import SeoPanel from '../components/SeoPanel';
 import SlugRedirects from '../components/SlugRedirects';
@@ -302,7 +302,7 @@ function PostEditor({ post }: { post?: PostDetail }) {
 
         <div>
           <span id={`${fid}-content`} className="block text-sm font-medium text-gray-700 mb-1">{t('postForm.fieldContent')}</span>
-          <MarkdownEditor value={content} onChange={setContent} labelledBy={`${fid}-content`} />
+          <RichTextEditor value={content} onChange={setContent} labelledBy={`${fid}-content`} />
         </div>
 
         <SeoPanel

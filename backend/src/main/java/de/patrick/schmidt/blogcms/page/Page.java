@@ -23,8 +23,8 @@ import java.util.UUID;
 @Builder
 public class Page extends BaseEntity {
 
-    /** Aktuelle Version des Sektionsschemas (ADR-020 Kapitel 4). */
-    public static final int SECTIONS_SCHEMA_VERSION = 1;
+    /** Aktuelle Version des Sektionsschemas (ADR-020 Kapitel 4); 2 = HTML statt Markdown (ADR-027). */
+    public static final int SECTIONS_SCHEMA_VERSION = 2;
 
     @Column(nullable = false, length = 35)
     private String locale;

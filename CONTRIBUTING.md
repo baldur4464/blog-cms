@@ -14,7 +14,7 @@ Before contributing, please understand the core principles of this project:
 - **Extensibility first** – features should be designed with future plugins and extensions in mind
 - **Clear boundaries** – core must not depend on plugins or external modules
 - **API-first design** – all functionality is exposed via stable REST APIs
-- **Markdown-based content** – posts are stored in Markdown format
+- **Semantic HTML content** – content is stored as HTML with a fixed vocabulary ([ADR-027](docs/adr/ADR-027.md))
 - **UUID-based IDs** – all entities use UUIDs
 - **Auditing enabled** – all core entities track creation and update timestamps
 

@@ -24,7 +24,7 @@ class SeoFilesServiceTest {
                 new StaticListableBeanFactory().getBeanProvider(RouteSource.class));
         SeoSettingsService seo = mock(SeoSettingsService.class);
         when(seo.snapshot()).thenReturn(new SeoSettingsService.Snapshot(Map.of(), null, indexing, false, extra));
-        return new SeoFilesService(routes, null, null, null, null, null, seo, locales, new FeedMarkdown());
+        return new SeoFilesService(routes, null, null, null, null, null, seo, locales);
     }
 
     @Test
@@ -73,24 +73,11 @@ class SeoFilesServiceTest {
     }
 
     @Test
-    void feedMarkdownEscapesHtmlAndMakesLinksAbsolute() {
-        String html = new FeedMarkdown().toHtml("""
-                Text <script>alert(1)</script> [link](/de/blog/x) [ext](https://a.b) [bad](javascript:alert(1))
-
-                ![img](/media/a.jpg)
-
-                | a | b |
-                |---|---|
-                | ~~x~~ | y |
-                """, p -> "https://example.com" + p);
-        assertThat(html)
-                .contains("&lt;script&gt;")
-                .doesNotContain("<script>")
-                .contains("href=\"https://example.com/de/blog/x\"")
-                .contains("href=\"https://a.b\"")
-                .doesNotContain("javascript:")
-                .contains("src=\"https://example.com/media/a.jpg\"")
-                .contains("<table>")
-                .contains("<del>x</del>");
+    void feedHtmlMakesOnlyRelativeUrlsAbsolute() {
+        String html = FeedHtml.withAbsoluteUrls(
+                "<p><a href=\"/de/blog/x\">link</a> <a href=\"https://a.b\">ext</a></p><img src=\"/media/a.jpg\" alt=\"\">",
+                p -> "https://example.com" + p);
+        assertThat(html).isEqualTo("<p><a href=\"https://example.com/de/blog/x\">link</a> <a href=\"https://a.b\">ext</a></p>"
+                + "<img src=\"https://example.com/media/a.jpg\" alt=\"\">");
     }
 }

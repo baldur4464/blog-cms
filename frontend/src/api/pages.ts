@@ -18,7 +18,7 @@ export interface LinkTarget {
 
 export type FieldKind =
   | 'TEXT'
-  | 'MARKDOWN'
+  | 'HTML'
   | 'MEDIA'
   | 'MEDIA_LIST'
   | 'LINK'

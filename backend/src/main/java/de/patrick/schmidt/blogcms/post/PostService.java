@@ -12,6 +12,8 @@ import de.patrick.schmidt.blogcms.common.exception.BusinessException;
 import de.patrick.schmidt.blogcms.common.exception.ConflictException;
 import de.patrick.schmidt.blogcms.common.exception.ForbiddenException;
 import de.patrick.schmidt.blogcms.common.exception.ResourceNotFoundException;
+import de.patrick.schmidt.blogcms.content.HtmlContentSanitizer;
+import de.patrick.schmidt.blogcms.content.SanitizedHtml;
 import de.patrick.schmidt.blogcms.i18n.LocaleService;
 import de.patrick.schmidt.blogcms.media.Media;
 import de.patrick.schmidt.blogcms.media.MediaRepository;
@@ -60,6 +62,7 @@ public class PostService {
     private final LocaleService localeService;
     private final ApplicationEventPublisher eventPublisher;
     private final SlugRedirectService slugRedirects;
+    private final HtmlContentSanitizer htmlSanitizer;
 
     // ── Public API ──────────────────────────────────────────────────────────
 
@@ -127,6 +130,7 @@ public class PostService {
 
         FieldViolations violations = new FieldViolations();
         Media ogImage = imageReferences.resolve(request.ogImageMediaId(), "ogImageMediaId", violations);
+        SanitizedHtml content = sanitizeContent(request.content(), violations);
         violations.throwIfAny();
 
         Post post = Post.builder()
@@ -135,7 +139,8 @@ public class PostService {
                 .title(request.title())
                 .slug(slug)
                 .excerpt(request.excerpt())
-                .content(request.content())
+                .content(content.html())
+                .contentText(content.text())
                 .status(PostStatus.DRAFT)
                 .author(author)
                 .category(resolveCategory(request.categoryId()))
@@ -158,6 +163,7 @@ public class PostService {
 
         FieldViolations violations = new FieldViolations();
         Media ogImage = imageReferences.resolve(request.ogImageMediaId(), "ogImageMediaId", violations);
+        SanitizedHtml content = sanitizeContent(request.content(), violations);
         violations.throwIfAny();
 
         post.setTitle(request.title());
@@ -179,7 +185,8 @@ public class PostService {
             }
         }
         post.setExcerpt(request.excerpt());
-        post.setContent(request.content());
+        post.setContent(content.html());
+        post.setContentText(content.text());
         post.setCategory(resolveCategory(request.categoryId()));
         post.setTags(resolveTags(request.tagIds()));
         post.setCoverMedia(resolveCoverMedia(request.coverMediaId()));
@@ -291,6 +298,15 @@ public class PostService {
                 .or(() -> categoryTranslationRepository.findByCategory_IdAndLocale(categoryId, def))
                 .map(CategoryTranslation::getName)
                 .orElse(null);
+    }
+
+    /** Bereinigt den Inhalt; bleibt weder Text noch Bild übrig, gilt er als leer (ADR-027 Kapitel 4). */
+    private SanitizedHtml sanitizeContent(String html, FieldViolations violations) {
+        SanitizedHtml content = htmlSanitizer.sanitize(html);
+        if (content.blank()) {
+            violations.add("content", FieldViolations.NOT_BLANK, "error.field.required");
+        }
+        return content;
     }
 
     private String requireSupportedLocale(String tag) {

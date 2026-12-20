@@ -5,7 +5,7 @@ die **Public API** nutzt: Seiten aus Sektionen, Menüs, Blog und Mehrsprachigkei
 (ADR-018, ADR-020, ADR-021). Titel, Tagline, Logo und Sprachen kommen aus den
 Site-Einstellungen (ADR-022, `GET /api/public/v1/site`).
 
-Der Theme-neutrale Teil (API-Client, Links, Sprachen, Bilder, Markdown, Packaging) liegt in
+Der Theme-neutrale Teil (API-Client, Links, Sprachen, Bilder, Fließtext, Packaging) liegt in
 [`@blog-cms/theme-kit`](../../packages/theme-kit/README.md).
 
 ## Entwickeln

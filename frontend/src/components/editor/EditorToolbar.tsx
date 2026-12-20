@@ -4,7 +4,7 @@ import { type Editor, useEditorState } from '@tiptap/react';
 import { HEADING_LEVELS } from './extensions';
 import LinkDialog from './LinkDialog';
 import EditorDialog from './EditorDialog';
-import type { EditorMode } from './MarkdownEditor';
+import type { EditorMode } from './RichTextEditor';
 
 interface Props {
   editor: Editor | null;
@@ -155,14 +155,14 @@ export default function EditorToolbar({ editor, mode, compact, uploading, onMode
       {uploading && <span className="text-xs text-gray-500 ml-2">{t('media.uploading')}</span>}
 
       <div className="ml-auto flex rounded-md border border-gray-200 overflow-hidden text-xs">
-        {(['wysiwyg', 'markdown'] as const).map((m) => (
+        {(['wysiwyg', 'html'] as const).map((m) => (
           <button
             key={m}
             type="button"
             onClick={() => onModeChange(m)}
             className={`px-2.5 py-1 ${mode === m ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-100'}`}
           >
-            {m === 'wysiwyg' ? t('editor.visual') : 'Markdown'}
+            {m === 'wysiwyg' ? t('editor.visual') : 'HTML'}
           </button>
         ))}
       </div>

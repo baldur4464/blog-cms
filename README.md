@@ -9,7 +9,7 @@ Designed to work as a classic blog platform or as a headless CMS — clean REST 
 ## Features
 
 - **Content management** – create, edit, publish, and archive posts with a full status lifecycle (Draft → Review → Published → Archived)
-- **Markdown-based content** – posts are stored in Markdown, rendering is handled by the frontend
+- **Semantic HTML content** – posts are stored as sanitized HTML with a fixed vocabulary, styling is up to the theme
 - **Categories & Tags** – organize content with a flexible taxonomy
 - **Media uploads** – upload and manage images and files
 - **Role-based access** – three roles out of the box: `ADMIN`, `EDITOR`, `AUTHOR`
@@ -57,7 +57,7 @@ prints the link to the setup wizard, where you create your admin account.
 - Vite
 - React Router
 - TanStack Query
-- Tiptap (rich-text editor, Markdown storage)
+- Tiptap (rich-text editor, HTML storage)
 - react-i18next
 
 ---
@@ -217,7 +217,7 @@ All significant design decisions are documented as Architecture Decision Records
 | [ADR-016](docs/adr/ADR-016.md) | Configuration & Spring profiles |
 | [ADR-017](docs/adr/ADR-017.md) | Package structure: package by feature |
 | [ADR-018](docs/adr/ADR-018.md) | Internationalization (content, API & UI) |
-| [ADR-019](docs/adr/ADR-019.md) | Rich-text editor with Markdown storage |
+| [ADR-019](docs/adr/ADR-019.md) | Rich-text editor with Markdown storage *(partly superseded by ADR-027)* |
 | [ADR-020](docs/adr/ADR-020.md) | Pages (one-pagers), home page & menus |
 | [ADR-021](docs/adr/ADR-021.md) | Media library: metadata, image sizes & picker |
 | [ADR-022](docs/adr/ADR-022.md) | Site settings: title, tagline, logo & locales |
