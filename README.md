@@ -225,6 +225,7 @@ All significant design decisions are documented as Architecture Decision Records
 | [ADR-024](docs/adr/ADR-024.md) | SEO: metadata, head injection, sitemap, feeds & redirects *(proposed)* |
 | [ADR-025](docs/adr/ADR-025.md) | CI/CD, releases & updates *(proposed)* |
 | [ADR-026](docs/adr/ADR-026.md) | Installation & first-run setup *(proposed)* |
+| [ADR-027](docs/adr/ADR-027.md) | HTML content format & extended rich-text editor |
 
 ---
 
