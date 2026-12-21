@@ -28,7 +28,14 @@ describe('Vokabular', () => {
 describe('fremdes HTML', () => {
   it.each([
     ['<h1>A</h1><h6>B</h6>', '<h2>A</h2><h4>B</h4>'],
-    ['<p style="color:red" class="x">a <b>b</b> <u>c</u></p>', '<p>a <strong>b</strong> c</p>'],
+    ['<p style="color:red" class="x">a <b>b</b> <font>c</font></p>', '<p>a <strong>b</strong> c</p>'],
+    ['<p data-align="justify">a <span data-color="red">b</span></p>', '<p>a b</p>'],
+    ['<div data-callout="evil"><p>a</p></div>', '<p>a</p>'],
+    ['<figure><img src="/media/a.jpg" alt=""></figure>', '<img src="/media/a.jpg" alt="">'],
+    [
+      '<figure><img src="/media/a.jpg" alt=""><figcaption>Ein <b>Bild</b></figcaption></figure>',
+      '<figure><img src="/media/a.jpg" alt=""><figcaption>Ein Bild</figcaption></figure>',
+    ],
     ['<p><a href="https://a.b" target="_blank" rel="nofollow">a</a></p>', '<p><a href="https://a.b">a</a></p>'],
     ['<p><a href="javascript:alert(1)">a</a></p>', '<p>a</p>'],
     [
@@ -37,6 +44,42 @@ describe('fremdes HTML', () => {
     ],
   ])('%s', (html, expected) => {
     expect(load(html)).toBe(expected);
+  });
+});
+
+describe('Befehle', () => {
+  it('richtet Absätze und Überschriften gemeinsam aus und setzt zurück', () => {
+    load('<h2>A</h2><p>b</p>');
+    editor.chain().selectAll().setAlignment('center').run();
+    expect(editorHtml(editor)).toBe('<h2 data-align="center">A</h2><p data-align="center">b</p>');
+    editor.chain().selectAll().setAlignment(null).run();
+    expect(editorHtml(editor)).toBe('<h2>A</h2><p>b</p>');
+  });
+
+  it('färbt Text und entfernt die Farbe wieder', () => {
+    load('<p>Wort</p>');
+    editor.chain().selectAll().setTextColor('accent').run();
+    expect(editorHtml(editor)).toBe('<p><span data-color="accent">Wort</span></p>');
+    editor.chain().selectAll().setTextColor(null).run();
+    expect(editorHtml(editor)).toBe('<p>Wort</p>');
+  });
+
+  it('setzt, wechselt und entfernt Hinweisboxen', () => {
+    load('<p>a</p>');
+    editor.chain().setTextSelection(1).setCallout('info').run();
+    expect(editorHtml(editor)).toBe('<div data-callout="info"><p>a</p></div>');
+    editor.commands.setCallout('warning');
+    expect(editorHtml(editor)).toBe('<div data-callout="warning"><p>a</p></div>');
+    editor.commands.setCallout(null);
+    expect(editorHtml(editor)).toBe('<p>a</p>');
+  });
+
+  it('entfernt nur die Hinweisbox, nicht die Liste darin', () => {
+    load('<div data-callout="info"><p>a</p><ul><li><p>b</p></li></ul></div>');
+    editor.chain().setTextSelection(7).run();
+    expect(editor.isActive('bulletList')).toBe(true);
+    editor.commands.setCallout(null);
+    expect(editorHtml(editor)).toBe('<p>a</p><ul><li><p>b</p></li></ul>');
   });
 });
 

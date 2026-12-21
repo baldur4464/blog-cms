@@ -47,9 +47,20 @@ Klassen und Inline-Styles. Das Theme gestaltet es unterhalb von `.prose`:
 ```
 
 ```text
-p br h2 h3 h4 strong em s code  pre > code.language-*  a  ul ol li
-blockquote hr img  table thead tbody tr th td
+p br h2 h3 h4 strong em s u sup sub mark code  pre > code.language-*  a
+ul ol li  blockquote hr img  figure > img + figcaption  table thead tbody tr th td
 ```
+
+Gestaltung steht in `data-`Attributen. Das Theme bestimmt das Aussehen; ohne eigenes CSS
+bleibt der Inhalt lesbar:
+
+| Selektor | Werte |
+|----------|-------|
+| `[data-align]` (an `p`, `h2`–`h4`) | `center`, `right` |
+| `span[data-color]` | `accent`, `muted` |
+| `figure[data-width]` | `wide`, `full`; ohne Attribut Textbreite |
+| `div[data-callout]` | `info`, `success`, `warning` |
+| `a[data-button]` | `primary`, `secondary` |
 
 Listenpunkte und Tabellenzellen enthalten in der Regel Absätze (`li > p`, `td > p`).
 Das Vokabular gehört zum Theme-Vertrag und steht in ADR-027 Kapitel 3.

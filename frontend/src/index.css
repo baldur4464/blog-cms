@@ -19,3 +19,65 @@
   padding: 0.25rem 0.5rem;
   min-width: 3rem;
 }
+
+/* Gestaltung aus ADR-027 als Vorschau; das endgültige Aussehen bestimmt das Theme */
+.ProseMirror [data-align='center'] {
+  text-align: center;
+}
+.ProseMirror [data-align='right'] {
+  text-align: right;
+}
+.ProseMirror [data-color='accent'] {
+  color: var(--color-blue-600);
+}
+.ProseMirror [data-color='muted'] {
+  color: var(--color-gray-500);
+}
+.ProseMirror figure.ProseMirror-selectednode {
+  outline: 3px solid var(--color-blue-500);
+  outline-offset: 2px;
+}
+.ProseMirror figure:not([data-width]) img {
+  margin-inline: auto;
+}
+.ProseMirror figure[data-width] img {
+  width: 100%;
+}
+.ProseMirror figcaption {
+  text-align: center;
+}
+.ProseMirror [data-callout] {
+  margin: 1.25em 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--callout);
+  border-radius: 0.375rem;
+  background: color-mix(in srgb, var(--callout) 10%, transparent);
+}
+.ProseMirror [data-callout] > :first-child {
+  margin-top: 0;
+}
+.ProseMirror [data-callout] > :last-child {
+  margin-bottom: 0;
+}
+.ProseMirror [data-callout='info'] {
+  --callout: var(--color-blue-500);
+}
+.ProseMirror [data-callout='success'] {
+  --callout: var(--color-green-600);
+}
+.ProseMirror [data-callout='warning'] {
+  --callout: var(--color-amber-500);
+}
+.ProseMirror a[data-button] {
+  display: inline-block;
+  padding: 0.4em 1em;
+  border: 1px solid var(--color-blue-600);
+  border-radius: 0.5rem;
+  background: var(--color-blue-600);
+  color: white;
+  text-decoration: none;
+}
+.ProseMirror a[data-button='secondary'] {
+  background: transparent;
+  color: var(--color-blue-600);
+}

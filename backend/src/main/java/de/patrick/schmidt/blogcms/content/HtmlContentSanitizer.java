@@ -10,6 +10,7 @@ import org.jsoup.safety.Cleaner;
 import org.jsoup.safety.Safelist;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -38,13 +39,29 @@ public class HtmlContentSanitizer {
 
     private static final Safelist VOCABULARY = new Safelist()
             .addTags("p", "br", "h2", "h3", "h4", "strong", "em", "s", "code", "pre", "a", "ul", "ol", "li",
-                    "blockquote", "hr", "img", "table", "thead", "tbody", "tr", "th", "td")
-            .addAttributes("a", "href")
+                    "blockquote", "hr", "img", "table", "thead", "tbody", "tr", "th", "td",
+                    "u", "sup", "sub", "mark", "span", "figure", "figcaption", "div")
+            .addAttributes("a", "href", "data-button")
+            .addAttributes("p", "data-align")
+            .addAttributes("h2", "data-align")
+            .addAttributes("h3", "data-align")
+            .addAttributes("h4", "data-align")
+            .addAttributes("span", "data-color")
+            .addAttributes("figure", "data-width")
+            .addAttributes("div", "data-callout")
             .addAttributes("img", "src", "alt")
             .addAttributes("code", "class")
             .addAttributes("ol", "start")
             .addAttributes("th", "colspan", "rowspan")
             .addAttributes("td", "colspan", "rowspan");
+
+    /** Erlaubte Werte der Gestaltungs-Attribute (ADR-027 Kapitel 3, Stufe 2). */
+    private static final Map<String, Set<String>> VALUES = Map.of(
+            "data-align", Set.of("center", "right"),
+            "data-color", Set.of("accent", "muted"),
+            "data-width", Set.of("wide", "full"),
+            "data-callout", Set.of("info", "success", "warning"),
+            "data-button", Set.of("primary", "secondary"));
 
     private static final Set<String> LINK_SCHEMES = Set.of("http", "https", "mailto", "tel");
     private static final Set<String> IMAGE_SCHEMES = Set.of("http", "https");
@@ -55,10 +72,10 @@ public class HtmlContentSanitizer {
 
     /** Elemente, in denen reiner Leerraum zwischen Blöcken nur Quelltext-Formatierung ist. */
     private static final Set<String> STRUCTURAL = Set.of(
-            "body", "table", "thead", "tbody", "tr", "th", "td", "ul", "ol", "li", "blockquote");
+            "body", "table", "thead", "tbody", "tr", "th", "td", "ul", "ol", "li", "blockquote", "div");
     private static final Set<String> BLOCKS = Set.of(
             "p", "h2", "h3", "h4", "pre", "ul", "ol", "li", "blockquote", "hr", "img",
-            "table", "thead", "tbody", "tr", "th", "td");
+            "table", "thead", "tbody", "tr", "th", "td", "div", "figure");
 
     public SanitizedHtml sanitize(String html) {
         Document dirty = Jsoup.parseBodyFragment(html == null ? "" : html);
@@ -66,7 +83,7 @@ public class HtmlContentSanitizer {
         ALIASES.forEach((from, to) -> dirty.body().select(from).tagName(to));
         // Sonst würden die Texte benachbarter <div> zusammenlaufen
         dirty.body().select("div").forEach(div -> {
-            if (div.children().stream().noneMatch(Element::isBlock)) {
+            if (!hasValidValue(div, "data-callout") && div.children().stream().noneMatch(Element::isBlock)) {
                 div.tagName("p");
             }
         });
@@ -74,8 +91,19 @@ public class HtmlContentSanitizer {
         Document clean = new Cleaner(VOCABULARY).clean(dirty);
         clean.outputSettings().prettyPrint(false).escapeMode(Entities.EscapeMode.base);
         Element body = clean.body();
+        VALUES.keySet().forEach(attribute -> body.select("[" + attribute + "]").forEach(e -> {
+            if (!hasValidValue(e, attribute)) {
+                e.removeAttr(attribute);
+            }
+        }));
+        // Ohne ihr Attribut haben diese Elemente keine Bedeutung
+        body.select("span:not([data-color]), div:not([data-callout])").forEach(Element::unwrap);
         body.select("a").forEach(HtmlContentSanitizer::link);
         body.select("img").forEach(HtmlContentSanitizer::image);
+        // Innere zuerst, damit verschachtelte Figuren schon in Normalform sind
+        body.select("figure").reversed().forEach(HtmlContentSanitizer::figure);
+        body.select("figcaption").stream().filter(e -> e.parent() == null || !e.parent().normalName().equals("figure"))
+                .forEach(e -> e.tagName("p"));
         body.select("code").forEach(HtmlContentSanitizer::code);
         body.select("ol").forEach(e -> number(e, "start"));
         body.select("th, td").forEach(e -> {
@@ -104,6 +132,33 @@ public class HtmlContentSanitizer {
             img.remove();
         } else {
             img.attr("src", url);
+        }
+    }
+
+    private static boolean hasValidValue(Element e, String attribute) {
+        return VALUES.get(attribute).contains(e.attr(attribute));
+    }
+
+    /**
+     * Normalform {@code <figure><img><figcaption>Text</figcaption></figure>}. Ohne Breite und
+     * Unterschrift bleibt nur das Bild; Figuren ohne genau ein Bild werden aufgelöst.
+     */
+    private static void figure(Element figure) {
+        List<Element> images = figure.select("img");
+        if (images.size() != 1) {
+            figure.unwrap();
+            return;
+        }
+        Element image = images.getFirst();
+        Element caption = figure.selectFirst("figcaption");
+        String text = caption == null ? "" : caption.text().strip();
+        if (text.isEmpty() && !figure.hasAttr("data-width")) {
+            figure.replaceWith(image);
+            return;
+        }
+        figure.empty().appendChild(image);
+        if (!text.isEmpty()) {
+            figure.appendElement("figcaption").text(text);
         }
     }
 

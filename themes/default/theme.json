@@ -1,7 +1,7 @@
 {
   "id": "default",
   "name": "Default",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Schlichtes Standard-Theme: Seiten aus Sektionen, Blog, Hell/Dunkel. Mit Hero liegt das Menü oben, sonst links.",
   "author": {
     "name": "blog-cms"
