@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/* Tiptap-Editor (ADR-019) */
+/* Tiptap-Editor (ADR-027) */
 .ProseMirror img {
   max-width: 100%;
   height: auto;

@@ -1,7 +1,7 @@
 {
   "name": "@blog-cms/theme-kit",
-  "version": "0.1.0",
-  "description": "SDK for blog-cms themes and headless frontends: Public API client, links, locales, media, Markdown and theme packaging.",
+  "version": "0.2.0",
+  "description": "SDK for blog-cms themes and headless frontends: Public API client, links, locales, media, rich text and theme packaging.",
   "license": "MIT",
   "type": "module",
   "exports": {
@@ -19,15 +19,14 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "fflate": "^0.8.2"
+    "fflate": "^0.8.2",
+    "html-react-parser": "^6.1.13"
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-markdown": "^10.0.0",
     "react-router-dom": "^7.0.0",
-    "remark-gfm": "^4.0.0",
     "vite": "^8.4.3"
   },
   "devDependencies": {

@@ -5,16 +5,17 @@ import type { EditorView } from '@tiptap/pm/view';
 import { TextSelection } from '@tiptap/pm/state';
 import { isImage, mediaApi, type MediaResponse } from '../../api/media';
 import { useToast } from '../useToast';
-import { markdownExtensions } from './extensions';
+import { editorExtensions } from './extensions';
+import { editorHtml, formatHtml } from './html';
 import EditorToolbar from './EditorToolbar';
 import MediaLibraryDialog from '../../media/MediaLibraryDialog';
 
-export type EditorMode = 'wysiwyg' | 'markdown';
+export type EditorMode = 'wysiwyg' | 'html';
 
 interface Props {
-  /** Markdown-Quelltext – das einzige Speicherformat (ADR-003, ADR-019). */
+  /** HTML mit dem Vokabular aus ADR-027; der Server bereinigt es beim Speichern. */
   value: string;
-  onChange: (markdown: string) => void;
+  onChange: (html: string) => void;
   /** Kompakte Variante, z. B. für Sektionsfelder. */
   compact?: boolean;
   maxLength?: number;
@@ -23,18 +24,20 @@ interface Props {
 }
 
 /**
- * WYSIWYG-Editor auf Basis von Tiptap, der Markdown liest und schreibt (ADR-019).
- * Umschaltbar auf die Markdown-Quelltext-Ansicht.
+ * WYSIWYG-Editor auf Basis von Tiptap, der HTML liest und schreibt (ADR-027).
+ * Umschaltbar auf die HTML-Quelltext-Ansicht.
  */
-export default function MarkdownEditor({ value, onChange, compact = false, maxLength, labelledBy }: Props) {
+export default function RichTextEditor({ value, onChange, compact = false, maxLength, labelledBy }: Props) {
   const { t } = useTranslation();
   const { showToast } = useToast();
   const [mode, setMode] = useState<EditorMode>('wysiwyg');
   const [picker, setPicker] = useState<{ initial?: MediaResponse } | null>(null);
   const [uploading, setUploading] = useState(false);
+  // In der Quelltext-Ansicht getippter Stand; er wird nicht umformatiert, solange er aktuell ist
+  const [typedSource, setTypedSource] = useState<string | null>(null);
 
-  // Zuletzt vom Editor erzeugtes Markdown – erkennt, ob `value` von außen kam
-  const lastMarkdown = useRef(value);
+  // Zuletzt vom Editor erzeugtes HTML – erkennt, ob `value` von außen kam
+  const lastHtml = useRef(value);
   const onChangeRef = useRef(onChange);
 
   // Upload per Drag & Drop / Einfügen: danach Picker mit vorausgewähltem Medium (Alt-Text abfragen).
@@ -52,12 +55,11 @@ export default function MarkdownEditor({ value, onChange, compact = false, maxLe
     };
   });
 
-  const extensions = useMemo(() => markdownExtensions(), []);
+  const extensions = useMemo(() => editorExtensions(), []);
 
   const editor = useEditor({
     extensions,
     content: value,
-    contentType: 'markdown',
     editorProps: {
       attributes: {
         class: `prose ${compact ? 'prose-sm min-h-32' : 'min-h-96'} max-w-none px-4 py-3 focus:outline-none`,
@@ -75,9 +77,9 @@ export default function MarkdownEditor({ value, onChange, compact = false, maxLe
       },
     },
     onUpdate: ({ editor }) => {
-      const markdown = editor.getMarkdown();
-      lastMarkdown.current = markdown;
-      onChangeRef.current(markdown);
+      const html = editorHtml(editor);
+      lastHtml.current = html;
+      onChangeRef.current(html);
     },
   });
 
@@ -90,9 +92,9 @@ export default function MarkdownEditor({ value, onChange, compact = false, maxLe
 
   // Externe Änderungen (Laden des Beitrags, Rückkehr aus der Quelltext-Ansicht) übernehmen
   useEffect(() => {
-    if (!editor || mode !== 'wysiwyg' || value === lastMarkdown.current) return;
-    lastMarkdown.current = value;
-    editor.commands.setContent(value, { contentType: 'markdown', emitUpdate: false });
+    if (!editor || mode !== 'wysiwyg' || value === lastHtml.current) return;
+    lastHtml.current = value;
+    editor.commands.setContent(value, { emitUpdate: false });
   }, [editor, value, mode]);
 
   const insertMedia = (media: MediaResponse, text: string) => {
@@ -139,9 +141,12 @@ export default function MarkdownEditor({ value, onChange, compact = false, maxLe
         <EditorContent editor={editor} />
       ) : (
         <textarea
-          value={value}
+          value={typedSource === value ? value : formatHtml(value)}
           maxLength={maxLength}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => {
+            setTypedSource(e.target.value);
+            onChange(e.target.value);
+          }}
           spellCheck={false}
           className={`block w-full ${compact ? 'min-h-32' : 'min-h-96'} px-4 py-3 text-sm font-mono resize-y rounded-b-lg focus:outline-none`}
           aria-label={labelledBy ? undefined : t('editor.sourceView')}

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import {
   Img,
-  Markdown,
+  RichText,
   mediaUrl,
   SmartLink,
   useLocale,
@@ -101,13 +101,13 @@ function Text({ section }: { section: TextSection }) {
   return (
     <div className="container narrow">
       <SectionTitle>{section.data.title}</SectionTitle>
-      <Markdown>{section.data.markdown}</Markdown>
+      <RichText>{section.data.html}</RichText>
     </div>
   )
 }
 
 function ImageText({ section }: { section: ImageTextSection }) {
-  const { title, markdown, image, imagePosition } = section.data
+  const { title, html, image, imagePosition } = section.data
   return (
     <div className={`container split ${imagePosition === 'RIGHT' ? 'split--reverse' : ''}`}>
       <div className="split__media">
@@ -115,7 +115,7 @@ function ImageText({ section }: { section: ImageTextSection }) {
       </div>
       <div className="split__text">
         <SectionTitle>{title}</SectionTitle>
-        <Markdown>{markdown}</Markdown>
+        <RichText>{html}</RichText>
       </div>
     </div>
   )
@@ -136,7 +136,7 @@ function Features({ section }: { section: FeaturesSection }) {
               </span>
             )}
             <h3 className="feature__title">{item.title}</h3>
-            <Markdown className="prose--small">{item.markdown}</Markdown>
+            <RichText className="prose--small">{item.html}</RichText>
           </article>
         ))}
       </div>
@@ -145,12 +145,12 @@ function Features({ section }: { section: FeaturesSection }) {
 }
 
 function CallToAction({ section }: { section: CtaSection }) {
-  const { title, markdown, button } = section.data
+  const { title, html, button } = section.data
   return (
     <div className="container">
       <div className="cta-box">
         <h2 className="cta-box__title">{title}</h2>
-        <Markdown className="prose--invert">{markdown}</Markdown>
+        <RichText className="prose--invert">{html}</RichText>
         <Button cta={button} variant="light" />
       </div>
     </div>

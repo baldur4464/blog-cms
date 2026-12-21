@@ -21,15 +21,15 @@ public record FieldSpec(
         List<String> values,
         List<FieldSpec> fields
 ) {
-    /** Obergrenze für Markdown-Felder. */
-    public static final int MARKDOWN_MAX_LENGTH = 50_000;
+    /** Obergrenze für HTML-Felder; Tags zählen mit. */
+    public static final int HTML_MAX_LENGTH = 100_000;
 
     public static FieldSpec text(String name, int max) {
         return new FieldSpec(name, FieldKind.TEXT, false, null, max, List.of(), List.of());
     }
 
-    public static FieldSpec markdown(String name) {
-        return new FieldSpec(name, FieldKind.MARKDOWN, false, null, MARKDOWN_MAX_LENGTH, List.of(), List.of());
+    public static FieldSpec html(String name) {
+        return new FieldSpec(name, FieldKind.HTML, false, null, HTML_MAX_LENGTH, List.of(), List.of());
     }
 
     public static FieldSpec media(String name) {

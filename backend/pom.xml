@@ -31,7 +31,7 @@
 		<jjwt.version>0.13.0</jjwt.version>
 		<thumbnailator.version>0.4.21</thumbnailator.version>
 		<twelvemonkeys.version>3.15.3</twelvemonkeys.version>
-		<commonmark.version>0.33.0</commonmark.version>
+		<jsoup.version>1.24.1</jsoup.version>
 		<!-- Version im JAR-Manifest (CmsVersion); edge-Builds überschreiben sie, z. B. -Dcms.version=0.1.0-edge.abc1234 (ADR-025) -->
 		<cms.version>${project.version}</cms.version>
 	</properties>
@@ -120,21 +120,11 @@
 			<artifactId>imageio-webp</artifactId>
 			<version>${twelvemonkeys.version}</version>
 		</dependency>
-		<!-- Markdown → HTML, nur für den Volltext im RSS-Feed (ADR-024 Kapitel 7) -->
+		<!-- Bereinigung der HTML-Inhalte (ADR-027 Kapitel 4) -->
 		<dependency>
-			<groupId>org.commonmark</groupId>
-			<artifactId>commonmark</artifactId>
-			<version>${commonmark.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.commonmark</groupId>
-			<artifactId>commonmark-ext-gfm-tables</artifactId>
-			<version>${commonmark.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.commonmark</groupId>
-			<artifactId>commonmark-ext-gfm-strikethrough</artifactId>
-			<version>${commonmark.version}</version>
+			<groupId>org.jsoup</groupId>
+			<artifactId>jsoup</artifactId>
+			<version>${jsoup.version}</version>
 		</dependency>
 
 		<dependency>

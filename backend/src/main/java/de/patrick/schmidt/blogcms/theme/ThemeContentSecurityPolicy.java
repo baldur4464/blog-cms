@@ -37,7 +37,7 @@ public class ThemeContentSecurityPolicy {
         d.put("script-src", List.of("'self'"));
         // style-Attribute (z. B. React style={…}) brauchen 'unsafe-inline' – Styles führen keinen Code aus
         d.put("style-src", List.of("'self'", "'unsafe-inline'"));
-        // Inhalte dürfen externe Bilder einbinden (Markdown, ADR-019)
+        // Inhalte dürfen externe Bilder einbinden (ADR-027)
         d.put("img-src", List.of("'self'", "data:", "blob:", "https:"));
         d.put("font-src", List.of("'self'", "data:"));
         d.put("connect-src", List.of("'self'"));

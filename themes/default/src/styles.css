@@ -1388,7 +1388,7 @@ a.chip:hover {
   margin-top: 2.5rem;
 }
 
-/* ── Fließtext (Markdown) ────────────────────────────────────────────────── */
+/* ── Fließtext (HTML) ────────────────────────────────────────────────────── */
 
 .prose {
   font-size: 1.07rem;
@@ -1409,6 +1409,18 @@ a.chip:hover {
 .prose pre,
 .prose table {
   margin: 0 0 1.15em;
+}
+
+.prose li > p,
+.prose li > ul,
+.prose li > ol,
+.prose th > p,
+.prose td > p {
+  margin: 0;
+}
+
+.prose blockquote > :last-child {
+  margin-bottom: 0;
 }
 
 .prose h2,
