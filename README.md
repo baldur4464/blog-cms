@@ -133,7 +133,7 @@ The admin is available at `http://localhost:5173/admin/`. In production it is se
 
 ### Default theme (website)
 
-The public website is a theme (ADR-023): a single-page app built only on the Public API – pages from sections, menus, blog and language switching. Themes and the shared [`@blog-cms/theme-kit`](packages/theme-kit/README.md) live in an npm workspace at the repository root. See [`themes/default/README.md`](themes/default/README.md).
+The public website is a theme (ADR-023): a single-page app built only on the Public API – pages from sections, menus, blog and language switching. Themes and the shared [`blog-cms-theme-kit`](packages/theme-kit/README.md) live in an npm workspace at the repository root. A new theme outside the repository starts with `npm create blog-cms-theme@latest my-theme`. See [`themes/default/README.md`](themes/default/README.md).
 
 ```bash
 cd blog-cms
@@ -161,7 +161,8 @@ blog-cms/
 ├── frontend/             # Admin UI
 │   └── src/
 ├── packages/
-│   └── theme-kit/        # @blog-cms/theme-kit – SDK for themes and headless frontends
+│   ├── theme-kit/        # blog-cms-theme-kit – SDK for themes and headless frontends (npm)
+│   └── create-blog-cms-theme/  # npm create blog-cms-theme – new theme from the default theme
 ├── themes/
 │   └── default/          # Default theme (website, Public API only)
 ├── docs/
@@ -226,6 +227,7 @@ All significant design decisions are documented as Architecture Decision Records
 | [ADR-025](docs/adr/ADR-025.md) | CI/CD, releases & updates *(proposed)* |
 | [ADR-026](docs/adr/ADR-026.md) | Installation & first-run setup *(proposed)* |
 | [ADR-027](docs/adr/ADR-027.md) | HTML content format & extended rich-text editor |
+| [ADR-028](docs/adr/ADR-028.md) | Theme kit and theme generator on npm |
 
 ---
 

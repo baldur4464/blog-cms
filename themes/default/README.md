@@ -6,7 +6,7 @@ die **Public API** nutzt: Seiten aus Sektionen, Menüs, Blog und Mehrsprachigkei
 Site-Einstellungen (ADR-022, `GET /api/public/v1/site`).
 
 Der Theme-neutrale Teil (API-Client, Links, Sprachen, Bilder, Fließtext, Packaging) liegt in
-[`@blog-cms/theme-kit`](../../packages/theme-kit/README.md).
+[`blog-cms-theme-kit`](../../packages/theme-kit/README.md).
 
 ## Entwickeln
 

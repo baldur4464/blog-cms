@@ -1,4 +1,4 @@
-# @blog-cms/theme-kit
+# blog-cms-theme-kit
 
 SDK für **Themes** und eigene **Headless-Frontends** des blog-cms (ADR-023 Kapitel 11).
 Es nutzt ausschließlich die Public API und ist auf React, React Router und TanStack Query
@@ -15,10 +15,25 @@ ausgelegt.
 | SEO         | `useSeoHead(path)`, `applySeoHead` – Titel, Canonical, hreflang, Open Graph (ADR-024) |
 | Packaging   | CLI `blog-cms-theme package` – Theme-ZIP nach ADR-023 Kapitel 4                     |
 
+## Installation
+
+Neues Theme aus der Vorlage (empfohlen):
+
+```bash
+npm create blog-cms-theme@latest mein-theme
+```
+
+Oder in ein bestehendes Projekt:
+
+```bash
+npm install blog-cms-theme-kit react react-dom react-router-dom @tanstack/react-query
+npm install -D vite
+```
+
 ## Verwendung
 
 ```tsx
-import { Img, SmartLink, useLocale, useMenu, useSite } from '@blog-cms/theme-kit'
+import { Img, SmartLink, useLocale, useMenu, useSite } from 'blog-cms-theme-kit'
 
 function Header() {
   const locale = useLocale()
@@ -84,7 +99,7 @@ Vom CMS gehostete Themes sprechen die API auf derselben Origin an. Läuft das Fr
 woanders, einmal beim Start konfigurieren:
 
 ```ts
-import { configure } from '@blog-cms/theme-kit'
+import { configure } from 'blog-cms-theme-kit'
 configure({ apiUrl: 'https://cms.example.com' })
 ```
 
@@ -104,7 +119,8 @@ blog-cms-theme package [--skip-build] [--out <dir>]
 Warnungen gibt es bei fehlendem `screenshot.png`, fehlender Marke `<!--blog-cms:head-->`
 und eigenem `<title>` in `index.html`.
 
-## Status
+## Versionen
 
-Das Paket wird im Monorepo als Quellcode (TypeScript) eingebunden und ist noch nicht auf
-npm veröffentlicht.
+Das Kit hat eine eigene Version (ADR-025). Kit 0.3 passt zu blog-cms ab 0.3 (HTML-Inhalte,
+ADR-027). Im Repository nutzt das Default-Theme die Quellen direkt (Bedingung `source` in
+`exports`); das npm-Paket enthält gebautes JavaScript mit Typen.

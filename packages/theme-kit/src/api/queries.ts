@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { api, isNotFound, type PostQuery } from './client'
-import type { PublicSite } from './types'
+import { api, isNotFound, type PostQuery } from './client.js'
+import type { PublicSite } from './types.js'
 
 export function useMenu(location: string, locale: string) {
   return useQuery({

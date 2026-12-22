@@ -1,0 +1,13 @@
+{
+  // Build für npm: JavaScript und Typen nach dist/ (das Repository nutzt src/ direkt, Bedingung "source")
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "src",
+    "outDir": "dist",
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true
+  },
+  "include": ["src"]
+}

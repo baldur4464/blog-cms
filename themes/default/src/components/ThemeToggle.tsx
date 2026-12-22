@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useLocale } from '@blog-cms/theme-kit'
+import { useLocale } from 'blog-cms-theme-kit'
 
 type Theme = 'light' | 'dark'
 

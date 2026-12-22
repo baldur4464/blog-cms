@@ -15,7 +15,7 @@ import {
   type PostListSection,
   type Section,
   type TextSection,
-} from '@blog-cms/theme-kit'
+} from 'blog-cms-theme-kit'
 import { PostList } from '../components/PostList'
 import { useT } from '../i18n'
 

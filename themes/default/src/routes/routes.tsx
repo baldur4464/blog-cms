@@ -12,7 +12,7 @@ import {
   usePost,
   usePosts,
   useSite,
-} from '@blog-cms/theme-kit'
+} from 'blog-cms-theme-kit'
 import { PostList } from '../components/PostList'
 import { ErrorView, Loading, NotFound } from '../components/Status'
 import { useT } from '../i18n'

@@ -1,20 +1,46 @@
 {
-  "name": "@blog-cms/theme-kit",
+  "name": "blog-cms-theme-kit",
   "version": "0.3.0",
   "description": "SDK for blog-cms themes and headless frontends: Public API client, links, locales, media, rich text and theme packaging.",
+  "keywords": [
+    "blog-cms",
+    "cms",
+    "theme",
+    "headless",
+    "react"
+  ],
   "license": "MIT",
+  "homepage": "https://github.com/baldur4464/blog-cms/tree/main/packages/theme-kit#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/baldur4464/blog-cms.git",
+    "directory": "packages/theme-kit"
+  },
+  "bugs": "https://github.com/baldur4464/blog-cms/issues",
   "type": "module",
+  "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
   },
   "bin": {
     "blog-cms-theme": "./bin/blog-cms-theme.mjs"
   },
   "files": [
+    "dist",
     "src",
     "bin"
   ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint ."
   },

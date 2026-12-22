@@ -1,5 +1,5 @@
-import { getConfig } from '../config'
-import type { Category, Menu, PageDetail, PageResponse, PostDetail, PostSummary, PublicSite, SeoHead } from './types'
+import { getConfig } from '../config.js'
+import type { Category, Menu, PageDetail, PageResponse, PostDetail, PostSummary, PublicSite, SeoHead } from './types.js'
 
 export class ApiError extends Error {
   readonly status: number

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import type { PageDetail } from '@blog-cms/theme-kit'
+import type { PageDetail } from 'blog-cms-theme-kit'
 import { usePageChrome } from '../layout/chrome'
 import { Sections } from '../sections/Sections'
 

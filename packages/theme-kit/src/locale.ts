@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom'
-import type { PublicSite } from './api/types'
+import type { PublicSite } from './api/types.js'
 
 type SiteLocales = Pick<PublicSite, 'defaultLocale' | 'supportedLocales'>
 

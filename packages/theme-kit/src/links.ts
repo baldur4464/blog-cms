@@ -1,4 +1,4 @@
-import type { ResolvedLink } from './api/types'
+import type { ResolvedLink } from './api/types.js'
 
 export interface Href {
   href: string
