@@ -14,8 +14,8 @@ export function editorHtml(editor: Pick<Editor, 'isEmpty' | 'getHTML'>): string 
  */
 export function formatHtml(html: string): string {
   return html
-    .replace(/<\/(?:p|h[2-4]|ul|ol|li|blockquote|pre|table|thead|tbody|tr|th|td)>|<hr>/g, '$&\n')
-    .replace(/<(?:ul|ol(?: start="\d+")?|blockquote|table|thead|tbody|tr)>/g, '$&\n')
+    .replace(/<\/(?:p|h[2-4]|ul|ol|li|blockquote|pre|table|thead|tbody|tr|th|td|div|figure)>|<hr>/g, '$&\n')
+    .replace(/<(?:ul|ol(?: start="\d+")?|blockquote|table|thead|tbody|tr|div [^>]*)>/g, '$&\n')
     .replace(/\n{2,}(?=<)/g, '\n')
     .trimEnd();
 }

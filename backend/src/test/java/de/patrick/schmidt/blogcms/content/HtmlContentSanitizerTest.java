@@ -81,6 +81,18 @@ class HtmlContentSanitizerTest {
             <ol start="x"><li>a</li></ol>                         | <ol><li>a</li></ol>
             <p><font color="red">Text</font> bleibt</p>           | <p>Text bleibt</p>
             <a href="https://a.b" target="_blank" rel="x">a</a>   | <a href="https://a.b">a</a>
+            <p data-align="justify">a</p>                         | <p>a</p>
+            <ul data-align="center"><li>a</li></ul>               | <ul><li>a</li></ul>
+            <p><span data-color="red">a</span></p>                | <p>a</p>
+            <p><a href="/x" data-button="huge">a</a></p>          | <p><a href="/x">a</a></p>
+            <div data-callout="evil">a</div>                      | <p>a</p>
+            <div data-callout="evil"><p>a</p></div>               | <p>a</p>
+            <figure><img src="/media/a.jpg"></figure>             | <img src="/media/a.jpg">
+            <figure><figcaption>Text</figcaption></figure>        | <p>Text</p>
+            <figure data-width="wide"><p>a</p></figure>           | <p>a</p>
+            <figure data-width="huge"><img src="/media/a.jpg"><figcaption></figcaption></figure> | <img src="/media/a.jpg">
+            <figure><a href="/x"><img src="/media/a.jpg"></a><figcaption>Ein <b>Bild</b></figcaption></figure> | <figure><img src="/media/a.jpg"><figcaption>Ein Bild</figcaption></figure>
+            <figure><figure data-width="full"><img src="/media/a.jpg"></figure><figcaption>x</figcaption></figure> | <figure><img src="/media/a.jpg"><figcaption>x</figcaption></figure>
             """)
     void foreignMarkupIsReducedToTheVocabulary(String html, String expected) {
         assertThat(clean(html)).isEqualTo(expected);
@@ -90,6 +102,8 @@ class HtmlContentSanitizerTest {
     void formattingWhitespaceIsRemovedButTextKeepsItsSpaces() {
         assertThat(clean("<ul>\n  <li><p>a</p></li>\n</ul>\n\n<p><strong>a</strong> <em>b</em></p>\n"))
                 .isEqualTo("<ul><li><p>a</p></li></ul><p><strong>a</strong> <em>b</em></p>");
+        assertThat(clean("<div data-callout=\"info\">\n  <p>a</p>\n</div>\n"))
+                .isEqualTo("<div data-callout=\"info\"><p>a</p></div>");
         assertThat(clean("<ul><li><strong>a</strong> <em>b</em></li></ul>"))
                 .isEqualTo("<ul><li><strong>a</strong> <em>b</em></li></ul>");
         assertThat(clean("<pre><code>a\n\n  b</code></pre>")).isEqualTo("<pre><code>a\n\n  b</code></pre>");

@@ -1,6 +1,6 @@
 {
   "name": "@blog-cms/theme-kit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "SDK for blog-cms themes and headless frontends: Public API client, links, locales, media, rich text and theme packaging.",
   "license": "MIT",
   "type": "module",

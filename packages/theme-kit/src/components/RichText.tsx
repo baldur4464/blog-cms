@@ -7,12 +7,20 @@ const options: HTMLReactParserOptions = {
     if (!(node instanceof Element)) return undefined
     if (node.name === 'a') {
       const href = node.attribs.href ?? ''
+      const button = node.attribs['data-button']
       const children = domToReact(node.children as DOMNode[], options)
-      if (href.startsWith('/') && !href.startsWith('/media/')) return <Link to={href}>{children}</Link>
+      if (href.startsWith('/') && !href.startsWith('/media/')) {
+        return (
+          <Link to={href} data-button={button}>
+            {children}
+          </Link>
+        )
+      }
       const external = /^https?:/i.test(href)
       return (
         <a
           href={href.startsWith('/media/') ? mediaUrl(href) : href}
+          data-button={button}
           {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
         >
           {children}

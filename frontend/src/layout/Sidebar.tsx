@@ -29,7 +29,7 @@ export default function Sidebar() {
   const showAppearance = isAdmin && system?.siteMode === 'themed';
 
   return (
-    <aside className="w-56 bg-gray-900 text-gray-300 flex flex-col min-h-screen shrink-0">
+    <aside className="w-56 bg-gray-900 text-gray-300 flex flex-col h-screen overflow-y-auto shrink-0">
       <div className="px-4 py-5 border-b border-gray-700">
         <span className="text-white font-semibold text-sm tracking-wide">Blog CMS</span>
       </div>
