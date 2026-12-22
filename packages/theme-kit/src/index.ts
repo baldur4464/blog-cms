@@ -1,10 +1,10 @@
 /**
- * @blog-cms/theme-kit – SDK für Themes und eigene Headless-Frontends (ADR-023 Kapitel 11).
+ * blog-cms-theme-kit – SDK für Themes und eigene Headless-Frontends (ADR-023 Kapitel 11).
  * Nutzt ausschließlich die Public API des CMS.
  */
-export { configure, getConfig, type KitConfig } from './config'
-export * from './api/types'
-export { api, ApiError, isNotFound, mediaUrl, type PostQuery } from './api/client'
+export { configure, getConfig, type KitConfig } from './config.js'
+export * from './api/types.js'
+export { api, ApiError, isNotFound, mediaUrl, type PostQuery } from './api/client.js'
 export {
   FALLBACK_SITE,
   useCategories,
@@ -14,10 +14,10 @@ export {
   usePost,
   usePosts,
   useSite,
-} from './api/queries'
-export { linkHref, type Href } from './links'
-export { detectLocale, formatDate, isSupportedLocale, localeMap, useLocale } from './locale'
-export { applySeoHead, SEO_EMBED_ID, useSeoHead } from './seo'
-export { Img } from './components/Img'
-export { RichText } from './components/RichText'
-export { SmartLink } from './components/SmartLink'
+} from './api/queries.js'
+export { linkHref, type Href } from './links.js'
+export { detectLocale, formatDate, isSupportedLocale, localeMap, useLocale } from './locale.js'
+export { applySeoHead, SEO_EMBED_ID, useSeoHead } from './seo.js'
+export { Img } from './components/Img.js'
+export { RichText } from './components/RichText.js'
+export { SmartLink } from './components/SmartLink.js'

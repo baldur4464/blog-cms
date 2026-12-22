@@ -1,5 +1,5 @@
 import { Link, Navigate, Outlet, useParams } from 'react-router-dom'
-import { detectLocale, isSupportedLocale, useLocale, useSite } from '@blog-cms/theme-kit'
+import { detectLocale, isSupportedLocale, useLocale, useSite } from 'blog-cms-theme-kit'
 import { useT } from '../i18n'
 import { usePageChrome } from '../layout/chrome'
 

@@ -1,4 +1,4 @@
-import { useLocale } from '@blog-cms/theme-kit'
+import { useLocale } from 'blog-cms-theme-kit'
 
 /** Feste UI-Texte des Themes. Inhalte kommen aus dem CMS. */
 const messages = {

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { formatDate, type PostSummary, useLocale } from '@blog-cms/theme-kit'
+import { formatDate, type PostSummary, useLocale } from 'blog-cms-theme-kit'
 import { useT } from '../i18n'
 
 /** Schlichte Beitragsliste: Datum, Titel, Auszug. */

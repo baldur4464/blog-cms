@@ -8,16 +8,52 @@
   "initial-version": "0.1.0",
   "pull-request-title-pattern": "chore: release ${version}",
   "changelog-sections": [
-    { "type": "feat", "section": "Features" },
-    { "type": "fix", "section": "Bug Fixes" },
-    { "type": "perf", "section": "Performance" },
-    { "type": "revert", "section": "Reverts" },
-    { "type": "refactor", "section": "Refactoring", "hidden": true },
-    { "type": "docs", "section": "Documentation", "hidden": true },
-    { "type": "test", "section": "Tests", "hidden": true },
-    { "type": "build", "section": "Build", "hidden": true },
-    { "type": "ci", "section": "CI", "hidden": true },
-    { "type": "chore", "section": "Chores", "hidden": true }
+    {
+      "type": "feat",
+      "section": "Features"
+    },
+    {
+      "type": "fix",
+      "section": "Bug Fixes"
+    },
+    {
+      "type": "perf",
+      "section": "Performance"
+    },
+    {
+      "type": "revert",
+      "section": "Reverts"
+    },
+    {
+      "type": "refactor",
+      "section": "Refactoring",
+      "hidden": true
+    },
+    {
+      "type": "docs",
+      "section": "Documentation",
+      "hidden": true
+    },
+    {
+      "type": "test",
+      "section": "Tests",
+      "hidden": true
+    },
+    {
+      "type": "build",
+      "section": "Build",
+      "hidden": true
+    },
+    {
+      "type": "ci",
+      "section": "CI",
+      "hidden": true
+    },
+    {
+      "type": "chore",
+      "section": "Chores",
+      "hidden": true
+    }
   ],
   "packages": {
     ".": {
@@ -26,10 +62,43 @@
       "extra-files": [
         "backend/pom.xml",
         "scripts/install.sh",
-        { "type": "json", "path": "frontend/package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "frontend/package-lock.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "frontend/package-lock.json", "jsonpath": "$.packages[''].version" }
+        {
+          "type": "json",
+          "path": "frontend/package.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "frontend/package-lock.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "frontend/package-lock.json",
+          "jsonpath": "$.packages[''].version"
+        }
+      ],
+      "exclude-paths": [
+        "packages/theme-kit",
+        "packages/create-blog-cms-theme"
       ]
+    },
+    "packages/theme-kit": {
+      "release-type": "node",
+      "component": "theme-kit",
+      "package-name": "blog-cms-theme-kit",
+      "include-component-in-tag": true,
+      "changelog-path": "CHANGELOG.md",
+      "pull-request-title-pattern": "chore: release ${component} ${version}"
+    },
+    "packages/create-blog-cms-theme": {
+      "release-type": "node",
+      "component": "create-blog-cms-theme",
+      "package-name": "create-blog-cms-theme",
+      "include-component-in-tag": true,
+      "changelog-path": "CHANGELOG.md",
+      "pull-request-title-pattern": "chore: release ${component} ${version}"
     }
-  }
+  },
+  "separate-pull-requests": true
 }

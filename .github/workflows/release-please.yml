@@ -19,6 +19,8 @@ jobs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
       version: ${{ steps.release.outputs.version }}
+      kit_created: ${{ steps.release.outputs['packages/theme-kit--release_created'] }}
+      create_created: ${{ steps.release.outputs['packages/create-blog-cms-theme--release_created'] }}
     steps:
       - id: release
         uses: googleapis/release-please-action@v5
@@ -76,3 +78,41 @@ jobs:
           cd "$RUNNER_TEMP/assets"
           gh release upload "${{ needs.release-please.outputs.tag_name }}" *.zip install.sh backup.sh restore.sh docker-compose.yml env.example \
             --clobber --repo "${{ github.repository }}"
+
+  # npm-Pakete (Kit vor Generator, dessen Vorlage die Kit-Version nennt). Trusted Publishing
+  # über OIDC: kein Token, Provenance automatisch; auf npmjs.com ist dieser Workflow als
+  # vertrauenswürdiger Publisher der beiden Pakete eingetragen.
+  npm:
+    name: Publish npm packages
+    needs: release-please
+    if: needs.release-please.outputs.kit_created == 'true' || needs.release-please.outputs.create_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          registry-url: https://registry.npmjs.org
+          cache: npm
+          cache-dependency-path: package-lock.json
+      # Trusted Publishing braucht npm 11.5 oder neuer
+      - run: npm install -g npm@11
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:create
+      - if: needs.release-please.outputs.kit_created == 'true'
+        run: npm publish -w blog-cms-theme-kit --access public
+      - if: needs.release-please.outputs.create_created == 'true'
+        run: npm publish -w create-blog-cms-theme --access public
+      # Paket-Releases nicht als „Latest“ führen: install.sh lädt von releases/latest
+      - name: Keep the CMS release as latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release list --repo "${{ github.repository }}" --exclude-drafts --exclude-pre-releases --limit 50 \
+            --json tagName --jq '[.[] | select(.tagName | test("^v[0-9]"))][0].tagName')
+          [ -n "$tag" ] && gh release edit "$tag" --latest --repo "${{ github.repository }}"

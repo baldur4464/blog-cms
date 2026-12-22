@@ -1,6 +1,6 @@
 import parse, { domToReact, Element, type DOMNode, type HTMLReactParserOptions } from 'html-react-parser'
 import { Link } from 'react-router-dom'
-import { mediaUrl } from '../api/client'
+import { mediaUrl } from '../api/client.js'
 
 const options: HTMLReactParserOptions = {
   replace(node) {

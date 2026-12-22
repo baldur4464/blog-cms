@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import type { ResolvedLink } from '../api/types'
-import { useLocale } from '../locale'
-import { linkHref } from '../links'
+import type { ResolvedLink } from '../api/types.js'
+import { useLocale } from '../locale.js'
+import { linkHref } from '../links.js'
 
 interface Props {
   link: ResolvedLink | null | undefined

@@ -11,7 +11,7 @@
     "package": "tsc -b && blog-cms-theme package"
   },
   "dependencies": {
-    "@blog-cms/theme-kit": "*",
+    "blog-cms-theme-kit": "*",
     "@tanstack/react-query": "^5.108.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

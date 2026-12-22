@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { Img, type MenuItem, SmartLink, useLocale, useMenu, useSeoHead, useSite } from '@blog-cms/theme-kit'
+import { Img, type MenuItem, SmartLink, useLocale, useMenu, useSeoHead, useSite } from 'blog-cms-theme-kit'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { useT } from '../i18n'
 import { type Chrome, ChromeContext } from './chrome'

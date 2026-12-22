@@ -1,0 +1,39 @@
+{
+  "name": "create-blog-cms-theme",
+  "version": "0.1.0",
+  "description": "Creates a new blog-cms theme from the default theme: npm create blog-cms-theme",
+  "keywords": [
+    "blog-cms",
+    "cms",
+    "theme",
+    "create"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/baldur4464/blog-cms/tree/main/packages/create-blog-cms-theme#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/baldur4464/blog-cms.git",
+    "directory": "packages/create-blog-cms-theme"
+  },
+  "bugs": "https://github.com/baldur4464/blog-cms/issues",
+  "type": "module",
+  "bin": {
+    "create-blog-cms-theme": "./index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "template"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "prepack": "node scripts/copy-template.mjs",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
+  }
+}

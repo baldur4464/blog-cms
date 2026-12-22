@@ -72,6 +72,8 @@ jobs:
       - run: npm run typecheck:kit
       - run: npm run lint:themes
       - run: npm run package:theme
+      # Kit und Generator wie von npm: packen, Theme außerhalb des Repositorys anlegen und bauen
+      - run: npm run test:create
 
   docker:
     name: Docker image (${{ matrix.image }})

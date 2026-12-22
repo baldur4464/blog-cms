@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { api } from './api/client'
-import type { SeoHead } from './api/types'
+import { api } from './api/client.js'
+import type { SeoHead } from './api/types.js'
 
 /**
  * Metadaten im `<head>` (ADR-024 Kapitel 5 und 6).

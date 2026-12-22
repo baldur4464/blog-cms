@@ -1,5 +1,5 @@
-import { mediaUrl } from '../api/client'
-import type { Media } from '../api/types'
+import { mediaUrl } from '../api/client.js'
+import type { Media } from '../api/types.js'
 
 interface Props {
   media: Media | null | undefined
