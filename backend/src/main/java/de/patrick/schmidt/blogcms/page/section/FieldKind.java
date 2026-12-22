@@ -4,8 +4,8 @@ package de.patrick.schmidt.blogcms.page.section;
 public enum FieldKind {
     /** Einzeiliger Text. */
     TEXT,
-    /** Markdown-Fließtext (ADR-019). */
-    MARKDOWN,
+    /** Fließtext als HTML mit festem Vokabular (ADR-027). */
+    HTML,
     /** Verweis auf ein Medium (UUID). Public API ergänzt das aufgelöste Medium. */
     MEDIA,
     /** Liste von Medien-Verweisen. */

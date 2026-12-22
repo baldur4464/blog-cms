@@ -21,5 +21,7 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  /* Tests lesen Beispiele aus backend/, die im Docker-Build fehlen */
+  "exclude": ["src/**/*.test.ts"]
 }

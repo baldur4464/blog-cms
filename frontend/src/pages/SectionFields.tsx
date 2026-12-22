@@ -6,7 +6,7 @@ import { SECTION_LINK_TYPES, defaultData, move } from './sectionUtils';
 import { categoriesApi } from '../api/categories';
 import LinkTargetInput from '../components/LinkTargetInput';
 import MediaSelect from '../components/MediaSelect';
-import MarkdownEditor from '../components/editor/MarkdownEditor';
+import RichTextEditor from '../components/editor/RichTextEditor';
 
 const inputClass =
   'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500';
@@ -88,7 +88,7 @@ function FieldInput({ spec, value, onChange, path, errors, anchors }: FieldProps
       )}
       {SINGLE_CONTROL.has(spec.kind) ? (
         <Control spec={spec} id={id} value={value} onChange={onChange} path={path} errors={errors} anchors={anchors} />
-      ) : spec.kind === 'MARKDOWN' ? (
+      ) : spec.kind === 'HTML' ? (
         <Control spec={spec} id={`${id}-label`} value={value} onChange={onChange} path={path} errors={errors} anchors={anchors} />
       ) : (
         <div role="group" aria-labelledby={`${id}-label`}>
@@ -129,9 +129,9 @@ function Control({ spec, id, value, onChange, path, errors, anchors }: FieldProp
           className={inputClass}
         />
       );
-    case 'MARKDOWN':
+    case 'HTML':
       return (
-        <MarkdownEditor compact labelledBy={id} value={(value as string) ?? ''} maxLength={spec.max} onChange={(v) => onChange(v.trim() ? v : '')} />
+        <RichTextEditor compact labelledBy={id} value={(value as string) ?? ''} maxLength={spec.max} onChange={onChange} />
       );
     case 'MEDIA':
       return <MediaSelect value={value ? [value as string] : []} onChange={(ids) => onChange(ids[0])} />;

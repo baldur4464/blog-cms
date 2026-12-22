@@ -22,11 +22,11 @@ public enum SectionType {
 
     TEXT("text",
             text("title", 200),
-            markdown("markdown").asRequired()),
+            html("html").asRequired()),
 
     IMAGE_TEXT("image_text",
             text("title", 200),
-            markdown("markdown").asRequired(),
+            html("html").asRequired(),
             media("imageMediaId").asRequired(),
             enumOf("imagePosition", "LEFT", "RIGHT").asRequired()),
 
@@ -34,12 +34,12 @@ public enum SectionType {
             text("title", 200),
             list("items", 1, 12,
                     text("title", 200).asRequired(),
-                    markdown("markdown"),
+                    html("html"),
                     media("imageMediaId")).asRequired()),
 
     CTA("cta",
             text("title", 200).asRequired(),
-            markdown("markdown"),
+            html("html"),
             object("button",
                     text("label", 80).asRequired(),
                     link("link").asRequired()).asRequired()),

@@ -56,7 +56,6 @@ public class SeoFilesService {
     private final SiteSettingsService siteSettingsService;
     private final SeoSettingsService seoSettingsService;
     private final LocaleService localeService;
-    private final FeedMarkdown feedMarkdown;
 
     /** Eintrag einer Sitemap; {@code alternates}: Sprache → absolute URL. */
     private record Entry(String loc, Instant lastmod, Map<String, String> alternates) {}
@@ -234,7 +233,7 @@ public class SeoFilesService {
                 enclosure(w, post.getCoverMedia());
                 if (seo.feedFullContent()) {
                     w.writeStartElement("content", "encoded", CONTENT_NS);
-                    w.writeCData(cdataSafe(feedMarkdown.toHtml(post.getContent(),
+                    w.writeCData(cdataSafe(FeedHtml.withAbsoluteUrls(post.getContent(),
                             path -> routes.absolute(path).orElse(path))));
                     w.writeEndElement();
                 }

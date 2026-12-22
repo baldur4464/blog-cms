@@ -37,8 +37,13 @@ public class Post extends BaseEntity {
     @Column(length = 500)
     private String excerpt;
 
+    /** Bereinigtes HTML (ADR-027). */
     @Column(columnDefinition = "TEXT")
     private String content;
+
+    /** Reiner Text aus {@link #content} für die Suche; wird beim Speichern mitgeschrieben. */
+    @Column(name = "content_text", columnDefinition = "TEXT")
+    private String contentText;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)

@@ -3,6 +3,7 @@ package de.patrick.schmidt.blogcms.page.section;
 import de.patrick.schmidt.blogcms.common.FieldViolations;
 import de.patrick.schmidt.blogcms.common.exception.ValidationException;
 import de.patrick.schmidt.blogcms.config.PageProperties;
+import de.patrick.schmidt.blogcms.content.HtmlContentSanitizer;
 import de.patrick.schmidt.blogcms.link.ContentReferences;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -21,7 +22,7 @@ class SectionValidatorTest {
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private final PageProperties properties = new PageProperties();
-    private final SectionValidator validator = new SectionValidator(properties);
+    private final SectionValidator validator = new SectionValidator(properties, new HtmlContentSanitizer());
 
     private static PageSection section(String type, String anchor, String json) {
         JsonNode data = JSON.readTree(json);
@@ -41,9 +42,9 @@ class SectionValidatorTest {
                 section("hero", "start", """
                         {"title": "Willkommen", "cta": {"label": "Mehr", "link": {"type": "ANCHOR", "anchor": "about"}}}"""),
                 section("text", "about", """
-                        {"title": "Über uns", "markdown": "**Hallo**"}"""),
+                        {"title": "Über uns", "html": "<p>Hallo</p>"}"""),
                 section("features", null, """
-                        {"items": [{"title": "Schnell"}, {"title": "Sicher", "markdown": "…"}]}"""),
+                        {"items": [{"title": "Schnell"}, {"title": "Sicher", "html": "…"}]}"""),
                 section("post_list", null, """
                         {"limit": 3}""")
         ), v, new ContentReferences());
@@ -78,7 +79,7 @@ class SectionValidatorTest {
                 .containsExactly(tuple("sections[0].data.items", "SIZE"));
 
         assertThat(validate(section("features", null, """
-                {"items": [{"title": "ok"}, {"markdown": "kein Titel"}]}""")))
+                {"items": [{"title": "ok"}, {"html": "kein Titel"}]}""")))
                 .extracting(ValidationException.Violation::field)
                 .containsExactly("sections[0].data.items[1].title");
     }
@@ -86,7 +87,7 @@ class SectionValidatorTest {
     @Test
     void enumIntegerAndTypeChecks() {
         assertThat(validate(section("image_text", null, """
-                {"markdown": "x", "imageMediaId": "not-a-uuid", "imagePosition": "TOP"}""")))
+                {"html": "x", "imageMediaId": "not-a-uuid", "imagePosition": "TOP"}""")))
                 .extracting(ValidationException.Violation::field, ValidationException.Violation::code)
                 .containsExactlyInAnyOrder(
                         tuple("sections[0].data.imageMediaId", "PATTERN"),
@@ -97,16 +98,16 @@ class SectionValidatorTest {
                 .extracting(ValidationException.Violation::code).containsExactly("SIZE");
 
         assertThat(validate(section("text", null, """
-                {"markdown": 42}""")))
+                {"html": 42}""")))
                 .extracting(ValidationException.Violation::code).containsExactly("TYPE_MISMATCH");
     }
 
     @Test
     void anchorsMustBeValidAndUnique() {
         assertThat(validate(
-                section("text", "about", "{\"markdown\": \"a\"}"),
-                section("text", "about", "{\"markdown\": \"b\"}"),
-                section("text", "Not Valid", "{\"markdown\": \"c\"}")))
+                section("text", "about", "{\"html\": \"a\"}"),
+                section("text", "about", "{\"html\": \"b\"}"),
+                section("text", "Not Valid", "{\"html\": \"c\"}")))
                 .extracting(ValidationException.Violation::field, ValidationException.Violation::code)
                 .containsExactly(
                         tuple("sections[1].anchor", "DUPLICATE"),
@@ -146,9 +147,27 @@ class SectionValidatorTest {
     }
 
     @Test
+    void htmlIsSanitizedAlsoInNestedItems() {
+        FieldViolations v = new FieldViolations();
+        List<PageSection> result = validator.validate(List.of(section("features", null, """
+                {"items": [{"title": "x", "html": "<p onclick='x()'>ok<script>alert(1)</script></p>"}]}""")),
+                v, new ContentReferences());
+        assertThat(v.list()).isEmpty();
+        assertThat(result.getFirst().data().at("/items/0/html").stringValue()).isEqualTo("<p>ok</p>");
+    }
+
+    @Test
+    void requiredHtmlWithoutContentIsBlank() {
+        assertThat(validate(section("text", null, """
+                {"html": "<p></p><script>alert(1)</script>"}""")))
+                .extracting(ValidationException.Violation::field, ValidationException.Violation::code)
+                .containsExactly(tuple("sections[0].data.html", "NOT_BLANK"));
+    }
+
+    @Test
     void tooManySections() {
         properties.setMaxSections(2);
-        List<PageSection> many = new ArrayList<>(Collections.nCopies(3, section("text", null, "{\"markdown\": \"x\"}")));
+        List<PageSection> many = new ArrayList<>(Collections.nCopies(3, section("text", null, "{\"html\": \"x\"}")));
         FieldViolations v = new FieldViolations();
         validator.validate(many, v, new ContentReferences());
         assertThat(v.list()).extracting(ValidationException.Violation::field).containsExactly("sections");

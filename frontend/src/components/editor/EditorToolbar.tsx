@@ -2,9 +2,19 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type Editor, useEditorState } from '@tiptap/react';
 import { HEADING_LEVELS } from './extensions';
+import {
+  ALIGNMENTS,
+  type Alignment,
+  type ButtonStyle,
+  type CalloutKind,
+  CALLOUTS,
+  type ImageWidth,
+  TEXT_COLORS,
+  type TextColor,
+} from './formatting';
 import LinkDialog from './LinkDialog';
-import EditorDialog from './EditorDialog';
-import type { EditorMode } from './MarkdownEditor';
+import ImageDialog from './ImageDialog';
+import type { EditorMode } from './RichTextEditor';
 
 interface Props {
   editor: Editor | null;
@@ -15,12 +25,18 @@ interface Props {
   onPickMedia: () => void;
 }
 
+const ALIGN_ICONS = {
+  left: 'M4 6h16M4 10h10M4 14h16M4 18h10',
+  center: 'M4 6h16M7 10h10M4 14h16M7 18h10',
+  right: 'M4 6h16M10 10h10M4 14h16M10 18h10',
+};
+
 type HeadingLevel = (typeof HEADING_LEVELS)[number];
 
 export default function EditorToolbar({ editor, mode, compact, uploading, onModeChange, onPickMedia }: Props) {
   const { t } = useTranslation();
   const [linkOpen, setLinkOpen] = useState(false);
-  const [altOpen, setAltOpen] = useState(false);
+  const [imageOpen, setImageOpen] = useState(false);
 
   const state = useEditorState({
     editor,
@@ -30,6 +46,14 @@ export default function EditorToolbar({ editor, mode, compact, uploading, onMode
         bold: e.isActive('bold'),
         italic: e.isActive('italic'),
         strike: e.isActive('strike'),
+        underline: e.isActive('underline'),
+        superscript: e.isActive('superscript'),
+        subscript: e.isActive('subscript'),
+        highlight: e.isActive('highlight'),
+        color: (e.getAttributes('textColor').color ?? null) as TextColor | null,
+        align: (e.getAttributes('heading').align ?? e.getAttributes('paragraph').align ?? null) as Alignment | null,
+        callout: (e.getAttributes('callout').kind ?? null) as CalloutKind | null,
+        canCallout: e.isActive('callout') || e.can().setCallout('info'),
         code: e.isActive('code'),
         link: e.isActive('link'),
         bulletList: e.isActive('bulletList'),
@@ -85,12 +109,47 @@ export default function EditorToolbar({ editor, mode, compact, uploading, onMode
       <Btn label={t('editor.strike')} active={state?.strike} disabled={disabled} onClick={() => chain().toggleStrike().run()}>
         <s>S</s>
       </Btn>
+      <Btn label={t('editor.underline')} active={state?.underline} disabled={disabled} onClick={() => chain().toggleUnderline().run()}>
+        <u>U</u>
+      </Btn>
+      <Btn label={t('editor.highlight')} active={state?.highlight} disabled={disabled} onClick={() => chain().toggleMark('highlight').run()}>
+        <mark className="px-0.5">A</mark>
+      </Btn>
+      <Btn label={t('editor.superscript')} active={state?.superscript} disabled={disabled} onClick={() => chain().toggleMark('superscript').run()}>
+        <span className="text-xs">x<sup>2</sup></span>
+      </Btn>
+      <Btn label={t('editor.subscript')} active={state?.subscript} disabled={disabled} onClick={() => chain().toggleMark('subscript').run()}>
+        <span className="text-xs">x<sub>2</sub></span>
+      </Btn>
       <Btn label={t('editor.code')} active={state?.code} disabled={disabled} onClick={() => chain().toggleCode().run()}>
         <span className="font-mono text-xs">{'</>'}</span>
       </Btn>
       <Btn label={t('editor.link')} active={state?.link} disabled={disabled} onClick={() => setLinkOpen(true)}>
         <Icon d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" />
       </Btn>
+
+      <Choice
+        label={t('editor.color')}
+        none={t('editor.colors.default')}
+        value={state?.color ?? null}
+        options={TEXT_COLORS.map((c) => ({ value: c, label: t(`editor.colors.${c}`) }))}
+        disabled={disabled}
+        onChange={(c) => chain().setTextColor(c as TextColor | null).run()}
+      />
+
+      <Sep />
+
+      {([null, ...ALIGNMENTS] as const).map((a) => (
+        <Btn
+          key={a ?? 'left'}
+          label={t(`editor.align.${a ?? 'left'}`)}
+          active={!disabled && (state?.align ?? null) === a}
+          disabled={disabled}
+          onClick={() => chain().setAlignment(a).run()}
+        >
+          <Icon d={ALIGN_ICONS[a ?? 'left']} />
+        </Btn>
+      ))}
 
       <Sep />
 
@@ -109,6 +168,14 @@ export default function EditorToolbar({ editor, mode, compact, uploading, onMode
       <Btn label={t('editor.horizontalRule')} disabled={disabled} onClick={() => chain().setHorizontalRule().run()}>
         <Icon d="M4 12h16" />
       </Btn>
+      <Choice
+        label={t('editor.callout')}
+        none={t('editor.callouts.none')}
+        value={state?.callout ?? null}
+        options={CALLOUTS.map((c) => ({ value: c, label: t(`editor.callouts.${c}`) }))}
+        disabled={disabled || !state?.canCallout}
+        onChange={(c) => chain().setCallout(c as CalloutKind | null).run()}
+      />
 
       <Sep />
 
@@ -117,8 +184,8 @@ export default function EditorToolbar({ editor, mode, compact, uploading, onMode
         <span className="ml-1 text-xs font-medium">{t('editor.image')}</span>
       </Btn>
       {state?.image && (
-        <Btn label={t('editor.altText')} disabled={disabled} onClick={() => setAltOpen(true)}>
-          <span className="text-xs font-semibold">Alt</span>
+        <Btn label={t('editor.imageSettings')} disabled={disabled} onClick={() => setImageOpen(true)}>
+          <span className="text-xs font-semibold">{t('editor.imageEdit')}</span>
         </Btn>
       )}
       {!compact && (
@@ -155,14 +222,14 @@ export default function EditorToolbar({ editor, mode, compact, uploading, onMode
       {uploading && <span className="text-xs text-gray-500 ml-2">{t('media.uploading')}</span>}
 
       <div className="ml-auto flex rounded-md border border-gray-200 overflow-hidden text-xs">
-        {(['wysiwyg', 'markdown'] as const).map((m) => (
+        {(['wysiwyg', 'html'] as const).map((m) => (
           <button
             key={m}
             type="button"
             onClick={() => onModeChange(m)}
             className={`px-2.5 py-1 ${mode === m ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-100'}`}
           >
-            {m === 'wysiwyg' ? t('editor.visual') : 'Markdown'}
+            {m === 'wysiwyg' ? t('editor.visual') : 'HTML'}
           </button>
         ))}
       </div>
@@ -170,29 +237,36 @@ export default function EditorToolbar({ editor, mode, compact, uploading, onMode
       {linkOpen && editor && (
         <LinkDialog
           initialUrl={(editor.getAttributes('link').href as string) ?? ''}
+          initialButton={(editor.getAttributes('link').button ?? null) as ButtonStyle | null}
           askText={editor.state.selection.empty && !editor.isActive('link')}
           onClose={() => setLinkOpen(false)}
           onRemove={editor.isActive('link') ? () => (chain().extendMarkRange('link').unsetLink().run(), setLinkOpen(false)) : undefined}
-          onSubmit={(href, text) => {
+          onSubmit={(href, text, button) => {
+            const attrs = { href, button };
             setLinkOpen(false);
             if (editor.state.selection.empty && !editor.isActive('link')) {
               chain()
-                .insertContent({ type: 'text', text, marks: [{ type: 'link', attrs: { href } }] })
+                .insertContent({ type: 'text', text, marks: [{ type: 'link', attrs }] })
                 .run();
             } else {
-              chain().extendMarkRange('link').setLink({ href }).run();
+              chain().extendMarkRange('link').setLink(attrs).run();
             }
           }}
         />
       )}
 
-      {altOpen && editor && (
-        <AltDialog
-          initial={(editor.getAttributes('image').alt as string) ?? ''}
-          onClose={() => setAltOpen(false)}
-          onSubmit={(alt) => {
-            setAltOpen(false);
-            chain().updateAttributes('image', { alt }).run();
+      {imageOpen && editor && (
+        <ImageDialog
+          initial={{
+            alt: (editor.getAttributes('image').alt as string | null) ?? '',
+            caption: (editor.getAttributes('image').caption as string | null) ?? null,
+            width: (editor.getAttributes('image').width as ImageWidth | null) ?? null,
+          }}
+          withWidth={!compact}
+          onClose={() => setImageOpen(false)}
+          onSubmit={(settings) => {
+            setImageOpen(false);
+            chain().updateAttributes('image', settings).run();
           }}
         />
       )}
@@ -200,19 +274,38 @@ export default function EditorToolbar({ editor, mode, compact, uploading, onMode
   );
 }
 
-function AltDialog({ initial, onClose, onSubmit }: { initial: string; onClose: () => void; onSubmit: (alt: string) => void }) {
-  const { t } = useTranslation();
-  const [alt, setAlt] = useState(initial);
+/** Auswahl eines Werts; die leere Option ist der Standard. */
+function Choice({
+  label,
+  none,
+  value,
+  options,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  none: string;
+  value: string | null;
+  options: { value: string; label: string }[];
+  disabled?: boolean;
+  onChange: (value: string | null) => void;
+}) {
   return (
-    <EditorDialog title={t('editor.altText')} submitLabel={t('editor.apply')} onClose={onClose} onSubmit={() => onSubmit(alt.trim())}>
-      <input
-        autoFocus
-        value={alt}
-        onChange={(e) => setAlt(e.target.value)}
-        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-      />
-      <p className="text-xs text-gray-500">{t('editor.altHint')}</p>
-    </EditorDialog>
+    <select
+      title={label}
+      aria-label={label}
+      value={value ?? ''}
+      disabled={disabled}
+      onChange={(e) => onChange(e.target.value || null)}
+      className="text-xs h-8 border border-gray-200 rounded px-1 bg-white text-gray-700 disabled:opacity-40"
+    >
+      <option value="">{none}</option>
+      {options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
   );
 }
 

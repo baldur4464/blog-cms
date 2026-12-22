@@ -40,7 +40,7 @@ public interface PostRepository extends JpaRepository<Post, UUID> {
               AND (CAST(:q AS String) IS NULL OR (
                       LOWER(p.title) LIKE LOWER(CONCAT('%', CAST(:q AS String), '%'))
                    OR LOWER(p.excerpt) LIKE LOWER(CONCAT('%', CAST(:q AS String), '%'))
-                   OR LOWER(p.content) LIKE LOWER(CONCAT('%', CAST(:q AS String), '%'))))
+                   OR LOWER(p.contentText) LIKE LOWER(CONCAT('%', CAST(:q AS String), '%'))))
             """)
     Page<Post> search(
             @Param("status") PostStatus status,

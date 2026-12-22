@@ -2,6 +2,8 @@ package de.patrick.schmidt.blogcms.page.section;
 
 import de.patrick.schmidt.blogcms.common.FieldViolations;
 import de.patrick.schmidt.blogcms.config.PageProperties;
+import de.patrick.schmidt.blogcms.content.HtmlContentSanitizer;
+import de.patrick.schmidt.blogcms.content.SanitizedHtml;
 import de.patrick.schmidt.blogcms.link.ContentReferences;
 import de.patrick.schmidt.blogcms.link.LinkTarget;
 import de.patrick.schmidt.blogcms.link.LinkType;
@@ -10,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.util.*;
 
@@ -23,9 +26,10 @@ import java.util.*;
 public class SectionValidator {
 
     private final PageProperties pageProperties;
+    private final HtmlContentSanitizer htmlSanitizer;
 
     /**
-     * @return die Sektionen mit vergebenen IDs und normalisierter Sprungmarke
+     * @return die Sektionen mit vergebenen IDs, normalisierter Sprungmarke und bereinigtem HTML (ADR-027)
      */
     public List<PageSection> validate(List<PageSection> sections, FieldViolations violations, ContentReferences refs) {
         if (sections == null) {
@@ -61,7 +65,7 @@ public class SectionValidator {
             }
 
             JsonNode data = section.data() == null || section.data().isNull()
-                    ? JsonNodeFactory.instance.objectNode() : section.data();
+                    ? JsonNodeFactory.instance.objectNode() : section.data().deepCopy();
 
             Optional<SectionType> type = SectionType.fromKey(section.type());
             if (type.isEmpty()) {
@@ -72,7 +76,7 @@ public class SectionValidator {
                             String.join(", ", SectionType.keys()));
                 }
             } else {
-                new Walk(violations, refs, anchorLinks).object(type.get().fields(), data, path + ".data");
+                new Walk(violations, refs, anchorLinks, htmlSanitizer).object(type.get().fields(), data, path + ".data");
             }
 
             result.add(new PageSection(id, section.type(), anchor, data));
@@ -88,7 +92,8 @@ public class SectionValidator {
     }
 
     /** Rekursiver Abgleich der Daten mit den {@link FieldSpec}s. */
-    private record Walk(FieldViolations v, ContentReferences refs, Map<String, String> anchorLinks) {
+    private record Walk(FieldViolations v, ContentReferences refs, Map<String, String> anchorLinks,
+                        HtmlContentSanitizer htmlSanitizer) {
 
         void object(List<FieldSpec> specs, JsonNode node, String path) {
             if (!node.isObject()) {
@@ -103,7 +108,19 @@ public class SectionValidator {
                 }
             }
             for (FieldSpec spec : specs) {
+                if (spec.kind() == FieldKind.HTML) {
+                    sanitize(spec, (ObjectNode) node);
+                }
                 field(spec, node.get(spec.name()), path + "." + spec.name());
+            }
+        }
+
+        /** Ersetzt HTML durch die bereinigte Fassung; ohne Text und Bild gilt das Feld als leer. */
+        private void sanitize(FieldSpec spec, ObjectNode node) {
+            JsonNode value = node.get(spec.name());
+            if (value != null && value.isString()) {
+                SanitizedHtml clean = htmlSanitizer.sanitize(value.stringValue());
+                node.put(spec.name(), clean.blank() ? "" : clean.html());
             }
         }
 
@@ -115,7 +132,7 @@ public class SectionValidator {
                 return;
             }
             switch (spec.kind()) {
-                case TEXT, MARKDOWN -> text(spec, value, path);
+                case TEXT, HTML -> text(spec, value, path);
                 case MEDIA -> uuid(value, path).ifPresent(id -> refs.media(path, id));
                 case CATEGORY -> uuid(value, path).ifPresent(id -> refs.category(path, id));
                 case MEDIA_LIST -> {

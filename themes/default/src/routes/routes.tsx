@@ -4,7 +4,7 @@ import {
   Img,
   isNotFound,
   localeMap,
-  Markdown,
+  RichText,
   useCategories,
   useHomePage,
   useLocale,
@@ -168,7 +168,7 @@ export function PostRoute() {
           {post.coverImage.caption && <figcaption>{post.coverImage.caption}</figcaption>}
         </figure>
       )}
-      <Markdown>{post.content}</Markdown>
+      <RichText>{post.content}</RichText>
       {post.tags.length > 0 && (
         <ul className="tags">
           {post.tags.map((tag) => (

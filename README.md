@@ -9,14 +9,34 @@ Designed to work as a classic blog platform or as a headless CMS — clean REST 
 ## Features
 
 - **Content management** – create, edit, publish, and archive posts with a full status lifecycle (Draft → Review → Published → Archived)
-- **Markdown-based content** – posts are stored in Markdown, rendering is handled by the frontend
+- **Semantic HTML content** – posts are stored as sanitized HTML with a fixed vocabulary, styling is up to the theme
 - **Categories & Tags** – organize content with a flexible taxonomy
 - **Media uploads** – upload and manage images and files
 - **Role-based access** – three roles out of the box: `ADMIN`, `EDITOR`, `AUTHOR`
 - **JWT Authentication** – stateless auth with access + refresh token flow
 - **Public REST API** – consume content from any frontend or external client
 - **Admin REST API** – fully authenticated management endpoints
-- **Self-hostable** – runs on any machine with Java and PostgreSQL; Docker support included
+- **Self-hostable** – one-command install with Docker, automatic HTTPS, backups and update notices
+
+---
+
+## Installation
+
+On a Linux server with Docker and a domain pointing to it:
+
+```bash
+curl -fsSL https://github.com/baldur4464/blog-cms/releases/latest/download/install.sh -o install.sh
+sh install.sh
+```
+
+The installer asks for your domain, sets up HTTPS with Caddy, generates the secrets and
+prints the link to the setup wizard, where you create your admin account.
+
+- **Step by step**, from preparing the server to the first steps in the admin, with
+  troubleshooting: [`docs/installation.md`](docs/installation.md)
+- **Reference** for operators: manual installation, versions, backups (`backup.sh`/`restore.sh`),
+  updates, reverse proxies, site modes and running the admin on its own domain:
+  [`docs/deployment.md`](docs/deployment.md)
 
 ---
 
@@ -37,12 +57,14 @@ Designed to work as a classic blog platform or as a headless CMS — clean REST 
 - Vite
 - React Router
 - TanStack Query
-- Tiptap (rich-text editor, Markdown storage)
+- Tiptap (rich-text editor, HTML storage)
 - react-i18next
 
 ---
 
-## Getting Started
+## Development
+
+To work on blog-cms itself. To run it, see [Installation](#installation).
 
 ### Prerequisites
 
@@ -120,17 +142,6 @@ npm run dev:theme       # http://localhost:5174 – proxies /api and /media to :
 npm run package:theme   # themes/default/release/default-<version>.zip
 ```
 
-### Deployment
-
-On a server with Docker:
-
-```bash
-curl -fsSL https://github.com/baldur4464/blog-cms/releases/latest/download/install.sh -o install.sh
-sh install.sh
-```
-
-The installer asks for your domain, sets up HTTPS with Caddy, generates the secrets and prints the link to the setup wizard. Manual installation, versions, backups (`backup.sh`/`restore.sh`), updates, site modes (`SITE_MODE`) and running the admin on its own domain (recommended): [`docs/deployment.md`](docs/deployment.md).
-
 ---
 
 ## Project Structure
@@ -154,6 +165,8 @@ blog-cms/
 ├── themes/
 │   └── default/          # Default theme (website, Public API only)
 ├── docs/
+│   ├── installation.md   # Installation guide
+│   ├── deployment.md     # Operations reference
 │   └── adr/              # Architecture Decision Records
 └── CONTRIBUTING.md
 ```
@@ -204,7 +217,7 @@ All significant design decisions are documented as Architecture Decision Records
 | [ADR-016](docs/adr/ADR-016.md) | Configuration & Spring profiles |
 | [ADR-017](docs/adr/ADR-017.md) | Package structure: package by feature |
 | [ADR-018](docs/adr/ADR-018.md) | Internationalization (content, API & UI) |
-| [ADR-019](docs/adr/ADR-019.md) | Rich-text editor with Markdown storage |
+| [ADR-019](docs/adr/ADR-019.md) | Rich-text editor with Markdown storage *(partly superseded by ADR-027)* |
 | [ADR-020](docs/adr/ADR-020.md) | Pages (one-pagers), home page & menus |
 | [ADR-021](docs/adr/ADR-021.md) | Media library: metadata, image sizes & picker |
 | [ADR-022](docs/adr/ADR-022.md) | Site settings: title, tagline, logo & locales |
@@ -212,6 +225,7 @@ All significant design decisions are documented as Architecture Decision Records
 | [ADR-024](docs/adr/ADR-024.md) | SEO: metadata, head injection, sitemap, feeds & redirects *(proposed)* |
 | [ADR-025](docs/adr/ADR-025.md) | CI/CD, releases & updates *(proposed)* |
 | [ADR-026](docs/adr/ADR-026.md) | Installation & first-run setup *(proposed)* |
+| [ADR-027](docs/adr/ADR-027.md) | HTML content format & extended rich-text editor |
 
 ---
 
